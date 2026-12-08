@@ -35,7 +35,8 @@ button{font:inherit}
 
 /* HERO */
 .hero{padding:26px 0 6px;text-align:center}
-.hero .kicker{display:inline-block;background:var(--gold2);color:#253018;font-weight:900;font-size:.8rem;letter-spacing:.14em;padding:5px 14px;border-radius:999px}
+.hero .kicker{display:inline-block;background:var(--gold2);color:#253018;font-weight:900;font-size:.85rem;letter-spacing:.14em;line-height:1.55;padding:8px 24px;border-radius:20px}
+.hero .ver-badge{display:inline-block;background:#1e4d3b;color:#fff;font-weight:900;font-size:.8rem;letter-spacing:.08em;padding:5px 12px;border-radius:999px;margin-left:6px;vertical-align:top}
 .hero h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.25;margin:.4em 0 .25em;font-weight:900}
 .hero p{margin:0 auto;max-width:560px;color:var(--ink2);font-size:.97rem}
 .hero .note{margin-top:8px;font-size:.85rem;color:var(--muted)}
@@ -121,7 +122,7 @@ button{font:inherit}
 .result-card h2{font-size:clamp(1.9rem,7vw,2.7rem);margin:.15em 0 .1em;color:#fff;line-height:1.2}
 .result-card .r-series{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:4px 14px;font-weight:800;font-size:.88rem}
 .result-card .r-sub{color:#d7e4d2;margin:10px 0 0;font-size:.93rem}
-.result-card .r-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.result-card .r-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px;position:relative;z-index:3}
 .result-card a,.result-card button{display:inline-block;text-decoration:none;font-weight:900;border-radius:999px;padding:11px 22px;font-size:.95rem;min-height:48px;cursor:pointer}
 .result-card .r-brand{margin-top:14px;font-size:.76rem;font-weight:700;letter-spacing:.24em;color:rgba(255,255,255,.6)}
 .r-nav{background:#fff;color:var(--pine);border:0}
@@ -129,7 +130,7 @@ button{font:inherit}
 .r-again{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.75)}
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(340px) rotate(560deg);opacity:.9}}
+@keyframes fall{0%{opacity:1}75%{opacity:.9}100%{transform:translateY(340px) rotate(560deg);opacity:0}}
 
 /* HISTORY + SERIES */
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0 10px;align-items:start}
@@ -163,19 +164,18 @@ footer p{margin:3px 0}
 
 <div class="wrap">
   <header class="hero">
-    <span class="kicker">週末出門・命運決定版</span>
-    <h1>今天去哪裡？<br>轉一下就知道</h1>
+    <span class="kicker">出門走走・隨機決定版<br>全部捷運可達</span><span class="ver-badge">v2</span>
+    <h1>今天想去哪？<br>轉一下就知道</h1>
     <p>四大系列、40 個地點，選輪盤或拉霸，按下去——抽到哪裡，就去哪裡。</p>
     <p class="note">僅供隨意走走參考</p>
     <div class="hero-stats">
       <span class="hstat"><b>40</b> 個地點</span>
       <span class="hstat"><b>4</b> 大系列</span>
-      <span class="hstat">全部捷運可達</span>
     </div>
   </header>
 
   <nav class="modebar" aria-label="玩法切換">
-    <button type="button" id="modeWheel" aria-pressed="true">🎡 命運輪盤</button>
+    <button type="button" id="modeWheel" aria-pressed="true">🎡 隨機輪盤</button>
     <button type="button" id="modeSlot" aria-pressed="false">🎰 拉霸機</button>
   </nav>
 
@@ -184,7 +184,7 @@ footer p{margin:3px 0}
     <button type="button" data-f="s1" aria-pressed="false">新手郊山 <span class="cnt">12</span></button>
     <button type="button" data-f="s2" aria-pressed="false">迎風小騎 <span class="cnt">10</span></button>
     <button type="button" data-f="s3" aria-pressed="false">城市漫游散策 <span class="cnt">8</span></button>
-    <button type="button" data-f="s4" aria-pressed="false">捷運草地 <span class="cnt">10</span></button>
+    <button type="button" data-f="s4" aria-pressed="false">捷運草坪 <span class="cnt">10</span></button>
   </div>
   <p class="pool-line" id="poolLine">目前籤池：全部 40 個地點</p>
 
@@ -234,10 +234,11 @@ footer p{margin:3px 0}
     <div class="result" aria-live="polite">
       <div class="result-card" id="resultCard">
         <div class="confetti" id="confetti"></div>
-        <div class="r-label">命運指名 ・ 就是這裡</div>
+        <div class="r-label">隨機指名 ・ 就是這裡</div>
         <h2 id="rName">—</h2>
         <span class="r-series" id="rSeries">—</span>
         <p class="r-sub" id="rSub">—</p>
+        <p class="r-count" id="rCount" style="color:#f5c542;font-weight:800;margin:6px 0 0;font-size:.92rem"></p>
         <div class="r-actions">
           <a class="r-nav" id="rNav" href="#" target="_blank" rel="noopener">入口導航影片</a>
           <a class="r-go" id="rLink" href="#" target="_blank" rel="noopener">看 Threads 總覽 →</a>
@@ -265,7 +266,7 @@ footer p{margin:3px 0}
   </main>
 
   <footer>
-    <p>地點來自四大系列總覽：新手郊山 12 ・ 迎風小騎 10 ・ 城市漫游散策 8 ・ 捷運草地 10</p>
+    <p>地點來自四大系列總覽：新手郊山 12 ・ 迎風小騎 10 ・ 城市漫游散策 8 ・ 捷運草坪 10</p>
     <p>@wownillaya 按追蹤，後續更新不錯過</p>
   </footer>
 </div>
@@ -283,7 +284,7 @@ var SERIES = {
   s3:{name:"城市漫游散策", short:"散策", icon:"🏙️", color:"#c05a2e", count:8,
       url:"https://www.threads.com/@wownillaya/post/DgKjquaAtAG",
       sub:"下雨天、大太陽也能走：地下街、空橋與車站商場。"},
-  s4:{name:"捷運草地", short:"草地", icon:"🌿", color:"#7a9a3d", count:10,
+  s4:{name:"捷運草坪", short:"草坪", icon:"🌿", color:"#7a9a3d", count:10,
       url:"https://www.threads.com/@wownillaya/post/DgkL05BghxJ",
       sub:"捷運步行可達的草坪，放空、聊天、野餐都行。"}
 };
@@ -295,7 +296,10 @@ function validateDraw(j){
   if(!j || j.ok !== true || !j.name || !SERIES[j.series]) throw new Error("bad draw payload");
   return { name:String(j.name), series:j.series,
            seriesName: j.seriesName ? String(j.seriesName) : SERIES[j.series].name,
-           url: j.url ? String(j.url) : "" };
+           url: j.url ? String(j.url) : "",
+           token: j.token ? String(j.token) : "",
+           totalCount: (typeof j.totalCount==="number") ? j.totalCount : null,
+           todayCount: (typeof j.todayCount==="number") ? j.todayCount : null };
 }
 function jsonpDraw(url){
   return new Promise(function(resolve, reject){
@@ -326,7 +330,8 @@ function sendClickCount(name){
   }catch(e){ /* 計數失敗不影響開啟文章 */ }
 }
 function fetchDraw(series){
-  var url = BACKEND_URL + "?action=gameDraw&series=" + encodeURIComponent(series || "all");
+  var excl = historyArr.map(function(h){ return h.item.name; }).join(",");
+  var url = BACKEND_URL + "?action=gameDraw2&series=" + encodeURIComponent(series || "all") + (excl ? "&exclude=" + encodeURIComponent(excl) : "");
   var p;
   if(window.fetch){
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
@@ -471,7 +476,7 @@ function spinWheel(item, done){
 
 /* ---------- SLOT ---------- */
 var CELL=92;
-var SLOT_WORDS=["週末出發","放空一下","去散步","騎一段路","爬一座山","野餐日","看海吹風","城市探險","曬曬太陽","追晚風"];
+var SLOT_WORDS=["出門走走","放空一下","去散步","騎一段路","爬一座山","野餐日","看海吹風","城市探險","曬曬太陽","追晚風"];
 var SLOT_SYMS=["⭐","🍀","🎉","🌈","✨","🎈","🌞","🦋"];
 var reelL=document.getElementById("reelL"), reelM=document.getElementById("reelM"), reelR=document.getElementById("reelR");
 var bulbsEl=document.getElementById("bulbs"), bulbTimer=null;
@@ -575,8 +580,26 @@ function spinSlot(item, done){
 })();
 
 /* ---------- RESULT ---------- */
+var acceptTimer=null, acceptedToken="";
+function sendAccept(item){
+  if(!item || !item.token || acceptedToken===item.token) return;
+  acceptedToken=item.token;
+  var url=BACKEND_URL+"?action=gameAccept2&token="+encodeURIComponent(item.token);
+  jsonpDraw(url).then(function(j){
+    if(j && j.ok){ item.totalCount=j.totalCount; item.todayCount=j.todayCount; renderCount(item); }
+  }).catch(function(){});
+}
+function renderCount(item){
+  var el=document.getElementById("rCount"); if(!el) return;
+  if(item.todayCount!==null && item.todayCount>=5){ el.textContent="今日已有 "+item.todayCount+" 人選過這裡"; }
+  else if(item.totalCount!==null){ el.textContent="已有 "+item.totalCount+" 人選過這裡"; }
+  else { el.textContent=""; }
+}
 function showResult(item){
   currentItem = item;
+  renderCount(item);
+  if(acceptTimer) clearTimeout(acceptTimer);
+  acceptTimer=setTimeout(function(){ sendAccept(item); }, 10000);
   var s=SERIES[item.series];
   document.getElementById("rName").textContent=item.name;
   var rs=document.getElementById("rSeries");
@@ -586,6 +609,7 @@ function showResult(item){
   // 對應文章：連往後台回傳的 Threads 文章（草地為單篇貼文，其餘為系列總覽）；後台未回 url 時退回系列總覽
   var nav=document.getElementById("rNav");
   nav.href = item.url || s.url;
+  nav.onclick=function(){ sendAccept(item); };
   nav.textContent="入口導航影片";
   var card=document.getElementById("resultCard");
   card.classList.remove("show"); void card.offsetWidth; card.classList.add("show");
