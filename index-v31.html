@@ -128,7 +128,7 @@ button{font:inherit}
 
 /* RESULT */
 .result{margin:20px auto 0;max-width:640px}
-.result-card{background:#0f2f4a;color:#ffffff;border-radius:20px;padding:24px 22px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden;display:none}
+.result-card{background:#0f2f4a;color:#ffffff;border-radius:20px;padding:16px 18px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden;display:none}
 .result-card.show{display:block;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
 .result-card::before{content:"@wownillaya";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(1.9rem,8vw,3rem);letter-spacing:.05em;color:rgba(255,255,255,.08);white-space:nowrap;pointer-events:none;z-index:0}
 .result-card>*{position:relative;z-index:1}
@@ -181,7 +181,7 @@ footer p{margin:3px 0}
   .result-card.show{animation:none}
   html{scroll-behavior:auto}
 }
-.timeband{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}.timeband button{border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;padding:8px 18px;font-weight:800;cursor:pointer}.timeband button[aria-pressed="true"]{background:#f5c542;color:#0f2f4a;border-color:#f5c542;box-shadow:0 0 0 3px rgba(245,197,66,.45)}
+.timeband{display:flex;gap:6px;justify-content:center;flex-wrap:nowrap;margin:8px auto;max-width:560px}.timeband button{flex:1 1 0;min-width:0;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;padding:6px 4px;font-size:.88rem;font-weight:800;cursor:pointer;white-space:nowrap}.timeband button[aria-pressed="true"]{background:#f5c542;color:#0f2f4a;border-color:#f5c542;box-shadow:0 0 0 3px rgba(245,197,66,.45)}
 .feedback-form{max-width:520px;margin:14px auto;text-align:center}.feedback-form textarea{width:100%;min-height:72px;border-radius:12px;padding:10px;font:inherit}.feedback-form button{margin-top:8px;padding:10px 22px;border-radius:999px;font-weight:900;cursor:pointer}
 .feedback-line{text-align:center;margin:18px 0 6px}.btn-feedback{display:inline-block;padding:10px 18px;border:2px solid var(--ink,#333);border-radius:999px;font-weight:900;text-decoration:none;color:inherit;background:#fff}.feedback-note{font-size:.85rem;color:var(--muted,#666)}
 </style>
@@ -412,7 +412,7 @@ function showBand(band){
     var pad=function(n){return (n<10?"0":"")+n;};
     var fetchStr=pad(ft.getMonth()+1)+"/"+pad(ft.getDate())+" "+pad(ft.getHours())+":"+pad(ft.getMinutes());
     var periodStr=String(p.startTime).slice(5,16).replace("-","/")+"–"+String(p.endTime).slice(11,16);
-    el.textContent=band+"天氣建議："+adv+"｜"+county+" "+p.Wx+"，降雨機率 "+p.PoP+"%，溫度 "+p.MinT+"–"+p.MaxT+"°C（中央氣象署，資料時間 "+fetchStr+"，預報時段 "+periodStr+"）";
+    el.textContent=band+"："+adv+"｜"+county+" "+p.Wx+" 降雨"+p.PoP+"% "+p.MinT+"–"+p.MaxT+"°C（氣象署 "+fetchStr+"）";
   }).catch(function(){
     if(seq!==weatherSeq || currentItem!==item) return;
     el.textContent=band+"天氣建議："+adv+"（"+county+"即時天氣暫時無法取得）";
@@ -793,7 +793,7 @@ function showResult(item){
   nav.onclick=function(){ sendAccept(item); };
   nav.textContent="入口導航影片";
   var card=document.getElementById("resultCard");
-  card.classList.remove("show"); void card.offsetWidth; card.classList.add("show"); setTimeout(function(){card.scrollIntoView({behavior:"smooth",block:"start"});},350);
+  card.classList.remove("show"); void card.offsetWidth; card.classList.add("show"); setTimeout(function(){var r=document.getElementById("btnAgain").getBoundingClientRect();if(r.bottom>innerHeight-8)window.scrollBy({top:r.bottom-innerHeight+16,behavior:"smooth"});else card.scrollIntoView({behavior:"smooth",block:"start"});},350);
   // confetti
   var cf=document.getElementById("confetti"); cf.innerHTML="";
   var colors=[s.color,"#f5c542","#d22630","#2f7fa3","#7a9a3d"];
