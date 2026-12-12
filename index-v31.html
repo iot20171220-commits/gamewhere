@@ -173,6 +173,8 @@ footer p{margin:3px 0}
   .result-card.show{animation:none}
   html{scroll-behavior:auto}
 }
+.timeband{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}.timeband button{border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;padding:8px 18px;font-weight:800;cursor:pointer}.timeband button[aria-pressed="true"]{background:#f5c542;color:#0f2f4a;border-color:#f5c542;box-shadow:0 0 0 3px rgba(245,197,66,.45)}
+.feedback-form{max-width:520px;margin:14px auto;text-align:center}.feedback-form textarea{width:100%;min-height:72px;border-radius:12px;padding:10px;font:inherit}.feedback-form button{margin-top:8px;padding:10px 22px;border-radius:999px;font-weight:900;cursor:pointer}
 .feedback-line{text-align:center;margin:18px 0 6px}.btn-feedback{display:inline-block;padding:10px 18px;border:2px solid var(--ink,#333);border-radius:999px;font-weight:900;text-decoration:none;color:inherit;background:#fff}.feedback-note{font-size:.85rem;color:var(--muted,#666)}
 </style>
 </head>
@@ -305,7 +307,7 @@ footer p{margin:3px 0}
   <footer>
     <p>地點來自五大系列：新手郊山 12 ・ 迎風小騎 10 ・ 城市漫游散策 8 ・ 捷運草坪 10 ・ 捷運夜市 10</p>
     <p>@wownillaya 按追蹤，後續更新不錯過</p>
-  <p class="feedback-line"><a class="btn-feedback" href="mailto:?subject=%E5%9C%B0%E9%BB%9E%E9%81%B8%E6%93%87%E5%99%A8%E5%BB%BA%E8%AD%B0%E5%9B%9E%E9%A5%8B&body=%E6%88%91%E7%9A%84%E5%BB%BA%E8%AD%B0%E6%83%B3%E6%B3%95%EF%BC%9A">建議想法回饋</a> <span class="feedback-note">（待GAS接後台，暫以郵件開啟）</span></p>
+  <form class="feedback-form" id="feedbackForm"><label for="feedbackText"><b>建議想法回饋</b></label><textarea id="feedbackText" placeholder="寫下你的建議想法"></textarea><button type="submit">送出回饋</button><p class="feedback-note" id="feedbackStatus"></p></form>
   </footer>
 </div>
 
@@ -364,6 +366,8 @@ var PLACES = {
 
 /* ---------- BACKEND DRAW ---------- */
 var BACKEND_URL = "https://script.google.com/macros/s/AKfycbyK-9GS1WpXDphxI5mOwVWtJ0IOKX8Z7p9s57Bhlr_KUU9OjDHdrm1JaMzIe6LiQ-Zefg/exec";
+fetch(BACKEND_URL+"?action=gameVisit&test=1&ver=v31&page=v31").catch(function(){});
+document.addEventListener("submit",function(e){if(e.target.id!=="feedbackForm")return;e.preventDefault();var t=document.getElementById("feedbackText").value.trim();var st=document.getElementById("feedbackStatus");if(!t){st.textContent="請先填寫建議";return;}st.textContent="送出中…";fetch(BACKEND_URL+"?action=gameFeedback&test=1&ver=v31&feedback="+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(j){st.textContent=j&&j.ok?"已送出，謝謝回饋":"送出失敗，請稍後再試";if(j&&j.ok)document.getElementById("feedbackText").value="";}).catch(function(){st.textContent="送出失敗，請稍後再試";});});
 var LINKS={},UBIKE={},BUS={};fetch("ubike.json").then(function(r){return r.json()}).then(function(j){UBIKE=j}).catch(function(){});
 var LINKS_READY=fetch("links.json",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){LINKS=j||{};}).catch(function(){});
 function validateDraw(j){
@@ -395,7 +399,7 @@ function jsonpDraw(url){
 /* ---------- ANONYMOUS CLICK COUNT（只送地點名計數，不記名、不收集個人資料） ---------- */
 function sendClickCount(name){
   if(!name) return;
-  var url = BACKEND_URL + "?action=gameClick&test=1&name=" + encodeURIComponent(name);
+  var url = BACKEND_URL + "?action=gameClick&test=1&ver=v31&name=" + encodeURIComponent(name);
   try{
     if(window.fetch){
       fetch(url, { method:"GET", mode:"no-cors", keepalive:true }).catch(function(){});
@@ -406,7 +410,7 @@ function sendClickCount(name){
 }
 function fetchDraw(series){
   var excl = historyArr.map(function(h){ return h.item.name; }).join(",");
-  var url = BACKEND_URL + "?action=gameDraw2&test=1&series=" + encodeURIComponent(series || "all") + (excl ? "&exclude=" + encodeURIComponent(excl) : "");
+  var url = BACKEND_URL + "?action=gameDraw2&test=1&ver=v31&series=" + encodeURIComponent(series || "all") + (excl ? "&exclude=" + encodeURIComponent(excl) : "");
   var p;
   if(window.fetch){
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
@@ -659,7 +663,7 @@ var acceptTimer=null, acceptedToken="";
 function sendAccept(item){
   if(!item || !item.token || acceptedToken===item.token) return;
   acceptedToken=item.token;
-  var url=BACKEND_URL+"?action=gameAccept2&test=1&token="+encodeURIComponent(item.token);
+  var url=BACKEND_URL+"?action=gameAccept2&test=1&ver=v31&token="+encodeURIComponent(item.token);
   jsonpDraw(url).then(function(j){
     if(j && j.ok){ item.totalCount=j.totalCount; item.todayCount=j.todayCount; renderCount(item); }
   }).catch(function(){});
@@ -693,7 +697,7 @@ function showResult(item){
   document.getElementById("rLink").href=s.url;
   // 對應文章：連往後台回傳的 Threads 文章（草地為單篇貼文，其餘為系列總覽）；後台未回 url 時退回系列總覽
   var nav=document.getElementById("rNav");
-  nav.href = LINKS[item.name] || LINKS[String(item.name).replace(/夜市$/,"").replace(/\s+/g,"")] || item.url || s.url;
+  nav.href = (item.name==="象山"?"https://youtube.com/shorts/J2IRiItMEEo":null) || LINKS[item.name] || LINKS[String(item.name).replace(/夜市$/,"").replace(/\s+/g,"")] || item.url || s.url;
   nav.onclick=function(){ sendAccept(item); };
   nav.textContent="入口導航影片";
   var card=document.getElementById("resultCard");
