@@ -13,7 +13,7 @@
 :root{
   --bg:#f3f1e8; --bg2:#e9e6d6; --card:#fffdf6; --ink:#1c2a20; --ink2:#43544a; --muted:#6d7d70;
   --line:#d8d4c2; --pine:#1e4d3b; --pine2:#2a6b50; --gold:#e9a820; --gold2:#f5c542; --red:#d22630;
-  --s1:#2a6b50; --s2:#2f7fa3; --s3:#c05a2e; --s4:#7a9a3d;
+  --s1:#2a6b50; --s2:#2f7fa3; --s3:#c05a2e; --s4:#7a9a3d; --s5:#b03a5b;
   --shadow:0 10px 28px rgba(28,42,32,.12);
   color-scheme:light;
 }
@@ -21,7 +21,7 @@
   :root{
     --bg:#101713; --bg2:#16211a; --card:#1a251e; --ink:#eef2e9; --ink2:#c3d0c2; --muted:#93a595;
     --line:#2e4034; --pine:#7fc8a4; --pine2:#a8dcc0; --gold:#e0aa4e; --gold2:#f5c542;
-    --s1:#4da87e; --s2:#5aa8cc; --s3:#e08a5a; --s4:#a3bf62;
+    --s1:#4da87e; --s2:#5aa8cc; --s3:#e08a5a; --s4:#a3bf62; --s5:#d46a8a;
     --shadow:0 10px 28px rgba(0,0,0,.4);
     color-scheme:dark;
   }
@@ -44,6 +44,20 @@ button{font:inherit}
 .hstat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 13px;font-size:.85rem;font-weight:700}
 .hstat b{color:var(--pine);font-size:1.05rem}
 
+/* ENTRY TWO WAYS */
+.entrybar{display:flex;justify-content:center;gap:10px;margin:20px 0 2px;flex-wrap:wrap}
+.entrybar button{border:2px solid var(--pine);background:var(--card);color:var(--pine);font-weight:900;font-size:1.05rem;border-radius:16px;padding:14px 22px;cursor:pointer;min-height:56px;min-width:min(42vw,220px)}
+.entrybar button[aria-pressed="true"]{background:var(--pine);color:#fff}
+@media (prefers-color-scheme:dark){.entrybar button[aria-pressed="true"]{color:#101713}}
+.pick-panel{margin:18px auto 0;max-width:640px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px 16px}
+.pick-panel[hidden]{display:none}
+.pick-group{margin:0 0 16px}.pick-group:last-child{margin-bottom:0}
+.pick-group h3{margin:0 0 8px;font-size:1rem}
+.pick-chips{display:flex;flex-wrap:wrap;gap:7px}
+.pick-chips button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:.9rem;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+.pick-chips button:active{transform:scale(.96)}
+.result-card .r-time{color:var(--gold2);font-weight:800;margin:10px 0 0;font-size:.93rem}
+.result-card .r-chain{color:#d7e4d2;margin:8px auto 0;font-size:.88rem;max-width:520px}
 /* MODE TABS */
 .modebar{display:flex;justify-content:center;gap:8px;margin:20px 0 4px}
 .modebar button{border:2px solid var(--pine);background:var(--card);color:var(--pine);font-weight:900;font-size:1rem;border-radius:999px;padding:10px 26px;cursor:pointer;min-height:48px;min-width:130px;transition:transform .08s}
@@ -61,6 +75,7 @@ button{font:inherit}
 .filters button[data-f="s2"][aria-pressed="true"]{background:var(--s2)}
 .filters button[data-f="s3"][aria-pressed="true"]{background:var(--s3)}
 .filters button[data-f="s4"][aria-pressed="true"]{background:var(--s4)}
+.filters button[data-f="s5"][aria-pressed="true"]{background:var(--s5)}
 .pool-line{text-align:center;color:var(--muted);font-size:.85rem;margin:6px 0 0}
 
 /* STAGE */
@@ -164,29 +179,38 @@ footer p{margin:3px 0}
 
 <div class="wrap">
   <header class="hero">
-    <span class="kicker">出門走走・隨機決定版<br>全部捷運可達</span><span class="ver-badge">v2</span>
+    <span class="kicker">出門走走・隨機決定版<br>全部捷運可達</span><span class="ver-badge">v3</span>
     <h1>今天想去哪？<br>轉一下就知道</h1>
-    <p>四大系列、40 個地點，選輪盤或拉霸，按下去——抽到哪裡，就去哪裡。</p>
+    <p>五大系列、50 個地點，全部捷運可達。沒想法幫你選，想好了自己挑。</p>
     <p class="note">僅供隨意走走參考</p>
     <div class="hero-stats">
-      <span class="hstat"><b>40</b> 個地點</span>
-      <span class="hstat"><b>4</b> 大系列</span>
+      <span class="hstat"><b>50</b> 個地點</span>
+      <span class="hstat"><b>5</b> 大系列</span>
     </div>
   </header>
 
-  <nav class="modebar" aria-label="玩法切換">
+  <nav class="entrybar" aria-label="入口選擇">
+    <button type="button" id="entryRandom" aria-pressed="true">沒想法，幫你選</button>
+    <button type="button" id="entryPick" aria-pressed="false">想好了，自己挑</button>
+  </nav>
+  <section class="pick-panel" id="panelPick" aria-label="自己挑地點" hidden>
+    <div id="pickList"></div>
+  </section>
+
+  <nav class="modebar" id="modeBar" aria-label="玩法切換">
     <button type="button" id="modeWheel" aria-pressed="true">🎡 隨機輪盤</button>
     <button type="button" id="modeSlot" aria-pressed="false">🎰 拉霸機</button>
   </nav>
 
-  <div class="filters" role="group" aria-label="系列篩選">
-    <button type="button" data-f="all" aria-pressed="true">全部 <span class="cnt">40</span></button>
+  <div class="filters" id="filterBar" role="group" aria-label="系列篩選">
+    <button type="button" data-f="all" aria-pressed="true">全部 <span class="cnt">50</span></button>
     <button type="button" data-f="s1" aria-pressed="false">新手郊山 <span class="cnt">12</span></button>
     <button type="button" data-f="s2" aria-pressed="false">迎風小騎 <span class="cnt">10</span></button>
     <button type="button" data-f="s3" aria-pressed="false">城市漫游散策 <span class="cnt">8</span></button>
     <button type="button" data-f="s4" aria-pressed="false">捷運草坪 <span class="cnt">10</span></button>
+    <button type="button" data-f="s5" aria-pressed="false">捷運夜市 <span class="cnt">10</span></button>
   </div>
-  <p class="pool-line" id="poolLine">目前籤池：全部 40 個地點</p>
+  <p class="pool-line" id="poolLine">目前籤池：全部 50 個地點</p>
 
   <main class="stage">
     <!-- WHEEL -->
@@ -221,7 +245,7 @@ footer p{margin:3px 0}
       </div>
     </section>
 
-    <div class="action-row">
+    <div class="action-row" id="actionRow">
       <button type="button" class="btn-spin" id="btnSpin">開始抽地點</button>
       <p class="err-line" id="errLine" hidden>連線不到抽籤後台，請檢查網路後再試一次。</p>
       <div class="toggles">
@@ -238,7 +262,9 @@ footer p{margin:3px 0}
         <h2 id="rName">—</h2>
         <span class="r-series" id="rSeries">—</span>
         <p class="r-sub" id="rSub">—</p>
-        <p class="r-count" id="rCount" style="color:#f5c542;font-weight:800;margin:6px 0 0;font-size:.92rem"></p>
+        <p class="r-time" id="rTime"></p>
+        <p class="r-chain" id="rChain"></p>
+        <p class="r-count" id="rCount" hidden></p>
         <div class="r-actions">
           <a class="r-nav" id="rNav" href="#" target="_blank" rel="noopener">入口導航影片</a>
           <a class="r-go" id="rLink" href="#" target="_blank" rel="noopener">看 Threads 總覽 →</a>
@@ -257,8 +283,8 @@ footer p{margin:3px 0}
         <button type="button" class="clear-btn" id="btnClear" hidden>清除紀錄</button>
       </section>
 
-      <section class="box" aria-label="四大系列總覽">
-        <h3>四大系列總覽</h3>
+      <section class="box" aria-label="五大系列總覽">
+        <h3>五大系列總覽</h3>
         <p class="sub">每個系列的完整路線，都在 Threads 總覽裡</p>
         <div id="seriesList"></div>
       </section>
@@ -266,7 +292,7 @@ footer p{margin:3px 0}
   </main>
 
   <footer>
-    <p>地點來自四大系列總覽：新手郊山 12 ・ 迎風小騎 10 ・ 城市漫游散策 8 ・ 捷運草坪 10</p>
+    <p>地點來自五大系列：新手郊山 12 ・ 迎風小騎 10 ・ 城市漫游散策 8 ・ 捷運草坪 10 ・ 捷運夜市 10</p>
     <p>@wownillaya 按追蹤，後續更新不錯過</p>
   </footer>
 </div>
@@ -286,17 +312,37 @@ var SERIES = {
       sub:"下雨天、大太陽也能走：地下街、空橋與車站商場。"},
   s4:{name:"捷運草坪", short:"草坪", icon:"🌿", color:"#7a9a3d", count:10,
       url:"https://www.threads.com/@wownillaya/post/DgkL05BghxJ",
-      sub:"捷運步行可達的草坪，放空、聊天、野餐都行。"}
+      sub:"捷運步行可達的草坪，放空、聊天、野餐都行。"},
+  s5:{name:"捷運夜市", short:"夜市", icon:"🏮", color:"#b03a5b", count:10,
+      url:"https://www.threads.com/@wownillaya/post/DgziaCajFb2",
+      sub:"捷運出站走得到的夜市，導航影片逐步上架中。"}
 };
-var TOTAL = 40;
+var TOTAL = 50;
+var SERIES_EXTRA = {
+  s1:{time:"建議時間：上午出發，避開午後陣雨與摸黑下山。", food:"下山後順路找附近小吃或夜市補一餐，捷運站周邊通常有得吃。"},
+  s2:{time:"建議時間：傍晚騎，避開正午日曬，追晚風最舒服。", food:"騎完沿途找附近夜市或小吃收尾，別空腹回家。"},
+  s3:{time:"建議時間：下雨天或大太陽都適合，室內路線不怕天氣。", food:"逛完就近找美食或夜市，雨天也不用淋雨找吃的。"},
+  s4:{time:"建議時間：避開正午，早上或傍晚的草坪最舒服。", food:"可先在附近買小吃帶去野餐，結束再順路逛夜市。"},
+  s5:{time:"建議時間：傍晚後前往，攤位最齊、氣氛最好。", food:"這裡本身就是美食主場，慢慢逛、少量多樣分著吃。"}
+};
+var PLACES = {
+  s1:["象山","劍潭山","虎山","劍南山","軍艦岩","仙跡岩","芝山岩","福州山","忠義山","小獅山","和美山","辛亥環線"],
+  s2:["淡水河環騎","基隆河線","社子島環騎","大稻埕・社子島","新店景美線","淡水沙崙線","大直・南港","公館・中永和","關渡・台北橋","松山・五堵"],
+  s3:["Y區台北地下街","R區中山地下街","Z區站前地下街","K區東森廣場","東區地下街","信義天廊","南港CITYLINK","板橋新站"],
+  s4:["大安森林公園","四四南村","圓山花博公園","華山1914","松山文創園區","關渡稻海","雙溪河濱公園","大湖公園","新北大都會公園","中正紀念堂"],
+  s5:["士林","饒河","寧夏","臨江","華西","公館","景美","延三","樂華","三和"]
+};
 
 /* ---------- BACKEND DRAW ---------- */
 var BACKEND_URL = "https://script.google.com/macros/s/AKfycbyK-9GS1WpXDphxI5mOwVWtJ0IOKX8Z7p9s57Bhlr_KUU9OjDHdrm1JaMzIe6LiQ-Zefg/exec";
+var LINKS={};
+var LINKS_READY=fetch("links.json",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){LINKS=j||{};}).catch(function(){});
 function validateDraw(j){
   if(!j || j.ok !== true || !j.name || !SERIES[j.series]) throw new Error("bad draw payload");
+  var yt=LINKS[String(j.name)];
   return { name:String(j.name), series:j.series,
            seriesName: j.seriesName ? String(j.seriesName) : SERIES[j.series].name,
-           url: j.url ? String(j.url) : "",
+           url: yt ? String(yt) : (j.url ? String(j.url) : ""),
            token: j.token ? String(j.token) : "",
            totalCount: (typeof j.totalCount==="number") ? j.totalCount : null,
            todayCount: (typeof j.todayCount==="number") ? j.todayCount : null };
@@ -400,7 +446,7 @@ function buildSegments(){
   SEGS=[];
   if(filter==="all"){
     var keys=Object.keys(SERIES);
-    for(var i=0;i<20;i++) SEGS.push(keys[i%4]);
+    for(var i=0;i<20;i++) SEGS.push(keys[i%keys.length]);
   }else{
     for(var j=0;j<16;j++) SEGS.push(filter);
   }
@@ -605,10 +651,17 @@ function showResult(item){
   var rs=document.getElementById("rSeries");
   rs.textContent=s.icon+" "+(item.seriesName||s.name);
   document.getElementById("rSub").textContent=s.sub;
+  document.querySelector(".r-label").textContent = item.selfPick ? "你選的 ・ 就是這裡" : "隨機指名 ・ 就是這裡";
+  var ex=SERIES_EXTRA[item.series]||{time:"",food:""};
+  document.getElementById("rTime").textContent=ex.time;
+  var others=(PLACES[item.series]||[]).filter(function(n){return n!==item.name;});
+  document.getElementById("rChain").textContent =
+    (others.length ? "同系列還有："+others.slice(0,5).join("、")+(others.length>5?" 等。":"。") : "") + ex.food;
+  document.getElementById("btnAgain").hidden = !!item.selfPick;
   document.getElementById("rLink").href=s.url;
   // 對應文章：連往後台回傳的 Threads 文章（草地為單篇貼文，其餘為系列總覽）；後台未回 url 時退回系列總覽
   var nav=document.getElementById("rNav");
-  nav.href = item.url || s.url;
+  nav.href = LINKS[item.name] || LINKS[String(item.name).replace(/夜市$/,"")] || item.url || s.url;
   nav.onclick=function(){ sendAccept(item); };
   nav.textContent="入口導航影片";
   var card=document.getElementById("resultCard");
@@ -734,6 +787,48 @@ tglV.addEventListener("click",function(){
     row.querySelector("a").href=s.url;
     host.appendChild(row);
   });
+})();
+
+/* ---------- ENTRY TWO WAYS + SELF PICK ---------- */
+(function(){
+  var host=document.getElementById("pickList");
+  Object.keys(PLACES).forEach(function(k){
+    var s=SERIES[k];
+    var g=document.createElement("div"); g.className="pick-group";
+    var h=document.createElement("h3"); h.textContent=s.icon+" "+s.name+"（"+PLACES[k].length+"）";
+    g.appendChild(h);
+    var chips=document.createElement("div"); chips.className="pick-chips";
+    PLACES[k].forEach(function(name){
+      var b=document.createElement("button"); b.type="button"; b.textContent=name;
+      b.addEventListener("click",function(){
+        LINKS_READY.then(function(){
+          showResult({name:name, series:k, seriesName:s.name,
+            url: LINKS[name] ? String(LINKS[name]) : s.url,
+            token:"", totalCount:null, todayCount:null, selfPick:true});
+        });
+      });
+      chips.appendChild(b);
+    });
+    g.appendChild(chips); host.appendChild(g);
+  });
+  var eR=document.getElementById("entryRandom"), eP=document.getElementById("entryPick");
+  function setEntry(pick){
+    eR.setAttribute("aria-pressed",!pick); eP.setAttribute("aria-pressed",pick);
+    document.getElementById("panelPick").hidden=!pick;
+    document.getElementById("modeBar").hidden=pick;
+    document.getElementById("filterBar").hidden=pick;
+    document.getElementById("poolLine").hidden=pick;
+    document.getElementById("actionRow").hidden=pick;
+    if(pick){
+      document.getElementById("panelWheel").hidden=true;
+      document.getElementById("panelSlot").hidden=true;
+    }else{
+      setMode(mode);
+    }
+    buzz(15);
+  }
+  eR.addEventListener("click",function(){ setEntry(false); });
+  eP.addEventListener("click",function(){ setEntry(true); });
 })();
 
 /* ---------- INIT ---------- */
