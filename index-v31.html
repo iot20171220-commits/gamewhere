@@ -273,6 +273,7 @@ footer p{margin:3px 0}
         <h2 id="rName">—</h2>
         <span class="r-series" id="rSeries">—</span>
         <p class="r-sub" id="rSub">—</p>
+        <p class="r-place-note" id="rPlaceNote" hidden></p>
         <p class="r-time" id="rTime"></p>
         <p class="r-chain" id="rChain"></p>
         <div class="timeband" role="group" aria-label="選擇時間帶">
@@ -773,6 +774,7 @@ function showResult(item){
   var rs=document.getElementById("rSeries");
   rs.textContent=s.icon+" "+(item.seriesName||s.name);
   document.getElementById("rSub").textContent=s.sub;
+  var pn=document.getElementById("rPlaceNote"); if(item.name==="關渡稻海"){pn.textContent="只有視覺草坪，無法躺下或野餐";pn.hidden=false;}else{pn.textContent="";pn.hidden=true;}
   document.querySelector(".r-label").textContent = item.selfPick ? "你選的 ・ 就是這裡" : "隨機指名 ・ 就是這裡";
   var ex=SERIES_EXTRA[item.series]||{time:"",food:""};
   document.getElementById("rTime").textContent=ex.time;
@@ -861,7 +863,7 @@ function startSpin(){
   });
 }
 btnSpin.addEventListener("click",startSpin);
-document.getElementById("btnAgain").addEventListener("click",function(){ window.scrollTo({top:0,behavior:"smooth"}); setTimeout(startSpin,600); });
+document.getElementById("btnAgain").addEventListener("click",function(){ var target=document.getElementById(mode==="wheel"?"panelWheel":"panelSlot"); if(target) target.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(startSpin,800); });
 /* 「入口導航影片」點擊：送出匿名計數，不 preventDefault、不延遲開啟 Threads 文章 */
 document.getElementById("rNav").addEventListener("click",function(){
   if(currentItem) sendClickCount(currentItem.name);
