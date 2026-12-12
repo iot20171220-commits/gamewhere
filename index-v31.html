@@ -184,7 +184,6 @@ footer p{margin:3px 0}
     <h1>今天想去哪？<br>轉一下就知道</h1>
     <p>五大系列、50 個地點。沒想法幫你選，想好了自己挑。</p>
     <p class="note">頁面資訊僅供參考</p>
-    <p class="feedback-line"><a class="btn-feedback" href="mailto:?subject=%E5%9C%B0%E9%BB%9E%E9%81%B8%E6%93%87%E5%99%A8%E5%BB%BA%E8%AD%B0%E5%9B%9E%E9%A5%8B&body=%E6%88%91%E7%9A%84%E5%BB%BA%E8%AD%B0%E6%83%B3%E6%B3%95%EF%BC%9A">建議想法回饋</a></p>
     <div class="hero-stats">
       <span class="hstat"><b>50</b> 個地點</span>
       <span class="hstat"><b>5</b> 大系列</span>
@@ -698,7 +697,7 @@ function showResult(item){
   nav.onclick=function(){ sendAccept(item); };
   nav.textContent="入口導航影片";
   var card=document.getElementById("resultCard");
-  card.classList.remove("show"); void card.offsetWidth; card.classList.add("show");
+  card.classList.remove("show"); void card.offsetWidth; card.classList.add("show"); setTimeout(function(){card.scrollIntoView({behavior:"smooth",block:"start"});},350);
   // confetti
   var cf=document.getElementById("confetti"); cf.innerHTML="";
   var colors=[s.color,"#f5c542","#d22630","#2f7fa3","#7a9a3d"];
