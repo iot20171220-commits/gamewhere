@@ -57,7 +57,8 @@ button{font:inherit}
 .pick-chips button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:.9rem;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
 .pick-chips button:active{transform:scale(.96)}
 .result-card .r-time{color:var(--gold2);font-weight:800;margin:10px 0 0;font-size:.93rem}
-.result-card .r-chain{color:#d7e4d2;margin:8px auto 0;font-size:.88rem;max-width:520px}
+.result-card .r-chain{color:#e8f2ff;margin:8px auto 0;font-size:.88rem;max-width:520px}
+.result-card .r-weather{color:#fff;margin:8px auto 0;font-size:.92rem;font-weight:700;max-width:560px;line-height:1.55}
 /* MODE TABS */
 .modebar{display:flex;justify-content:center;gap:8px;margin:20px 0 4px}
 .modebar button{border:2px solid var(--pine);background:var(--card);color:var(--pine);font-weight:900;font-size:1rem;border-radius:999px;padding:10px 26px;cursor:pointer;min-height:48px;min-width:130px;transition:transform .08s}
@@ -127,7 +128,7 @@ button{font:inherit}
 
 /* RESULT */
 .result{margin:20px auto 0;max-width:640px}
-.result-card{background:var(--pine);color:#eef3e6;border-radius:20px;padding:24px 22px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden;display:none}
+.result-card{background:#0f2f4a;color:#ffffff;border-radius:20px;padding:16px 18px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden;display:none}
 .result-card.show{display:block;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
 .result-card::before{content:"@wownillaya";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(1.9rem,8vw,3rem);letter-spacing:.05em;color:rgba(255,255,255,.08);white-space:nowrap;pointer-events:none;z-index:0}
 .result-card>*{position:relative;z-index:1}
@@ -136,11 +137,18 @@ button{font:inherit}
 .result-card .r-label{font-size:.82rem;letter-spacing:.18em;font-weight:900;color:var(--gold2)}
 .result-card h2{font-size:clamp(1.9rem,7vw,2.7rem);margin:.15em 0 .1em;color:#fff;line-height:1.2}
 .result-card .r-series{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:4px 14px;font-weight:800;font-size:.88rem}
-.result-card .r-sub{color:#d7e4d2;margin:10px 0 0;font-size:.93rem}
-.result-card .r-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px;position:relative;z-index:3}
-.result-card a,.result-card button{display:inline-block;text-decoration:none;font-weight:900;border-radius:999px;padding:11px 22px;font-size:.95rem;min-height:48px;cursor:pointer}
+.result-card .r-sub{color:#e8f2ff;margin:10px 0 0;font-size:.93rem}
+.result-card .r-actions{display:flex;flex-direction:column;gap:9px;align-items:center;margin-top:16px;position:relative;z-index:3}
+.result-card .r-row{display:flex;gap:9px;width:100%;max-width:560px}
+.result-card .r-row>*{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center}
+.result-card a,.result-card button{text-decoration:none;font-weight:900;border-radius:999px;padding:11px 12px;font-size:.95rem;min-height:48px;cursor:pointer}
+.result-card .r-ubike{margin:0;font-size:.9rem;font-weight:700;color:#e8f2ff}
+.result-card .r-ubike:empty{display:none}
+@media (max-width:420px){.result-card a,.result-card button{font-size:.88rem;padding:11px 6px}}
 .result-card .r-brand{margin-top:14px;font-size:.76rem;font-weight:700;letter-spacing:.24em;color:rgba(255,255,255,.6)}
-.r-nav{background:#fff;color:var(--pine);border:0}
+.result-card .r-note{margin:12px 0 0;font-size:.78rem;font-weight:700;color:rgba(255,255,255,.75)}
+.r-ubike-btn{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.75)}
+.r-nav{background:#fff;color:#0f2f4a;border:0}
 .r-go{background:var(--gold2);color:#253018;border:0}
 .r-again{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.75)}
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -173,16 +181,19 @@ footer p{margin:3px 0}
   .result-card.show{animation:none}
   html{scroll-behavior:auto}
 }
+.timeband{display:flex;gap:6px;justify-content:center;flex-wrap:nowrap;margin:8px auto;max-width:560px}.timeband button{flex:1 1 0;min-width:0;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;padding:6px 4px;font-size:.88rem;font-weight:800;cursor:pointer;white-space:nowrap}.timeband button[aria-pressed="true"]{background:#f5c542;color:#0f2f4a;border-color:#f5c542;box-shadow:0 0 0 3px rgba(245,197,66,.45)}
+.feedback-form{max-width:520px;margin:14px auto;text-align:center}.feedback-form textarea{width:100%;min-height:72px;border-radius:12px;padding:10px;font:inherit}.feedback-form button{margin-top:8px;padding:10px 22px;border-radius:999px;font-weight:900;cursor:pointer}
+.feedback-line{text-align:center;margin:18px 0 6px}.btn-feedback{display:inline-block;padding:10px 18px;border:2px solid var(--ink,#333);border-radius:999px;font-weight:900;text-decoration:none;color:inherit;background:#fff}.feedback-note{font-size:.85rem;color:var(--muted,#666)}
 </style>
 </head>
 <body>
 
 <div class="wrap">
   <header class="hero">
-    <span class="kicker">出門走走・隨機決定版<br>全部捷運可達</span><span class="ver-badge">v3</span>
+    <span class="kicker">出門走走・隨機決定版<br>全部捷運可達</span><span class="ver-badge">v3.1</span>
     <h1>今天想去哪？<br>轉一下就知道</h1>
-    <p>五大系列、50 個地點，全部捷運可達。沒想法幫你選，想好了自己挑。</p>
-    <p class="note">僅供隨意走走參考</p>
+    <p>五大系列、50 個地點。沒想法幫你選，想好了自己挑。</p>
+    <p class="note">頁面資訊僅供參考</p>
     <div class="hero-stats">
       <span class="hstat"><b>50</b> 個地點</span>
       <span class="hstat"><b>5</b> 大系列</span>
@@ -262,14 +273,30 @@ footer p{margin:3px 0}
         <h2 id="rName">—</h2>
         <span class="r-series" id="rSeries">—</span>
         <p class="r-sub" id="rSub">—</p>
+        <p class="r-place-note" id="rPlaceNote" hidden></p>
         <p class="r-time" id="rTime"></p>
         <p class="r-chain" id="rChain"></p>
+        <div class="timeband" role="group" aria-label="選擇時間帶">
+          <button type="button" data-band="上午">上午</button>
+          <button type="button" data-band="下午">下午</button>
+          <button type="button" data-band="傍晚">傍晚</button>
+          <button type="button" data-band="晚上">晚上</button>
+        </div>
+        <p class="r-weather" id="rWeather"></p>
+        <p class="r-transit" id="rTransit"></p>
         <p class="r-count" id="rCount" hidden></p>
         <div class="r-actions">
-          <a class="r-nav" id="rNav" href="#" target="_blank" rel="noopener">入口導航影片</a>
-          <a class="r-go" id="rLink" href="#" target="_blank" rel="noopener">看 Threads 總覽 →</a>
-          <button type="button" class="r-again" id="btnAgain">不服，再抽一次</button>
+          <div class="r-row">
+            <button type="button" class="r-ubike-btn" id="btnUbike">查YouBike數量</button>
+            <a class="r-nav" id="rNav" href="#" target="_blank" rel="noopener">入口導航影片</a>
+          </div>
+          <p class="r-ubike" id="rUbike"></p>
+          <div class="r-row">
+            <button type="button" class="r-again" id="btnAgain">不服，再抽一次</button>
+            <a class="r-go" id="rLink" href="#" target="_blank" rel="noopener">看 Threads 總覽 →</a>
+          </div>
         </div>
+        <p class="r-note">資訊僅供參考</p>
         <div class="r-brand">@wownillaya</div>
       </div>
     </div>
@@ -294,6 +321,7 @@ footer p{margin:3px 0}
   <footer>
     <p>地點來自五大系列：新手郊山 12 ・ 迎風小騎 10 ・ 城市漫游散策 8 ・ 捷運草坪 10 ・ 捷運夜市 10</p>
     <p>@wownillaya 按追蹤，後續更新不錯過</p>
+  <form class="feedback-form" id="feedbackForm"><label for="feedbackText"><b>建議想法回饋</b></label><textarea id="feedbackText" placeholder="寫下你的建議想法"></textarea><button type="submit">送出回饋</button><p class="feedback-note" id="feedbackStatus"></p></form>
   </footer>
 </div>
 
@@ -325,6 +353,74 @@ var SERIES_EXTRA = {
   s4:{time:"建議時間：避開正午，早上或傍晚的草坪最舒服。", food:"可先在附近買小吃帶去野餐，結束再順路逛夜市。"},
   s5:{time:"建議時間：傍晚後前往，攤位最齊、氣氛最好。", food:"這裡本身就是美食主場，慢慢逛、少量多樣分著吃。"}
 };
+var BAND_ADVICE={
+  s1:{"上午":"上午上山最合適，涼爽、避午後陣雨。","下午":"下午留意午後陣雨，帶傘、勿摸黑下山。","傍晚":"傍晚光線漸暗，只走短程並帶頭燈。","晚上":"晚上不建議上山，改天上午再去。"},
+  s2:{"上午":"上午騎河濱，防曬補水。","下午":"下午日曬強，避正午、補水。","傍晚":"傍晚最舒服，追晚風。","晚上":"晚上騎河濱開車燈、注意路況。"},
+  s3:{"上午":"上午室內路線，避開人潮。","下午":"下午下雨或大太陽都適合室內走。","傍晚":"傍晚順路吃晚餐。","晚上":"晚上注意商場打烊時間。"},
+  s4:{"上午":"上午草坪涼爽適合野餐。","下午":"下午避正午，找樹蔭。","傍晚":"傍晚草坪最舒服。","晚上":"晚上帶野餐墊與防蚊。"},
+  s5:{"上午":"上午夜市攤位少，建議傍晚後。","下午":"下午先逛周邊，傍晚進夜市。","傍晚":"傍晚攤位最齊。","晚上":"晚上氣氛最好，注意末班捷運。"}
+};
+var NEW_TAIPEI_PLACES={"小獅山":1,"和美山":1,"淡水沙崙線":1,"公館・中永和":1,"松山・五堵":1,"板橋新站":1,"新北大都會公園":1,"樂華":1,"樂華夜市":1,"三和":1,"三和夜市":1};
+var WEATHER_CACHE={}, weatherSeq=0;
+function countyFor(item){
+  var n=String(item&&item.name||"").replace(/\s+/g,"");
+  return NEW_TAIPEI_PLACES[n] ? "新北市" : "臺北市";
+}
+function fetchWeather(county){
+  if(!WEATHER_CACHE[county]){
+    WEATHER_CACHE[county]=fetch(BACKEND_URL+"?action=gameWeather&test=0&ver=v31&county="+encodeURIComponent(county))
+      .then(function(r){return r.json();})
+      .then(function(j){ if(!j||!j.ok||!j.periods||!j.periods.length) throw new Error("weather unavailable"); j._fetchedAt=new Date(); return j; })
+      .catch(function(e){ delete WEATHER_CACHE[county]; throw e; });
+  }
+  return WEATHER_CACHE[county];
+}
+function periodForBand(periods,band){
+  var hour={"上午":9,"下午":15,"傍晚":17,"晚上":20}[band];
+  if(hour===undefined) hour=9;
+  var target=new Date(); target.setHours(hour,0,0,0);
+  var i,p,start,end;
+  for(i=0;i<periods.length;i++){
+    p=periods[i];
+    start=new Date(String(p.startTime).replace(" ","T"));
+    end=new Date(String(p.endTime).replace(" ","T"));
+    if(target>=start && target<end) return p;
+  }
+  /* 目標時刻已過或不在36小時範圍內時，取最接近的未來時段，否則最後一時段 */
+  for(i=0;i<periods.length;i++){
+    p=periods[i]; end=new Date(String(p.endTime).replace(" ","T"));
+    if(end>new Date()) return p;
+  }
+  return periods[periods.length-1];
+}
+function defaultBand(){
+  var h=new Date().getHours();
+  return h<12?"上午":(h<17?"下午":(h<19?"傍晚":"晚上"));
+}
+function showBand(band){
+  if(!currentItem) return;
+  var item=currentItem, seq=++weatherSeq;
+  var adv=(BAND_ADVICE[item.series]||{})[band]||"";
+  var county=countyFor(item);
+  var el=document.getElementById("rWeather");
+  document.querySelectorAll(".timeband button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-band")===band));});
+  el.textContent=band+"天氣建議："+adv+"（"+county+"天氣載入中…）";
+  fetchWeather(county).then(function(j){
+    if(seq!==weatherSeq || currentItem!==item) return;
+    var p=periodForBand(j.periods,band);
+    var ft=j._fetchedAt||new Date();
+    var pad=function(n){return (n<10?"0":"")+n;};
+    var fetchStr=pad(ft.getMonth()+1)+"/"+pad(ft.getDate())+" "+pad(ft.getHours())+":"+pad(ft.getMinutes());
+    var periodStr=String(p.startTime).slice(5,16).replace("-","/")+"–"+String(p.endTime).slice(11,16);
+    el.textContent=band+"："+adv+"｜"+county+" "+p.Wx+" 降雨"+p.PoP+"% "+p.MinT+"–"+p.MaxT+"°C（氣象署 "+fetchStr+"）";
+  }).catch(function(){
+    if(seq!==weatherSeq || currentItem!==item) return;
+    el.textContent=band+"天氣建議："+adv+"（"+county+"即時天氣暫時無法取得）";
+  });
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest(".timeband button"); if(b) showBand(b.getAttribute("data-band"));
+});
 var PLACES = {
   s1:["象山","劍潭山","虎山","劍南山","軍艦岩","仙跡岩","芝山岩","福州山","忠義山","小獅山","和美山","辛亥環線"],
   s2:["淡水河環騎","基隆河線","社子島環騎","大稻埕・社子島","新店景美線","淡水沙崙線","大直・南港","公館・中永和","關渡・台北橋","松山・五堵"],
@@ -335,7 +431,10 @@ var PLACES = {
 
 /* ---------- BACKEND DRAW ---------- */
 var BACKEND_URL = "https://script.google.com/macros/s/AKfycbyK-9GS1WpXDphxI5mOwVWtJ0IOKX8Z7p9s57Bhlr_KUU9OjDHdrm1JaMzIe6LiQ-Zefg/exec";
-var LINKS={};
+/* 進入計數延後送出，避免與使用者立刻按抽籤的後台請求互相排隊 */
+setTimeout(function(){ fetch(BACKEND_URL+"?action=gameVisit&test=0&ver=v31&page=v31").catch(function(){}); }, 4000);
+document.addEventListener("submit",function(e){if(e.target.id!=="feedbackForm")return;e.preventDefault();var t=document.getElementById("feedbackText").value.trim();var st=document.getElementById("feedbackStatus");if(!t){st.textContent="請先填寫建議";return;}st.textContent="送出中…";fetch(BACKEND_URL+"?action=gameFeedback&test=0&ver=v31&feedback="+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(j){st.textContent=j&&j.ok?"已送出，謝謝回饋":"送出失敗，請稍後再試";if(j&&j.ok)document.getElementById("feedbackText").value="";}).catch(function(){st.textContent="送出失敗，請稍後再試";});});
+var LINKS={},UBIKE={},BUS={};fetch("ubike.json").then(function(r){return r.json()}).then(function(j){UBIKE=j}).catch(function(){});
 var LINKS_READY=fetch("links.json",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){LINKS=j||{};}).catch(function(){});
 function validateDraw(j){
   if(!j || j.ok !== true || !j.name || !SERIES[j.series]) throw new Error("bad draw payload");
@@ -347,11 +446,12 @@ function validateDraw(j){
            totalCount: (typeof j.totalCount==="number") ? j.totalCount : null,
            todayCount: (typeof j.todayCount==="number") ? j.todayCount : null };
 }
-function jsonpDraw(url){
+var DRAW_FETCH_TIMEOUT = 12000, DRAW_JSONP_TIMEOUT = 10000;
+function jsonpDraw(url, timeoutMs){
   return new Promise(function(resolve, reject){
     var cb = "gameDrawCb_" + Date.now() + "_" + Math.floor(Math.random()*1e6);
     var script = document.createElement("script");
-    var timer = setTimeout(function(){ cleanup(); reject(new Error("jsonp timeout")); }, 15000);
+    var timer = setTimeout(function(){ cleanup(); reject(new Error("jsonp timeout")); }, timeoutMs || 15000);
     function cleanup(){
       clearTimeout(timer);
       try{ delete window[cb]; }catch(e){ window[cb] = undefined; }
@@ -366,7 +466,7 @@ function jsonpDraw(url){
 /* ---------- ANONYMOUS CLICK COUNT（只送地點名計數，不記名、不收集個人資料） ---------- */
 function sendClickCount(name){
   if(!name) return;
-  var url = BACKEND_URL + "?action=gameClick&name=" + encodeURIComponent(name);
+  var url = BACKEND_URL + "?action=gameClick&test=0&ver=v31&name=" + encodeURIComponent(name);
   try{
     if(window.fetch){
       fetch(url, { method:"GET", mode:"no-cors", keepalive:true }).catch(function(){});
@@ -377,11 +477,12 @@ function sendClickCount(name){
 }
 function fetchDraw(series){
   var excl = historyArr.map(function(h){ return h.item.name; }).join(",");
-  var url = BACKEND_URL + "?action=gameDraw2&series=" + encodeURIComponent(series || "all") + (excl ? "&exclude=" + encodeURIComponent(excl) : "");
+  var url = BACKEND_URL + "?action=gameDraw2&test=0&ver=v31&series=" + encodeURIComponent(series || "all") + (excl ? "&exclude=" + encodeURIComponent(excl) : "");
+  var started = Date.now();
   var p;
   if(window.fetch){
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
-    var to = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : null;
+    var to = ctrl ? setTimeout(function(){ ctrl.abort(); }, DRAW_FETCH_TIMEOUT) : null;
     p = fetch(url, { method:"GET", signal: ctrl ? ctrl.signal : undefined })
       .then(function(r){
         if(to) clearTimeout(to);
@@ -392,7 +493,29 @@ function fetchDraw(series){
   } else {
     p = Promise.reject(new Error("no fetch"));
   }
-  return p.catch(function(){ return jsonpDraw(url).then(validateDraw); });
+  /* 無 AbortController 的舊瀏覽器也要有整體逾時，不無限等 */
+  p = Promise.race([p, new Promise(function(_, reject){
+    setTimeout(function(){ reject(new Error("draw timeout")); }, DRAW_FETCH_TIMEOUT + 500);
+  })]);
+  return p.catch(function(err){
+    /* 後台慢到逾時就不要再疊第二個 JSONP 請求排隊（舊版 20 秒＋15 秒看起來像無法抽）；
+       只有快速失敗（CORS／網路）才用 JSONP 補一次，逾時直接交給本地籤池。 */
+    if(Date.now() - started > 3000) throw err;
+    return jsonpDraw(url, DRAW_JSONP_TIMEOUT).then(validateDraw);
+  });
+}
+/* 後台逾時／失敗時的本地籤池：保證能抽，本次不計入後台統計 */
+function localDraw(series){
+  var keys = (series && series !== "all" && PLACES[series]) ? [series] : Object.keys(PLACES);
+  var seen = {};
+  historyArr.forEach(function(h){ seen[h.item.name] = true; });
+  var pool = [];
+  keys.forEach(function(k){ PLACES[k].forEach(function(n){ if(!seen[n]) pool.push({name:n, series:k}); }); });
+  if(!pool.length) keys.forEach(function(k){ PLACES[k].forEach(function(n){ pool.push({name:n, series:k}); }); });
+  var pick = pool[Math.floor(Math.random()*pool.length)];
+  return { name:pick.name, series:pick.series, seriesName:SERIES[pick.series].name,
+           url: LINKS[pick.name] || SERIES[pick.series].url,
+           token:"", totalCount:null, todayCount:null, localFallback:true };
 }
 
 /* ---------- STATE ---------- */
@@ -630,7 +753,7 @@ var acceptTimer=null, acceptedToken="";
 function sendAccept(item){
   if(!item || !item.token || acceptedToken===item.token) return;
   acceptedToken=item.token;
-  var url=BACKEND_URL+"?action=gameAccept2&token="+encodeURIComponent(item.token);
+  var url=BACKEND_URL+"?action=gameAccept2&test=0&ver=v31&token="+encodeURIComponent(item.token);
   jsonpDraw(url).then(function(j){
     if(j && j.ok){ item.totalCount=j.totalCount; item.todayCount=j.todayCount; renderCount(item); }
   }).catch(function(){});
@@ -651,21 +774,26 @@ function showResult(item){
   var rs=document.getElementById("rSeries");
   rs.textContent=s.icon+" "+(item.seriesName||s.name);
   document.getElementById("rSub").textContent=s.sub;
+  var pn=document.getElementById("rPlaceNote"); if(item.name==="關渡稻海"){pn.textContent="只有視覺草坪，無法躺下或野餐";pn.hidden=false;}else{pn.textContent="";pn.hidden=true;}
   document.querySelector(".r-label").textContent = item.selfPick ? "你選的 ・ 就是這裡" : "隨機指名 ・ 就是這裡";
   var ex=SERIES_EXTRA[item.series]||{time:"",food:""};
   document.getElementById("rTime").textContent=ex.time;
+  var ub=UBIKE[item.name]||UBIKE[String(item.name).replace(/夜市$/,"").replace(/\s+/g,"")]||{};
+  document.getElementById("rTransit").textContent=ub.mrt?("捷運："+ub.mrt+"｜YouBike："+(ub.ubike||"待查")+"｜"+(ub.hint||"")):"交通資訊待查";
+  document.getElementById("rUbike").textContent="";
   var others=(PLACES[item.series]||[]).filter(function(n){return n!==item.name;});
   document.getElementById("rChain").textContent =
     (others.length ? "同系列還有："+others.slice(0,5).join("、")+(others.length>5?" 等。":"。") : "") + ex.food;
+  showBand(defaultBand());
   document.getElementById("btnAgain").hidden = !!item.selfPick;
   document.getElementById("rLink").href=s.url;
   // 對應文章：連往後台回傳的 Threads 文章（草地為單篇貼文，其餘為系列總覽）；後台未回 url 時退回系列總覽
   var nav=document.getElementById("rNav");
-  nav.href = LINKS[item.name] || LINKS[String(item.name).replace(/夜市$/,"")] || item.url || s.url;
+  nav.href = (item.name==="象山"?"https://youtube.com/shorts/J2IRiItMEEo":null) || LINKS[item.name] || LINKS[String(item.name).replace(/夜市$/,"").replace(/\s+/g,"")] || item.url || s.url;
   nav.onclick=function(){ sendAccept(item); };
   nav.textContent="入口導航影片";
   var card=document.getElementById("resultCard");
-  card.classList.remove("show"); void card.offsetWidth; card.classList.add("show");
+  card.classList.remove("show"); void card.offsetWidth; card.classList.add("show"); setTimeout(function(){var r=document.getElementById("btnAgain").getBoundingClientRect();if(r.bottom>innerHeight-8)window.scrollBy({top:r.bottom-innerHeight+16,behavior:"smooth"});else card.scrollIntoView({behavior:"smooth",block:"start"});},350);
   // confetti
   var cf=document.getElementById("confetti"); cf.innerHTML="";
   var colors=[s.color,"#f5c542","#d22630","#2f7fa3","#7a9a3d"];
@@ -681,7 +809,7 @@ function showResult(item){
   // history
   historyArr.unshift({item:item, time:new Date()});
   renderHistory();
-  card.scrollIntoView({behavior:"smooth", block:"nearest"});
+  
 }
 function renderHistory(){
   var ul=document.getElementById("histList"), empty=document.getElementById("histEmpty"), clr=document.getElementById("btnClear");
@@ -709,7 +837,18 @@ function startSpin(){
   document.getElementById("resultCard").classList.remove("show");
   document.getElementById("hubLabel").innerHTML="抽籤中<br>・・・";
   buzz(40); ac();
-  fetchDraw(filter).then(function(item){
+  var slowTimer=setTimeout(function(){
+    errLine.textContent="後台回應較慢，抽籤中請稍候…";
+    errLine.hidden=false;
+  }, 4000);
+  var proceed=function(item){
+    clearTimeout(slowTimer);
+    if(item.localFallback){
+      errLine.textContent="後台回應較慢，已先用本地籤池抽籤（本次不計入統計）";
+      errLine.hidden=false;
+    } else {
+      errLine.hidden=true;
+    }
     var finish=function(it){
       spinning=false;
       btnSpin.disabled=false; btnSpin.textContent="再抽一次";
@@ -718,16 +857,13 @@ function startSpin(){
       showResult(it);
     };
     if(mode==="wheel") spinWheel(item, finish); else spinSlot(item, finish);
-  }).catch(function(){
-    spinning=false;
-    btnSpin.disabled=false; btnSpin.textContent="開始抽地點";
-    document.getElementById("hubLabel").innerHTML="按下方<br>開始轉";
-    errLine.hidden=false;
-    buzz([120,60,120]);
+  };
+  fetchDraw(filter).then(proceed).catch(function(){
+    proceed(localDraw(filter));
   });
 }
 btnSpin.addEventListener("click",startSpin);
-document.getElementById("btnAgain").addEventListener("click",startSpin);
+document.getElementById("btnAgain").addEventListener("click",function(){ var target=document.getElementById(mode==="wheel"?"panelWheel":"panelSlot"); if(target) target.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(startSpin,800); });
 /* 「入口導航影片」點擊：送出匿名計數，不 preventDefault、不延遲開啟 Threads 文章 */
 document.getElementById("rNav").addEventListener("click",function(){
   if(currentItem) sendClickCount(currentItem.name);
@@ -802,9 +938,11 @@ tglV.addEventListener("click",function(){
       var b=document.createElement("button"); b.type="button"; b.textContent=name;
       b.addEventListener("click",function(){
         LINKS_READY.then(function(){
+          var lk=LINKS[name]||LINKS[String(name).replace(/夜市$/,"").replace(/\s+/g,"")]||s.url;
           showResult({name:name, series:k, seriesName:s.name,
-            url: LINKS[name] ? String(LINKS[name]) : s.url,
+            url: String(lk),
             token:"", totalCount:null, todayCount:null, selfPick:true});
+          document.getElementById("resultCard").scrollIntoView({behavior:"smooth",block:"start"});
         });
       });
       chips.appendChild(b);
@@ -836,6 +974,17 @@ buildSegments();
 drawWheel();
 initSlotIdle();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawWheel);
+
+document.getElementById("btnUbike").addEventListener("click",function(){
+  var el=document.getElementById("rUbike"); if(!currentItem){el.textContent="先抽一個地點";return;}
+  var ub=UBIKE[currentItem.name]||UBIKE[String(currentItem.name).replace(/夜市$/,"").replace(/\s+/g,"")]||{};
+  if(!ub.ubike){el.textContent="此地點YouBike站待查（新北地區）";return;}
+  el.textContent="查詢中…";
+  fetch("https://tcgbusfs.blob.core.windows.net/dotapp/youbike/v2/youbike_immediate.json").then(function(r){return r.json()}).then(function(d){
+    var hit=d.filter(function(x){return x.sna.replace("YouBike2.0_","")===ub.ubike})[0];
+    el.textContent=hit?(ub.ubike+"：可借 "+hit.available_rent_bikes+" 台、可還 "+hit.available_return_bikes+" 位（"+hit.updateTime+"）"):"查無此站，待查";
+  }).catch(function(){el.textContent="查詢失敗，請稍後再試";});
+});
 </script>
 </body>
 </html>
