@@ -271,6 +271,10 @@ footer p{margin:3px 0}
           <button type="button" data-band="晚上">晚上</button>
         </div>
         <p class="r-weather" id="rWeather"></p>
+        <p class="r-transit" id="rTransit"></p>
+        <button type="button" id="btnUbike">查YouBike數量</button>
+        <p class="r-ubike" id="rUbike"></p>
+        <p class="r-bus" id="rBus"></p>
         <p class="r-count" id="rCount" hidden></p>
         <div class="r-actions">
           <a class="r-nav" id="rNav" href="#" target="_blank" rel="noopener">入口導航影片</a>
@@ -359,7 +363,7 @@ var PLACES = {
 
 /* ---------- BACKEND DRAW ---------- */
 var BACKEND_URL = "https://script.google.com/macros/s/AKfycbyK-9GS1WpXDphxI5mOwVWtJ0IOKX8Z7p9s57Bhlr_KUU9OjDHdrm1JaMzIe6LiQ-Zefg/exec";
-var LINKS={};
+var LINKS={},UBIKE={},BUS={};fetch("ubike.json").then(function(r){return r.json()}).then(function(j){UBIKE=j}).catch(function(){});fetch("bus.json").then(function(r){return r.json()}).then(function(j){BUS=j}).catch(function(){});
 var LINKS_READY=fetch("links.json",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){LINKS=j||{};}).catch(function(){});
 function validateDraw(j){
   if(!j || j.ok !== true || !j.name || !SERIES[j.series]) throw new Error("bad draw payload");
@@ -678,6 +682,11 @@ function showResult(item){
   document.querySelector(".r-label").textContent = item.selfPick ? "你選的 ・ 就是這裡" : "隨機指名 ・ 就是這裡";
   var ex=SERIES_EXTRA[item.series]||{time:"",food:""};
   document.getElementById("rTime").textContent=ex.time;
+  var ub=UBIKE[item.name]||UBIKE[String(item.name).replace(/夜市$/,"")]||{};
+  document.getElementById("rTransit").textContent=ub.mrt?("捷運："+ub.mrt+"｜YouBike："+(ub.ubike||"待查")+"｜"+(ub.hint||"")):"交通資訊待查";
+  document.getElementById("rUbike").textContent="";
+  var bs=BUS[item.name]||BUS[String(item.name).replace(/夜市$/,"")]||{};
+  document.getElementById("rBus").textContent=(bs.stops&&bs.stops.length)?("附近100m公車："+bs.stops.map(function(x){return x.stop+"（約"+x.distance_m+"m："+x.routes.slice(0,8).join("、")+"）"}).join("；")):("附近公車："+(bs.note||"待查"));
   var others=(PLACES[item.series]||[]).filter(function(n){return n!==item.name;});
   document.getElementById("rChain").textContent =
     (others.length ? "同系列還有："+others.slice(0,5).join("、")+(others.length>5?" 等。":"。") : "") + ex.food;
@@ -860,6 +869,17 @@ buildSegments();
 drawWheel();
 initSlotIdle();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawWheel);
+
+document.getElementById("btnUbike").addEventListener("click",function(){
+  var el=document.getElementById("rUbike"); if(!currentItem){el.textContent="先抽一個地點";return;}
+  var ub=UBIKE[currentItem.name]||UBIKE[String(currentItem.name).replace(/夜市$/,"")]||{};
+  if(!ub.ubike){el.textContent="此地點YouBike站待查（新北地區）";return;}
+  el.textContent="查詢中…";
+  fetch("https://tcgbusfs.blob.core.windows.net/dotapp/youbike/v2/youbike_immediate.json").then(function(r){return r.json()}).then(function(d){
+    var hit=d.filter(function(x){return x.sna.replace("YouBike2.0_","")===ub.ubike})[0];
+    el.textContent=hit?(ub.ubike+"：可借 "+hit.available_rent_bikes+" 台、可還 "+hit.available_return_bikes+" 位（"+hit.updateTime+"）"):"查無此站，待查";
+  }).catch(function(){el.textContent="查詢失敗，請稍後再試";});
+});
 </script>
 </body>
 </html>
