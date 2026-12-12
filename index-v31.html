@@ -190,7 +190,7 @@ footer p{margin:3px 0}
 
 <div class="wrap">
   <header class="hero">
-    <span class="kicker">出門走走・隨機決定版<br>全部捷運可達</span><span class="ver-badge">v3</span>
+    <span class="kicker">出門走走・隨機決定版<br>全部捷運可達</span><span class="ver-badge">v3.1</span>
     <h1>今天想去哪？<br>轉一下就知道</h1>
     <p>五大系列、50 個地點。沒想法幫你選，想好了自己挑。</p>
     <p class="note">頁面資訊僅供參考</p>
@@ -430,7 +430,8 @@ var PLACES = {
 
 /* ---------- BACKEND DRAW ---------- */
 var BACKEND_URL = "https://script.google.com/macros/s/AKfycbyK-9GS1WpXDphxI5mOwVWtJ0IOKX8Z7p9s57Bhlr_KUU9OjDHdrm1JaMzIe6LiQ-Zefg/exec";
-fetch(BACKEND_URL+"?action=gameVisit&test=1&ver=v31&page=v31").catch(function(){});
+/* 進入計數延後送出，避免與使用者立刻按抽籤的後台請求互相排隊 */
+setTimeout(function(){ fetch(BACKEND_URL+"?action=gameVisit&test=1&ver=v31&page=v31").catch(function(){}); }, 4000);
 document.addEventListener("submit",function(e){if(e.target.id!=="feedbackForm")return;e.preventDefault();var t=document.getElementById("feedbackText").value.trim();var st=document.getElementById("feedbackStatus");if(!t){st.textContent="請先填寫建議";return;}st.textContent="送出中…";fetch(BACKEND_URL+"?action=gameFeedback&test=1&ver=v31&feedback="+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(j){st.textContent=j&&j.ok?"已送出，謝謝回饋":"送出失敗，請稍後再試";if(j&&j.ok)document.getElementById("feedbackText").value="";}).catch(function(){st.textContent="送出失敗，請稍後再試";});});
 var LINKS={},UBIKE={},BUS={};fetch("ubike.json").then(function(r){return r.json()}).then(function(j){UBIKE=j}).catch(function(){});
 var LINKS_READY=fetch("links.json",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){LINKS=j||{};}).catch(function(){});
@@ -444,11 +445,12 @@ function validateDraw(j){
            totalCount: (typeof j.totalCount==="number") ? j.totalCount : null,
            todayCount: (typeof j.todayCount==="number") ? j.todayCount : null };
 }
-function jsonpDraw(url){
+var DRAW_FETCH_TIMEOUT = 12000, DRAW_JSONP_TIMEOUT = 10000;
+function jsonpDraw(url, timeoutMs){
   return new Promise(function(resolve, reject){
     var cb = "gameDrawCb_" + Date.now() + "_" + Math.floor(Math.random()*1e6);
     var script = document.createElement("script");
-    var timer = setTimeout(function(){ cleanup(); reject(new Error("jsonp timeout")); }, 15000);
+    var timer = setTimeout(function(){ cleanup(); reject(new Error("jsonp timeout")); }, timeoutMs || 15000);
     function cleanup(){
       clearTimeout(timer);
       try{ delete window[cb]; }catch(e){ window[cb] = undefined; }
@@ -475,10 +477,11 @@ function sendClickCount(name){
 function fetchDraw(series){
   var excl = historyArr.map(function(h){ return h.item.name; }).join(",");
   var url = BACKEND_URL + "?action=gameDraw2&test=1&ver=v31&series=" + encodeURIComponent(series || "all") + (excl ? "&exclude=" + encodeURIComponent(excl) : "");
+  var started = Date.now();
   var p;
   if(window.fetch){
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
-    var to = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : null;
+    var to = ctrl ? setTimeout(function(){ ctrl.abort(); }, DRAW_FETCH_TIMEOUT) : null;
     p = fetch(url, { method:"GET", signal: ctrl ? ctrl.signal : undefined })
       .then(function(r){
         if(to) clearTimeout(to);
@@ -489,7 +492,29 @@ function fetchDraw(series){
   } else {
     p = Promise.reject(new Error("no fetch"));
   }
-  return p.catch(function(){ return jsonpDraw(url).then(validateDraw); });
+  /* 無 AbortController 的舊瀏覽器也要有整體逾時，不無限等 */
+  p = Promise.race([p, new Promise(function(_, reject){
+    setTimeout(function(){ reject(new Error("draw timeout")); }, DRAW_FETCH_TIMEOUT + 500);
+  })]);
+  return p.catch(function(err){
+    /* 後台慢到逾時就不要再疊第二個 JSONP 請求排隊（舊版 20 秒＋15 秒看起來像無法抽）；
+       只有快速失敗（CORS／網路）才用 JSONP 補一次，逾時直接交給本地籤池。 */
+    if(Date.now() - started > 3000) throw err;
+    return jsonpDraw(url, DRAW_JSONP_TIMEOUT).then(validateDraw);
+  });
+}
+/* 後台逾時／失敗時的本地籤池：保證能抽，本次不計入後台統計 */
+function localDraw(series){
+  var keys = (series && series !== "all" && PLACES[series]) ? [series] : Object.keys(PLACES);
+  var seen = {};
+  historyArr.forEach(function(h){ seen[h.item.name] = true; });
+  var pool = [];
+  keys.forEach(function(k){ PLACES[k].forEach(function(n){ if(!seen[n]) pool.push({name:n, series:k}); }); });
+  if(!pool.length) keys.forEach(function(k){ PLACES[k].forEach(function(n){ pool.push({name:n, series:k}); }); });
+  var pick = pool[Math.floor(Math.random()*pool.length)];
+  return { name:pick.name, series:pick.series, seriesName:SERIES[pick.series].name,
+           url: LINKS[pick.name] || SERIES[pick.series].url,
+           token:"", totalCount:null, todayCount:null, localFallback:true };
 }
 
 /* ---------- STATE ---------- */
@@ -810,7 +835,18 @@ function startSpin(){
   document.getElementById("resultCard").classList.remove("show");
   document.getElementById("hubLabel").innerHTML="抽籤中<br>・・・";
   buzz(40); ac();
-  fetchDraw(filter).then(function(item){
+  var slowTimer=setTimeout(function(){
+    errLine.textContent="後台回應較慢，抽籤中請稍候…";
+    errLine.hidden=false;
+  }, 4000);
+  var proceed=function(item){
+    clearTimeout(slowTimer);
+    if(item.localFallback){
+      errLine.textContent="後台回應較慢，已先用本地籤池抽籤（本次不計入統計）";
+      errLine.hidden=false;
+    } else {
+      errLine.hidden=true;
+    }
     var finish=function(it){
       spinning=false;
       btnSpin.disabled=false; btnSpin.textContent="再抽一次";
@@ -819,12 +855,9 @@ function startSpin(){
       showResult(it);
     };
     if(mode==="wheel") spinWheel(item, finish); else spinSlot(item, finish);
-  }).catch(function(){
-    spinning=false;
-    btnSpin.disabled=false; btnSpin.textContent="開始抽地點";
-    document.getElementById("hubLabel").innerHTML="按下方<br>開始轉";
-    errLine.hidden=false;
-    buzz([120,60,120]);
+  };
+  fetchDraw(filter).then(proceed).catch(function(){
+    proceed(localDraw(filter));
   });
 }
 btnSpin.addEventListener("click",startSpin);
