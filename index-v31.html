@@ -369,7 +369,7 @@ function fetchWeather(county){
   if(!WEATHER_CACHE[county]){
     WEATHER_CACHE[county]=fetch(BACKEND_URL+"?action=gameWeather&test=1&ver=v31&county="+encodeURIComponent(county))
       .then(function(r){return r.json();})
-      .then(function(j){ if(!j||!j.ok||!j.periods||!j.periods.length) throw new Error("weather unavailable"); return j; })
+      .then(function(j){ if(!j||!j.ok||!j.periods||!j.periods.length) throw new Error("weather unavailable"); j._fetchedAt=new Date(); return j; })
       .catch(function(e){ delete WEATHER_CACHE[county]; throw e; });
   }
   return WEATHER_CACHE[county];
@@ -407,7 +407,11 @@ function showBand(band){
   fetchWeather(county).then(function(j){
     if(seq!==weatherSeq || currentItem!==item) return;
     var p=periodForBand(j.periods,band);
-    el.textContent=band+"天氣建議："+adv+"｜"+county+" "+p.Wx+"，降雨機率 "+p.PoP+"%，溫度 "+p.MinT+"–"+p.MaxT+"°C（中央氣象署）";
+    var ft=j._fetchedAt||new Date();
+    var pad=function(n){return (n<10?"0":"")+n;};
+    var fetchStr=pad(ft.getMonth()+1)+"/"+pad(ft.getDate())+" "+pad(ft.getHours())+":"+pad(ft.getMinutes());
+    var periodStr=String(p.startTime).slice(5,16).replace("-","/")+"–"+String(p.endTime).slice(11,16);
+    el.textContent=band+"天氣建議："+adv+"｜"+county+" "+p.Wx+"，降雨機率 "+p.PoP+"%，溫度 "+p.MinT+"–"+p.MaxT+"°C（中央氣象署，資料時間 "+fetchStr+"，預報時段 "+periodStr+"）";
   }).catch(function(){
     if(seq!==weatherSeq || currentItem!==item) return;
     el.textContent=band+"天氣建議："+adv+"（"+county+"即時天氣暫時無法取得）";
