@@ -57,7 +57,7 @@ button{font:inherit}
 .pick-chips button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:.9rem;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
 .pick-chips button:active{transform:scale(.96)}
 .result-card .r-time{color:var(--gold2);font-weight:800;margin:10px 0 0;font-size:.93rem}
-.result-card .r-chain{color:#d7e4d2;margin:8px auto 0;font-size:.88rem;max-width:520px}
+.result-card .r-chain{color:#e8f2ff;margin:8px auto 0;font-size:.88rem;max-width:520px}
 /* MODE TABS */
 .modebar{display:flex;justify-content:center;gap:8px;margin:20px 0 4px}
 .modebar button{border:2px solid var(--pine);background:var(--card);color:var(--pine);font-weight:900;font-size:1rem;border-radius:999px;padding:10px 26px;cursor:pointer;min-height:48px;min-width:130px;transition:transform .08s}
@@ -127,7 +127,7 @@ button{font:inherit}
 
 /* RESULT */
 .result{margin:20px auto 0;max-width:640px}
-.result-card{background:var(--pine);color:#eef3e6;border-radius:20px;padding:24px 22px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden;display:none}
+.result-card{background:#0f2f4a;color:#ffffff;border-radius:20px;padding:24px 22px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden;display:none}
 .result-card.show{display:block;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
 .result-card::before{content:"@wownillaya";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(1.9rem,8vw,3rem);letter-spacing:.05em;color:rgba(255,255,255,.08);white-space:nowrap;pointer-events:none;z-index:0}
 .result-card>*{position:relative;z-index:1}
@@ -136,11 +136,11 @@ button{font:inherit}
 .result-card .r-label{font-size:.82rem;letter-spacing:.18em;font-weight:900;color:var(--gold2)}
 .result-card h2{font-size:clamp(1.9rem,7vw,2.7rem);margin:.15em 0 .1em;color:#fff;line-height:1.2}
 .result-card .r-series{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:4px 14px;font-weight:800;font-size:.88rem}
-.result-card .r-sub{color:#d7e4d2;margin:10px 0 0;font-size:.93rem}
+.result-card .r-sub{color:#e8f2ff;margin:10px 0 0;font-size:.93rem}
 .result-card .r-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px;position:relative;z-index:3}
 .result-card a,.result-card button{display:inline-block;text-decoration:none;font-weight:900;border-radius:999px;padding:11px 22px;font-size:.95rem;min-height:48px;cursor:pointer}
 .result-card .r-brand{margin-top:14px;font-size:.76rem;font-weight:700;letter-spacing:.24em;color:rgba(255,255,255,.6)}
-.r-nav{background:#fff;color:var(--pine);border:0}
+.r-nav{background:#fff;color:#0f2f4a;border:0}
 .r-go{background:var(--gold2);color:#253018;border:0}
 .r-again{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.75)}
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -184,6 +184,7 @@ footer p{margin:3px 0}
     <h1>今天想去哪？<br>轉一下就知道</h1>
     <p>五大系列、50 個地點。沒想法幫你選，想好了自己挑。</p>
     <p class="note">頁面資訊僅供參考</p>
+    <p class="feedback-line"><a class="btn-feedback" href="mailto:?subject=%E5%9C%B0%E9%BB%9E%E9%81%B8%E6%93%87%E5%99%A8%E5%BB%BA%E8%AD%B0%E5%9B%9E%E9%A5%8B&body=%E6%88%91%E7%9A%84%E5%BB%BA%E8%AD%B0%E6%83%B3%E6%B3%95%EF%BC%9A">建議想法回饋</a></p>
     <div class="hero-stats">
       <span class="hstat"><b>50</b> 個地點</span>
       <span class="hstat"><b>5</b> 大系列</span>
@@ -305,7 +306,7 @@ footer p{margin:3px 0}
   <footer>
     <p>地點來自五大系列：新手郊山 12 ・ 迎風小騎 10 ・ 城市漫游散策 8 ・ 捷運草坪 10 ・ 捷運夜市 10</p>
     <p>@wownillaya 按追蹤，後續更新不錯過</p>
-  <p class="feedback-line"><a class="btn-feedback" href="mailto:?subject=%E5%9C%B0%E9%BB%9E%E9%81%B8%E6%93%87%E5%99%A8%E5%BB%BA%E8%AD%B0%E5%9B%9E%E9%A5%8B&body=%E6%88%91%E7%9A%84%E5%BB%BA%E8%AD%B0%E6%83%B3%E6%B3%95%EF%BC%9A">填入建議想法回饋</a> <span class="feedback-note">（待GAS接後台，暫以郵件開啟）</span></p>
+  <p class="feedback-line"><a class="btn-feedback" href="mailto:?subject=%E5%9C%B0%E9%BB%9E%E9%81%B8%E6%93%87%E5%99%A8%E5%BB%BA%E8%AD%B0%E5%9B%9E%E9%A5%8B&body=%E6%88%91%E7%9A%84%E5%BB%BA%E8%AD%B0%E6%83%B3%E6%B3%95%EF%BC%9A">建議想法回饋</a> <span class="feedback-note">（待GAS接後台，暫以郵件開啟）</span></p>
   </footer>
 </div>
 
@@ -834,9 +835,11 @@ tglV.addEventListener("click",function(){
       var b=document.createElement("button"); b.type="button"; b.textContent=name;
       b.addEventListener("click",function(){
         LINKS_READY.then(function(){
+          var lk=LINKS[name]||LINKS[String(name).replace(/夜市$/,"").replace(/\s+/g,"")]||s.url;
           showResult({name:name, series:k, seriesName:s.name,
-            url: LINKS[name] ? String(LINKS[name]) : s.url,
+            url: String(lk),
             token:"", totalCount:null, todayCount:null, selfPick:true});
+          document.getElementById("resultCard").scrollIntoView({behavior:"smooth",block:"start"});
         });
       });
       chips.appendChild(b);
