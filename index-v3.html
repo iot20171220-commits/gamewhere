@@ -661,7 +661,7 @@ function showResult(item){
   document.getElementById("rLink").href=s.url;
   // 對應文章：連往後台回傳的 Threads 文章（草地為單篇貼文，其餘為系列總覽）；後台未回 url 時退回系列總覽
   var nav=document.getElementById("rNav");
-  nav.href = item.url || s.url;
+  nav.href = LINKS[item.name] || LINKS[String(item.name).replace(/夜市$/,"")] || item.url || s.url;
   nav.onclick=function(){ sendAccept(item); };
   nav.textContent="入口導航影片";
   var card=document.getElementById("resultCard");
