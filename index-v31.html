@@ -173,6 +173,7 @@ footer p{margin:3px 0}
   .result-card.show{animation:none}
   html{scroll-behavior:auto}
 }
+.feedback-line{text-align:center;margin:18px 0 6px}.btn-feedback{display:inline-block;padding:10px 18px;border:2px solid var(--ink,#333);border-radius:999px;font-weight:900;text-decoration:none;color:inherit;background:#fff}.feedback-note{font-size:.85rem;color:var(--muted,#666)}
 </style>
 </head>
 <body>
@@ -181,8 +182,8 @@ footer p{margin:3px 0}
   <header class="hero">
     <span class="kicker">出門走走・隨機決定版<br>全部捷運可達</span><span class="ver-badge">v3</span>
     <h1>今天想去哪？<br>轉一下就知道</h1>
-    <p>五大系列、50 個地點，全部捷運可達。沒想法幫你選，想好了自己挑。</p>
-    <p class="note">僅供隨意走走參考</p>
+    <p>五大系列、50 個地點。沒想法幫你選，想好了自己挑。</p>
+    <p class="note">頁面資訊僅供參考</p>
     <div class="hero-stats">
       <span class="hstat"><b>50</b> 個地點</span>
       <span class="hstat"><b>5</b> 大系列</span>
@@ -274,7 +275,6 @@ footer p{margin:3px 0}
         <p class="r-transit" id="rTransit"></p>
         <button type="button" id="btnUbike">查YouBike數量</button>
         <p class="r-ubike" id="rUbike"></p>
-        <p class="r-bus" id="rBus"></p>
         <p class="r-count" id="rCount" hidden></p>
         <div class="r-actions">
           <a class="r-nav" id="rNav" href="#" target="_blank" rel="noopener">入口導航影片</a>
@@ -305,6 +305,7 @@ footer p{margin:3px 0}
   <footer>
     <p>地點來自五大系列：新手郊山 12 ・ 迎風小騎 10 ・ 城市漫游散策 8 ・ 捷運草坪 10 ・ 捷運夜市 10</p>
     <p>@wownillaya 按追蹤，後續更新不錯過</p>
+  <p class="feedback-line"><a class="btn-feedback" href="mailto:?subject=%E5%9C%B0%E9%BB%9E%E9%81%B8%E6%93%87%E5%99%A8%E5%BB%BA%E8%AD%B0%E5%9B%9E%E9%A5%8B&body=%E6%88%91%E7%9A%84%E5%BB%BA%E8%AD%B0%E6%83%B3%E6%B3%95%EF%BC%9A">填入建議想法回饋</a> <span class="feedback-note">（待GAS接後台，暫以郵件開啟）</span></p>
   </footer>
 </div>
 
@@ -363,7 +364,7 @@ var PLACES = {
 
 /* ---------- BACKEND DRAW ---------- */
 var BACKEND_URL = "https://script.google.com/macros/s/AKfycbyK-9GS1WpXDphxI5mOwVWtJ0IOKX8Z7p9s57Bhlr_KUU9OjDHdrm1JaMzIe6LiQ-Zefg/exec";
-var LINKS={},UBIKE={},BUS={};fetch("ubike.json").then(function(r){return r.json()}).then(function(j){UBIKE=j}).catch(function(){});fetch("bus.json").then(function(r){return r.json()}).then(function(j){BUS=j}).catch(function(){});
+var LINKS={},UBIKE={},BUS={};fetch("ubike.json").then(function(r){return r.json()}).then(function(j){UBIKE=j}).catch(function(){});
 var LINKS_READY=fetch("links.json",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){LINKS=j||{};}).catch(function(){});
 function validateDraw(j){
   if(!j || j.ok !== true || !j.name || !SERIES[j.series]) throw new Error("bad draw payload");
@@ -685,8 +686,6 @@ function showResult(item){
   var ub=UBIKE[item.name]||UBIKE[String(item.name).replace(/夜市$/,"").replace(/\s+/g,"")]||{};
   document.getElementById("rTransit").textContent=ub.mrt?("捷運："+ub.mrt+"｜YouBike："+(ub.ubike||"待查")+"｜"+(ub.hint||"")):"交通資訊待查";
   document.getElementById("rUbike").textContent="";
-  var bs=BUS[item.name]||BUS[String(item.name).replace(/夜市$/,"").replace(/\s+/g,"")]||{};
-  document.getElementById("rBus").textContent=(bs.stops&&bs.stops.length)?("附近100m公車："+bs.stops.map(function(x){return x.stop+"（約"+x.distance_m+"m："+x.routes.slice(0,8).join("、")+"）"}).join("；")):("附近公車："+(bs.note||"待查"));
   var others=(PLACES[item.series]||[]).filter(function(n){return n!==item.name;});
   document.getElementById("rChain").textContent =
     (others.length ? "同系列還有："+others.slice(0,5).join("、")+(others.length>5?" 等。":"。") : "") + ex.food;
