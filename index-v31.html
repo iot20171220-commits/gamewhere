@@ -58,6 +58,7 @@ button{font:inherit}
 .pick-chips button:active{transform:scale(.96)}
 .result-card .r-time{color:var(--gold2);font-weight:800;margin:10px 0 0;font-size:.93rem}
 .result-card .r-chain{color:#e8f2ff;margin:8px auto 0;font-size:.88rem;max-width:520px}
+.result-card .r-weather{color:#fff;margin:8px auto 0;font-size:.92rem;font-weight:700;max-width:560px;line-height:1.55}
 /* MODE TABS */
 .modebar{display:flex;justify-content:center;gap:8px;margin:20px 0 4px}
 .modebar button{border:2px solid var(--pine);background:var(--card);color:var(--pine);font-weight:900;font-size:1rem;border-radius:999px;padding:10px 26px;cursor:pointer;min-height:48px;min-width:130px;transition:transform .08s}
@@ -140,6 +141,7 @@ button{font:inherit}
 .result-card .r-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px;position:relative;z-index:3}
 .result-card a,.result-card button{display:inline-block;text-decoration:none;font-weight:900;border-radius:999px;padding:11px 22px;font-size:.95rem;min-height:48px;cursor:pointer}
 .result-card .r-brand{margin-top:14px;font-size:.76rem;font-weight:700;letter-spacing:.24em;color:rgba(255,255,255,.6)}
+.result-card .r-note{margin:12px 0 0;font-size:.78rem;font-weight:700;color:rgba(255,255,255,.75)}
 .r-nav{background:#fff;color:#0f2f4a;border:0}
 .r-go{background:var(--gold2);color:#253018;border:0}
 .r-again{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.75)}
@@ -283,6 +285,7 @@ footer p{margin:3px 0}
           <a class="r-go" id="rLink" href="#" target="_blank" rel="noopener">看 Threads 總覽 →</a>
           <button type="button" class="r-again" id="btnAgain">不服，再抽一次</button>
         </div>
+        <p class="r-note">資訊僅供參考</p>
         <div class="r-brand">@wownillaya</div>
       </div>
     </div>
@@ -346,12 +349,59 @@ var BAND_ADVICE={
   s4:{"上午":"上午草坪涼爽適合野餐。","下午":"下午避正午，找樹蔭。","傍晚":"傍晚草坪最舒服。","晚上":"晚上帶野餐墊與防蚊。"},
   s5:{"上午":"上午夜市攤位少，建議傍晚後。","下午":"下午先逛周邊，傍晚進夜市。","傍晚":"傍晚攤位最齊。","晚上":"晚上氣氛最好，注意末班捷運。"}
 };
+var NEW_TAIPEI_PLACES={"小獅山":1,"和美山":1,"淡水沙崙線":1,"公館・中永和":1,"松山・五堵":1,"板橋新站":1,"新北大都會公園":1,"樂華":1,"樂華夜市":1,"三和":1,"三和夜市":1};
+var WEATHER_CACHE={}, weatherSeq=0;
+function countyFor(item){
+  var n=String(item&&item.name||"").replace(/\s+/g,"");
+  return NEW_TAIPEI_PLACES[n] ? "新北市" : "臺北市";
+}
+function fetchWeather(county){
+  if(!WEATHER_CACHE[county]){
+    WEATHER_CACHE[county]=fetch(BACKEND_URL+"?action=gameWeather&test=1&ver=v31&county="+encodeURIComponent(county))
+      .then(function(r){return r.json();})
+      .then(function(j){ if(!j||!j.ok||!j.periods||!j.periods.length) throw new Error("weather unavailable"); return j; })
+      .catch(function(e){ delete WEATHER_CACHE[county]; throw e; });
+  }
+  return WEATHER_CACHE[county];
+}
+function periodForBand(periods,band){
+  var hour={"上午":9,"下午":15,"傍晚":17,"晚上":20}[band];
+  if(hour===undefined) hour=9;
+  var target=new Date(); target.setHours(hour,0,0,0);
+  var i,p,start,end;
+  for(i=0;i<periods.length;i++){
+    p=periods[i];
+    start=new Date(String(p.startTime).replace(" ","T"));
+    end=new Date(String(p.endTime).replace(" ","T"));
+    if(target>=start && target<end) return p;
+  }
+  /* 目標時刻已過或不在36小時範圍內時，取最接近的未來時段，否則最後一時段 */
+  for(i=0;i<periods.length;i++){
+    p=periods[i]; end=new Date(String(p.endTime).replace(" ","T"));
+    if(end>new Date()) return p;
+  }
+  return periods[periods.length-1];
+}
+function defaultBand(){
+  var h=new Date().getHours();
+  return h<12?"上午":(h<17?"下午":(h<19?"傍晚":"晚上"));
+}
 function showBand(band){
   if(!currentItem) return;
-  var adv=(BAND_ADVICE[currentItem.series]||{})[band]||"";
-  var nav=document.getElementById("rNav");
-  document.getElementById("rWeather").textContent=band+"天氣建議："+adv+"（即時天氣待GAS預抓氣象局後接上）導航影片見下方連結。";
-  document.querySelectorAll(".timeband button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-band")===band);});
+  var item=currentItem, seq=++weatherSeq;
+  var adv=(BAND_ADVICE[item.series]||{})[band]||"";
+  var county=countyFor(item);
+  var el=document.getElementById("rWeather");
+  document.querySelectorAll(".timeband button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-band")===band));});
+  el.textContent=band+"天氣建議："+adv+"（"+county+"天氣載入中…）";
+  fetchWeather(county).then(function(j){
+    if(seq!==weatherSeq || currentItem!==item) return;
+    var p=periodForBand(j.periods,band);
+    el.textContent=band+"天氣建議："+adv+"｜"+county+" "+p.Wx+"，降雨機率 "+p.PoP+"%，溫度 "+p.MinT+"–"+p.MaxT+"°C（中央氣象署）";
+  }).catch(function(){
+    if(seq!==weatherSeq || currentItem!==item) return;
+    el.textContent=band+"天氣建議："+adv+"（"+county+"即時天氣暫時無法取得）";
+  });
 }
 document.addEventListener("click",function(e){
   var b=e.target.closest(".timeband button"); if(b) showBand(b.getAttribute("data-band"));
@@ -693,6 +743,7 @@ function showResult(item){
   var others=(PLACES[item.series]||[]).filter(function(n){return n!==item.name;});
   document.getElementById("rChain").textContent =
     (others.length ? "同系列還有："+others.slice(0,5).join("、")+(others.length>5?" 等。":"。") : "") + ex.food;
+  showBand(defaultBand());
   document.getElementById("btnAgain").hidden = !!item.selfPick;
   document.getElementById("rLink").href=s.url;
   // 對應文章：連往後台回傳的 Threads 文章（草地為單篇貼文，其餘為系列總覽）；後台未回 url 時退回系列總覽
