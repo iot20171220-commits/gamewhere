@@ -682,10 +682,10 @@ function showResult(item){
   document.querySelector(".r-label").textContent = item.selfPick ? "你選的 ・ 就是這裡" : "隨機指名 ・ 就是這裡";
   var ex=SERIES_EXTRA[item.series]||{time:"",food:""};
   document.getElementById("rTime").textContent=ex.time;
-  var ub=UBIKE[item.name]||UBIKE[String(item.name).replace(/夜市$/,"")]||{};
+  var ub=UBIKE[item.name]||UBIKE[String(item.name).replace(/夜市$/,"").replace(/\s+/g,"")]||{};
   document.getElementById("rTransit").textContent=ub.mrt?("捷運："+ub.mrt+"｜YouBike："+(ub.ubike||"待查")+"｜"+(ub.hint||"")):"交通資訊待查";
   document.getElementById("rUbike").textContent="";
-  var bs=BUS[item.name]||BUS[String(item.name).replace(/夜市$/,"")]||{};
+  var bs=BUS[item.name]||BUS[String(item.name).replace(/夜市$/,"").replace(/\s+/g,"")]||{};
   document.getElementById("rBus").textContent=(bs.stops&&bs.stops.length)?("附近100m公車："+bs.stops.map(function(x){return x.stop+"（約"+x.distance_m+"m："+x.routes.slice(0,8).join("、")+"）"}).join("；")):("附近公車："+(bs.note||"待查"));
   var others=(PLACES[item.series]||[]).filter(function(n){return n!==item.name;});
   document.getElementById("rChain").textContent =
@@ -694,7 +694,7 @@ function showResult(item){
   document.getElementById("rLink").href=s.url;
   // 對應文章：連往後台回傳的 Threads 文章（草地為單篇貼文，其餘為系列總覽）；後台未回 url 時退回系列總覽
   var nav=document.getElementById("rNav");
-  nav.href = LINKS[item.name] || LINKS[String(item.name).replace(/夜市$/,"")] || item.url || s.url;
+  nav.href = LINKS[item.name] || LINKS[String(item.name).replace(/夜市$/,"").replace(/\s+/g,"")] || item.url || s.url;
   nav.onclick=function(){ sendAccept(item); };
   nav.textContent="入口導航影片";
   var card=document.getElementById("resultCard");
@@ -872,7 +872,7 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawWheel);
 
 document.getElementById("btnUbike").addEventListener("click",function(){
   var el=document.getElementById("rUbike"); if(!currentItem){el.textContent="先抽一個地點";return;}
-  var ub=UBIKE[currentItem.name]||UBIKE[String(currentItem.name).replace(/夜市$/,"")]||{};
+  var ub=UBIKE[currentItem.name]||UBIKE[String(currentItem.name).replace(/夜市$/,"").replace(/\s+/g,"")]||{};
   if(!ub.ubike){el.textContent="此地點YouBike站待查（新北地區）";return;}
   el.textContent="查詢中…";
   fetch("https://tcgbusfs.blob.core.windows.net/dotapp/youbike/v2/youbike_immediate.json").then(function(r){return r.json()}).then(function(d){
