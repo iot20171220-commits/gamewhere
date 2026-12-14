@@ -349,14 +349,14 @@ var SERIES = {
 };
 var TOTAL = 50;
 var SERIES_EXTRA = {
-  s1:{time:"建議時間：上午出發、天黑前下山。入夜及下雨不強行登山。", food:"下山後順路找附近小吃或夜市補一餐，捷運站周邊通常有得吃。"},
+  s1:{time:"建議時間：上午出發、天黑前下山。入夜或下雨時，建議先不登山。", food:"下山後順路找附近小吃或夜市補一餐，捷運站周邊通常有得吃。"},
   s2:{time:"建議時間：傍晚騎，避開正午日曬，追晚風最舒服。", food:"騎完沿途找附近夜市或小吃收尾，別空腹回家。"},
   s3:{time:"建議時間：下雨天或大太陽都適合，室內路線不怕天氣。", food:"逛完就近找美食或夜市，雨天也不用淋雨找吃的。"},
   s4:{time:"建議時間：避開正午，早上或傍晚的草坪最舒服。", food:"可先在附近買小吃帶去野餐，結束再順路逛夜市。"},
   s5:{time:"建議時間：傍晚後前往，攤位最齊、氣氛最好。", food:"這裡本身就是美食主場，慢慢逛、少量多樣分著吃。"}
 };
 var BAND_ADVICE={
-  s1:{"上午":"上午上山最合適。出發前查天氣與步道公告，下載離線地圖。","下午":"下午留意午後雷陣雨與山嵐。天色轉陰、雨勢加劇就撤退，天黑前下山。","傍晚":"建議傍晚不要再入山。光線漸暗、易迷途滑倒；已在山上請儘速下山，勿摸黑趕路。","晚上":"晚上不要上山。夜間登山風險高，改天上午再去；下雨或雨後同樣不強行登山。"},
+  s1:{"上午":"上午上山較合適。出發前可先查天氣與步道公告，並下載離線地圖。","下午":"下午請留意午後雷陣雨與山嵐。天色轉陰或雨勢變大時，建議先返回，天黑前下山。","傍晚":"建議傍晚不要再入山。光線漸暗，較容易迷途或滑倒；已在山上時，建議儘早下山，避免摸黑趕路。","晚上":"晚上建議先不登山。夜間風險較高，可改天上午再去；下雨或雨後也建議先不登山。"},
   s2:{"上午":"上午騎河濱，防曬補水。","下午":"下午日曬強，避正午、補水。","傍晚":"傍晚最舒服，追晚風。","晚上":"晚上騎河濱開車燈、注意路況。"},
   s3:{"上午":"上午室內路線，避開人潮。","下午":"下午下雨或大太陽都適合室內走。","傍晚":"傍晚順路吃晚餐。","晚上":"晚上注意商場打烊時間。"},
   s4:{"上午":"上午草坪涼爽適合野餐。","下午":"下午避正午，找樹蔭。","傍晚":"傍晚草坪最舒服。","晚上":"晚上帶野餐墊與防蚊。"},
@@ -780,7 +780,7 @@ function showResult(item){
   document.querySelector(".r-label").textContent = item.selfPick ? "你選的 ・ 就是這裡" : "隨機指名 ・ 就是這裡";
   var ex=SERIES_EXTRA[item.series]||{time:"",food:""};
   document.getElementById("rTime").textContent=ex.time;
-  var sf=document.getElementById("rSafety"); if(item.series==="s1"){sf.textContent="登山具有風險，夜間與下雨尤其危險。請依現場告示牌與官方公告入山；本頁僅供入山口導航參考。";sf.hidden=false;}else{sf.textContent="";sf.hidden=true;}
+  var sf=document.getElementById("rSafety"); if(item.series==="s1"){sf.textContent="登山有一定風險，夜間與下雨時風險較高。建議依現場告示牌與官方公告評估是否入山；本頁僅供入山口導航參考。";sf.hidden=false;}else{sf.textContent="";sf.hidden=true;}
   var ub=UBIKE[item.name]||UBIKE[String(item.name).replace(/夜市$/,"").replace(/\s+/g,"")]||{};
   document.getElementById("rTransit").textContent=ub.mrt?("捷運："+ub.mrt+"｜YouBike："+(ub.ubike||"待查")+"｜"+(ub.hint||"")):"交通資訊待查";
   document.getElementById("rUbike").textContent="";
