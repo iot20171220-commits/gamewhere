@@ -1,0 +1,1509 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>隨機地點輪盤小遊戲</title>
+<style>
+:root{
+  --bg:#f3f1e8; --bg2:#e9e6d6; --card:#fffdf6; --ink:#1c2a20; --ink2:#43544a; --muted:#6d7d70;
+  --line:#d8d4c2; --pine:#1e4d3b; --pine2:#2a6b50; --gold:#e9a820; --gold2:#f5c542; --red:#d22630;
+  --s1:#2a6b50; --s2:#2f7fa3; --s3:#c05a2e; --s4:#7a9a3d; --s5:#b03a5b;
+  --shadow:0 10px 28px rgba(28,42,32,.12);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#101713; --bg2:#16211a; --card:#1a251e; --ink:#eef2e9; --ink2:#c3d0c2; --muted:#93a595;
+    --line:#2e4034; --pine:#7fc8a4; --pine2:#a8dcc0; --gold:#e0aa4e; --gold2:#f5c542;
+    --s1:#4da87e; --s2:#5aa8cc; --s3:#e08a5a; --s4:#a3bf62; --s5:#d46a8a;
+    --shadow:0 10px 28px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+button{font:inherit}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px}
+
+/* HERO */
+.hero{padding:26px 0 6px;text-align:center}
+.hero .kicker{display:inline-block;background:var(--gold2);color:#253018;font-weight:900;font-size:.85rem;letter-spacing:.14em;line-height:1.55;padding:8px 24px;border-radius:20px}
+.hero .ver-badge{display:inline-block;background:#1e4d3b;color:#fff;font-weight:900;font-size:.8rem;letter-spacing:.08em;padding:5px 12px;border-radius:999px;margin-left:6px;vertical-align:top}
+.hero h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.25;margin:.4em 0 .25em;font-weight:900}
+.hero p{margin:0 auto;max-width:560px;color:var(--ink2);font-size:.97rem}
+.hero .note{margin-top:8px;font-size:.85rem;color:var(--muted)}
+.hero-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hstat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 13px;font-size:.85rem;font-weight:700}
+.hstat b{color:var(--pine);font-size:1.05rem}
+
+/* ENTRY TWO WAYS */
+.entrybar{display:flex;justify-content:center;gap:10px;margin:20px 0 2px;flex-wrap:wrap}
+.entrybar button{border:2px solid var(--pine);background:var(--card);color:var(--pine);font-weight:900;font-size:1.05rem;border-radius:16px;padding:14px 22px;cursor:pointer;min-height:56px;min-width:min(42vw,220px)}
+.entrybar button[aria-pressed="true"]{background:var(--pine);color:#fff}
+@media (prefers-color-scheme:dark){.entrybar button[aria-pressed="true"]{color:#101713}}
+.pick-panel{margin:18px auto 0;max-width:640px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px 16px}
+.pick-panel[hidden]{display:none}
+.pick-group{margin:0 0 16px}.pick-group:last-child{margin-bottom:0}
+.pick-group h3{margin:0 0 8px;font-size:1rem}
+.pick-chips{display:flex;flex-wrap:wrap;gap:7px}
+.pick-chips button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:.9rem;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+.pick-chips button:active{transform:scale(.96)}
+.result-card .r-time{color:var(--gold2);font-weight:800;margin:10px 0 0;font-size:.93rem}
+.result-card .r-chain{color:#e8f2ff;margin:8px auto 0;font-size:.88rem;max-width:520px}
+.result-card .r-custom{color:#fff;margin:12px auto 0;font-size:1rem;font-weight:800;max-width:560px;line-height:1.6;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:10px 14px}
+.result-card .r-custom:empty{display:none}
+.result-card .r-activities,.result-card .r-food{color:#e8f2ff;margin:10px auto 0;font-size:.9rem;font-weight:700;max-width:560px;width:100%;box-sizing:border-box;line-height:1.55;text-align:left}
+.result-card .r-activities[hidden],.result-card .r-food[hidden]{display:none}
+.result-card .r-activities-btn,.result-card .r-food-btn{display:block;width:100%;max-width:100%;box-sizing:border-box;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;font-weight:900;font-size:.95rem;border-radius:999px;padding:10px 16px;cursor:pointer;min-height:44px;text-align:center;white-space:normal;overflow-wrap:anywhere}
+.result-card .r-activities-btn:active,.result-card .r-food-btn:active{transform:scale(.98)}
+.result-card .r-activities-panel,.result-card .r-food-panel{margin-top:8px;display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box}
+.result-card .r-activities-panel[hidden],.result-card .r-food-panel[hidden]{display:none}
+.result-card .r-activity-item{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:10px 12px;box-sizing:border-box;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.result-card .r-activity-name{color:#fff;font-size:.98rem;font-weight:900;line-height:1.45;margin:0 0 4px}
+.result-card .r-activity-meta{color:#e8f2ff;font-size:.88rem;font-weight:700;line-height:1.55;margin:0}
+.result-card .r-activities a,.result-card .r-food a{color:var(--gold2);text-decoration:underline;padding:0;min-height:0;font-size:.9rem;overflow-wrap:anywhere}
+.result-card .r-weather{color:#fff;margin:8px auto 0;font-size:.92rem;font-weight:700;max-width:560px;line-height:1.55}
+/* MODE TABS */
+.modebar{display:flex;justify-content:center;gap:8px;margin:20px 0 4px}
+.modebar button{border:2px solid var(--pine);background:var(--card);color:var(--pine);font-weight:900;font-size:1rem;border-radius:999px;padding:10px 26px;cursor:pointer;min-height:48px;min-width:130px;transition:transform .08s}
+.modebar button:active{transform:scale(.96)}
+.modebar button[aria-pressed="true"]{background:var(--pine);color:#fff}
+@media (prefers-color-scheme:dark){.modebar button[aria-pressed="true"]{color:#101713}}
+
+/* FILTERS */
+.filters{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:14px 0 4px}
+.filters button{border:1.5px solid var(--line);background:var(--card);color:var(--ink2);font-weight:700;font-size:.88rem;border-radius:999px;padding:8px 15px;cursor:pointer;min-height:40px}
+.filters button .cnt{opacity:.65;font-size:.8rem}
+.filters button[aria-pressed="true"]{color:#fff;border-color:transparent}
+.filters button[data-f="all"][aria-pressed="true"]{background:var(--pine)}
+.filters button[data-f="s1"][aria-pressed="true"]{background:var(--s1)}
+.filters button[data-f="s2"][aria-pressed="true"]{background:var(--s2)}
+.filters button[data-f="s3"][aria-pressed="true"]{background:var(--s3)}
+.filters button[data-f="s4"][aria-pressed="true"]{background:var(--s4)}
+.filters button[data-f="s5"][aria-pressed="true"]{background:var(--s5)}
+.pool-line{text-align:center;color:var(--muted);font-size:.85rem;margin:6px 0 0}
+
+/* STAGE */
+.stage{margin:18px auto 0;max-width:640px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px 16px 20px;position:relative;overflow:hidden}
+.panel[hidden]{display:none}
+
+/* BRAND WATERMARK (panels) */
+.wm{position:absolute;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none}
+.wm span{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(2rem,8vw,3.4rem);letter-spacing:.05em;color:var(--pine);opacity:.07;transform:rotate(-16deg);white-space:nowrap}
+
+/* WHEEL */
+.wheel-wrap{position:relative;z-index:1;width:min(88vw,460px);height:min(88vw,460px);margin:0 auto;aspect-ratio:1}
+.wheel-wrap canvas{width:100%;height:100%;display:block;border-radius:50%;background:conic-gradient(#2a6b50 0 18deg,#2f7fa3 18deg 36deg,#c05a2e 36deg 54deg,#7a9a3d 54deg 72deg,#b03a5b 72deg 90deg,#2a6b50 90deg 108deg,#2f7fa3 108deg 126deg,#c05a2e 126deg 144deg,#7a9a3d 144deg 162deg,#b03a5b 162deg 180deg,#2a6b50 180deg 198deg,#2f7fa3 198deg 216deg,#c05a2e 216deg 234deg,#7a9a3d 234deg 252deg,#b03a5b 252deg 270deg,#2a6b50 270deg 288deg,#2f7fa3 288deg 306deg,#c05a2e 306deg 324deg,#7a9a3d 324deg 342deg,#b03a5b 342deg 360deg);box-shadow:0 14px 34px rgba(20,35,25,.28), inset 0 0 0 6px rgba(0,0,0,.06)}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--red);filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;width:21%;height:21%;aspect-ratio:1;border-radius:50%;background:var(--card);border:4px solid var(--gold);display:grid;place-items:center;text-align:center;font-weight:900;font-size:clamp(.72rem,2.6vw,.92rem);line-height:1.3;color:var(--pine);box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;padding:4px}
+
+/* SLOT */
+.slot-machine{position:relative;z-index:1;max-width:520px;margin:0 auto}
+.slot-top{display:flex;justify-content:center;gap:6px;margin-bottom:12px}
+.bulb{width:13px;height:13px;border-radius:50%;background:var(--line);transition:background .1s}
+.bulb.on{background:var(--gold2);box-shadow:0 0 10px var(--gold2)}
+.slot-body{display:flex;gap:12px;align-items:stretch}
+.slot-window{flex:1;background:#20392c;border-radius:14px;padding:12px;display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:stretch}
+@media (prefers-color-scheme:dark){.slot-window{background:#0b120d}}
+.reel{background:#fffdf6;color:#1c2a20;border-radius:9px;height:92px;overflow:hidden;position:relative;box-shadow:inset 0 6px 10px rgba(0,0,0,.18), inset 0 -6px 10px rgba(0,0,0,.18)}
+.reel .strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.reel .cell{height:92px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 6px;font-weight:900;line-height:1.25}
+.reel.side .cell{font-size:1.7rem}
+.reel.main .cell{font-size:clamp(1.05rem,4.4vw,1.45rem);font-family:"Noto Serif TC",serif}
+.reel.blur .cell{filter:blur(1.2px)}
+.lever-zone{width:44px;display:flex;flex-direction:column;align-items:center;padding-top:2px}
+.lever-track{width:10px;flex:1;background:var(--line);border-radius:99px;position:relative}
+.lever-knob{position:absolute;left:50%;top:0;transform:translate(-50%,-30%);width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a80,var(--red) 65%);border:3px solid #fff;box-shadow:0 5px 12px rgba(0,0,0,.35);cursor:grab;touch-action:none;z-index:2}
+.lever-knob:active{cursor:grabbing}
+.lever-label{font-size:.72rem;color:var(--muted);font-weight:700;margin-top:8px;text-align:center;line-height:1.3}
+.slot-hint{text-align:center;color:var(--muted);font-size:.85rem;margin:12px 0 0}
+
+/* ACTION */
+.action-row{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:20px}
+.btn-spin{border:0;cursor:pointer;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#253018;font-weight:900;font-size:1.3rem;letter-spacing:.08em;border-radius:999px;padding:16px 52px;min-height:60px;min-width:min(78vw,320px);box-shadow:0 8px 0 #a86f10,0 14px 26px rgba(0,0,0,.22);transition:transform .07s, box-shadow .07s}
+.btn-spin:active:not(:disabled){transform:translateY(6px);box-shadow:0 2px 0 #a86f10,0 6px 12px rgba(0,0,0,.2)}
+.btn-spin:disabled{opacity:.55;cursor:wait}
+.err-line{margin:0;color:var(--red);font-weight:700;font-size:.9rem;text-align:center}
+.toggles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.toggles button{border:1.5px solid var(--line);background:var(--card);color:var(--ink2);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.86rem;cursor:pointer;min-height:40px}
+.toggles button[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:#fff}
+@media (prefers-color-scheme:dark){.toggles button[aria-pressed="true"]{color:#101713}}
+
+/* RESULT */
+.result{margin:20px auto 0;max-width:640px}
+.result-card{background:#0f2f4a;color:#ffffff;border-radius:20px;padding:16px 18px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden;display:none}
+.result-card.show{display:block;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.result-card::before{content:"@wownillaya";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(1.9rem,8vw,3rem);letter-spacing:.05em;color:rgba(255,255,255,.08);white-space:nowrap;pointer-events:none;z-index:0}
+.result-card>*{position:relative;z-index:1}
+.result-card .confetti{z-index:2}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.result-card .r-label{font-size:.82rem;letter-spacing:.18em;font-weight:900;color:var(--gold2)}
+.result-card h2{font-size:clamp(1.9rem,7vw,2.7rem);margin:.15em 0 .1em;color:#fff;line-height:1.2}
+.result-card .r-series{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:4px 14px;font-weight:800;font-size:.88rem}
+.result-card .r-sub{color:#e8f2ff;margin:10px 0 0;font-size:.93rem}
+.result-card .r-actions{display:flex;flex-direction:column;gap:9px;align-items:center;margin-top:16px;position:relative;z-index:3}
+.result-card .r-row{display:flex;gap:9px;width:100%;max-width:560px}
+.result-card .r-row>*{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center}
+.result-card a,.result-card button{text-decoration:none;font-weight:900;border-radius:999px;padding:11px 12px;font-size:.95rem;min-height:48px;cursor:pointer}
+.result-card .r-ubike{margin:0;font-size:.9rem;font-weight:700;color:#e8f2ff}
+.result-card .r-ubike:empty{display:none}
+@media (max-width:420px){.result-card a,.result-card button{font-size:.88rem;padding:11px 6px}}
+.result-card .r-brand{margin-top:14px;font-size:.76rem;font-weight:700;letter-spacing:.24em;color:rgba(255,255,255,.6)}
+.result-card .r-note{margin:12px 0 0;font-size:.78rem;font-weight:700;color:rgba(255,255,255,.75)}
+.r-ubike-btn{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.75)}
+.r-nav{background:#fff;color:#0f2f4a;border:0}
+.r-go{background:var(--gold2);color:#253018;border:0}
+.r-again{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.75)}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{0%{opacity:1}75%{opacity:.9}100%{transform:translateY(340px) rotate(560deg);opacity:0}}
+
+/* HISTORY + SERIES */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0 10px;align-items:start}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+.box h3{margin:0 0 4px;font-size:1.08rem}
+.box .sub{color:var(--muted);font-size:.84rem;margin:0 0 12px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.93rem}
+.hist li:last-child{border-bottom:0}
+.hist .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;font-size:.78rem;font-weight:900;color:var(--ink2)}
+.hist .nm{font-weight:800}
+.hist time{margin-left:auto;color:var(--muted);font-size:.78rem;white-space:nowrap}
+.hist-empty{color:var(--muted);font-size:.9rem;margin:0}
+.dot{width:11px;height:11px;border-radius:50%;flex:none}
+.clear-btn{margin-top:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink2);border-radius:999px;padding:7px 16px;font-weight:700;font-size:.84rem;cursor:pointer;min-height:38px}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px dashed var(--line)}
+.srow:last-child{border-bottom:0}
+.srow .nm{font-weight:900}
+.srow .cnt{margin-left:auto;color:var(--muted);font-weight:700;font-size:.84rem;white-space:nowrap}
+.srow a{font-weight:800;font-size:.86rem;color:var(--pine);white-space:nowrap}
+footer{padding:26px 0 40px;color:var(--muted);font-size:.83rem;text-align:center}
+footer p{margin:3px 0}
+@media (prefers-reduced-motion:reduce){
+  .result-card.show{animation:none}
+  html{scroll-behavior:auto}
+}
+.timeband{display:flex;gap:6px;justify-content:center;flex-wrap:nowrap;margin:8px auto;max-width:560px}.timeband button{flex:1 1 0;min-width:0;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;padding:6px 4px;font-size:.88rem;font-weight:800;cursor:pointer;white-space:nowrap}.timeband button[aria-pressed="true"]{background:#f5c542;color:#0f2f4a;border-color:#f5c542;box-shadow:0 0 0 3px rgba(245,197,66,.45)}
+.feedback-form{max-width:520px;margin:14px auto;text-align:center}.feedback-form textarea{width:100%;min-height:72px;border-radius:12px;padding:10px;font:inherit}.feedback-form button{margin-top:8px;padding:10px 22px;border-radius:999px;font-weight:900;cursor:pointer}
+.feedback-line{text-align:center;margin:18px 0 6px}.btn-feedback{display:inline-block;padding:10px 18px;border:2px solid var(--ink,#333);border-radius:999px;font-weight:900;text-decoration:none;color:inherit;background:#fff}.feedback-note{font-size:.85rem;color:var(--muted,#666)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<noscript><p style="text-align:center;font-weight:900;padding:16px">此頁需要啟用 JavaScript 才能轉輪盤；請用瀏覽器開啟本檔。</p></noscript>
+  <header class="hero">
+    <span class="kicker">出門走走・隨機決定版<br>全部捷運可達</span><span class="ver-badge">v3.3</span>
+    <h1>今天想去哪？<br>轉一下就知道</h1>
+    <p>五大系列、50 個地點。沒想法幫你選，想好了自己挑。</p>
+    <p class="note">頁面資訊僅供參考・</p>
+    <div class="hero-stats">
+      <span class="hstat"><b>50</b> 個地點</span>
+      <span class="hstat"><b>5</b> 大系列</span>
+    </div>
+  </header>
+
+  <nav class="entrybar" aria-label="入口選擇">
+    <button type="button" id="entryRandom" aria-pressed="true">沒想法，幫你選</button>
+    <button type="button" id="entryPick" aria-pressed="false">想好了，自己挑</button>
+  </nav>
+  <section class="pick-panel" id="panelPick" aria-label="自己挑地點" hidden>
+    <div id="pickList"></div>
+  </section>
+
+  <nav class="modebar" id="modeBar" aria-label="玩法切換">
+    <button type="button" id="modeWheel" aria-pressed="true">🎡 隨機輪盤</button>
+    <button type="button" id="modeSlot" aria-pressed="false">🎰 拉霸機</button>
+  </nav>
+
+  <div class="filters" id="filterBar" role="group" aria-label="系列篩選">
+    <button type="button" data-f="all" aria-pressed="true">全部 <span class="cnt">50</span></button>
+    <button type="button" data-f="s1" aria-pressed="false">新手郊山 <span class="cnt">12</span></button>
+    <button type="button" data-f="s2" aria-pressed="false">迎風小騎 <span class="cnt">10</span></button>
+    <button type="button" data-f="s3" aria-pressed="false">城市漫游散策 <span class="cnt">8</span></button>
+    <button type="button" data-f="s4" aria-pressed="false">捷運草坪 <span class="cnt">10</span></button>
+    <button type="button" data-f="s5" aria-pressed="false">捷運夜市 <span class="cnt">10</span></button>
+  </div>
+  <p class="pool-line" id="poolLine">目前籤池：全部 50 個地點</p>
+
+  <main class="stage">
+    <!-- WHEEL -->
+    <section class="panel" id="panelWheel" aria-label="輪盤">
+      <div class="wm" aria-hidden="true"><span>@wownillaya</span></div>
+      <div class="wheel-wrap">
+        <div class="pointer" aria-hidden="true"></div>
+        <canvas id="wheel" width="920" height="920" aria-label="隨機地點輪盤"></canvas>
+        <div class="hub" id="hubLabel">按下方<br>開始轉</div>
+      </div>
+    </section>
+
+    <!-- SLOT -->
+    <section class="panel" id="panelSlot" aria-label="拉霸機" hidden>
+      <div class="wm" aria-hidden="true"><span>@wownillaya</span></div>
+      <div class="slot-machine">
+        <div class="slot-top" id="bulbs" aria-hidden="true"></div>
+        <div class="slot-body">
+          <div class="slot-window">
+            <div class="reel side" id="reelL"><div class="strip"></div></div>
+            <div class="reel main" id="reelM"><div class="strip"></div></div>
+            <div class="reel side" id="reelR"><div class="strip"></div></div>
+          </div>
+          <div class="lever-zone">
+            <div class="lever-track" id="leverTrack">
+              <div class="lever-knob" id="leverKnob" role="button" tabindex="0" aria-label="拉下拉霸桿開始"></div>
+            </div>
+            <div class="lever-label">往下<br>拉我</div>
+          </div>
+        </div>
+        <p class="slot-hint">把紅色拉桿往下拉到底，或按下方按鈕，也能開抽。</p>
+      </div>
+    </section>
+
+    <div class="action-row" id="actionRow">
+      <button type="button" class="btn-spin" id="btnSpin">開始抽地點</button>
+      <p class="err-line" id="errLine" hidden>連線不到抽籤後台，請檢查網路後再試一次。</p>
+      <div class="toggles">
+        <button type="button" id="tglSound" aria-pressed="true">🔊 音效開</button>
+        <button type="button" id="tglVibe" aria-pressed="true">📳 震動開</button>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="result" aria-live="polite">
+      <div class="result-card" id="resultCard">
+        <div class="confetti" id="confetti"></div>
+        <div class="r-label">隨機指名 ・ 就是這裡</div>
+        <h2 id="rName">—</h2>
+        <span class="r-series" id="rSeries">—</span>
+        <p class="r-sub" id="rSub">—</p>
+        <p class="r-custom" id="rCustom"></p>
+        <p class="r-place-note" id="rPlaceNote" hidden></p>
+        <p class="r-time" id="rTime"></p>
+        <p class="r-chain" id="rChain"></p>
+        <div class="timeband" role="group" aria-label="選擇時間帶">
+          <button type="button" data-band="上午">上午</button>
+          <button type="button" data-band="下午">下午</button>
+          <button type="button" data-band="傍晚">傍晚</button>
+          <button type="button" data-band="晚上">晚上</button>
+        </div>
+        <p class="r-weather" id="rWeather"></p>
+        <div class="r-activities" id="rActivities" hidden></div>
+        <div class="r-food" id="rFood" hidden></div>
+        <p class="r-transit" id="rTransit"></p>
+        <p class="r-count" id="rCount" hidden></p>
+        <div class="r-actions">
+          <div class="r-row">
+            <button type="button" class="r-ubike-btn" id="btnUbike">查YouBike數量</button>
+            <a class="r-nav" id="rNav" href="#" target="_blank" rel="noopener">入口導航影片</a>
+          </div>
+          <p class="r-ubike" id="rUbike"></p>
+          <div class="r-row">
+            <button type="button" class="r-again" id="btnAgain">不服，再抽一次</button>
+            <a class="r-go" id="rLink" href="#" target="_blank" rel="noopener">看 Threads 總覽 →</a>
+          </div>
+        </div>
+        <p class="r-note" id="rSafety" hidden></p>
+        <p class="r-note">資訊僅供參考</p>
+        <div class="r-brand">@wownillaya</div>
+      </div>
+    </div>
+
+    <div class="cols">
+      <section class="box" aria-label="抽籤紀錄">
+        <h3>抽籤紀錄</h3>
+        <p class="sub">這一輪抽過的地方（只留在這次開啟的頁面裡）</p>
+        <p class="hist-empty" id="histEmpty">還沒抽過——第一抽最刺激。</p>
+        <ul class="hist" id="histList"></ul>
+        <button type="button" class="clear-btn" id="btnClear" hidden>清除紀錄</button>
+      </section>
+
+      <section class="box" aria-label="五大系列總覽">
+        <h3>五大系列總覽</h3>
+        <p class="sub">每個系列的完整路線，都在 Threads 總覽裡</p>
+        <div id="seriesList"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>地點來自五大系列：新手郊山 12 ・ 迎風小騎 10 ・ 城市漫游散策 8 ・ 捷運草坪 10 ・ 捷運夜市 10</p>
+    <p>@wownillaya 按追蹤，後續更新不錯過</p>
+  <form class="feedback-form" id="feedbackForm"><label for="feedbackText"><b>建議想法回饋</b></label><textarea id="feedbackText" placeholder="寫下你的建議想法"></textarea><button type="submit">送出回饋</button><p class="feedback-note" id="feedbackStatus"></p></form>
+  </footer>
+</div>
+
+<script>
+"use strict";
+var IS_TEST=false; /* V3.3 測試檔：強制 test=1，不計正式統計 */ var TEST_Q="test="+(IS_TEST?"1":"0");
+
+/* ===== V3.3 START：結果卡客製化訊息 + 附近活動（即時產生、不留存個人資料、不新增埋點） ===== */
+/* 文案池：五系列 x 四時段，每格 3 句輪替（20261216-05 前置文案池，待使用者終審） */
+var V33_COPY = {
+  s1:{ /* 新手郊山 */
+    "凌晨":["半夜抽到{地點}，先睡飽，天亮再出發。","現在還早，{地點}先記下來，早上再走。","夜裡先想好，{地點}等天亮再上山。"],
+    "上午":["上午去{地點}剛好，趁涼快慢慢走。","這個時間上{地點}，光線好也不熱。","{地點}上午走一圈，中午前就能下山。"],
+    "下午":["下午去{地點}可以，記得抓下山時間。","午後走{地點}，別太晚進山。","{地點}下午去，帶水，慢慢走就好。"],
+    "晚上":["晚上先把{地點}收好，明天白天再去。","{地點}適合白天走，今晚先休息。","抽到{地點}，排進明天上午吧。"]},
+  s2:{ /* 迎風小騎 */
+    "凌晨":["半夜抽到{地點}，天亮騎起來剛好。","{地點}先記著，清晨出發最舒服。","夜裡先想路線，{地點}早上再騎。"],
+    "上午":["上午騎{地點}，風涼人也少。","這個時間去{地點}，慢慢騎不趕。","{地點}上午騎一趟，心情會很好。"],
+    "下午":["下午騎{地點}，注意補水和防曬。","午後去{地點}，回程抓天黑前。","{地點}下午騎，順風回來剛好。"],
+    "晚上":["晚上騎{地點}，記得開車燈、穿亮一點。","{地點}夜騎也可以，路上小心。","抽到{地點}，今晚小騎一圈或明早再去。"]},
+  s3:{ /* 城市漫游散策 */
+    "凌晨":["半夜抽到{地點}，明天白天慢慢逛。","{地點}先收好，睡醒再去散步。","夜裡想好路線，{地點}明天走。"],
+    "上午":["上午逛{地點}，店剛開、人不多。","這個時間去{地點}，邊走邊看剛好。","{地點}上午散策，順便吃個早午餐。"],
+    "下午":["下午逛{地點}，走走停停最舒服。","午後去{地點}，找間店坐一下。","{地點}下午慢慢逛，不用趕行程。"],
+    "晚上":["晚上逛{地點}，燈亮起來又是另一種感覺。","{地點}夜晚散步，記得注意車流。","抽到{地點}，今晚去走一圈吧。"]},
+  s4:{ /* 捷運草坪 */
+    "凌晨":["半夜抽到{地點}，明天帶野餐墊去躺。","{地點}先記下，白天再去曬太陽。","夜裡先想好，{地點}明天放空。"],
+    "上午":["上午去{地點}，草地還涼，適合坐坐。","這個時間到{地點}，人少好放空。","{地點}上午躺一下，補充好心情。"],
+    "下午":["下午去{地點}，找片樹蔭坐著就好。","午後到{地點}，帶杯飲料慢慢待。","{地點}下午最適合發呆和聊天。"],
+    "晚上":["晚上去{地點}，坐著看夜景也很好。","{地點}夜晚涼快，散步坐坐都可以。","抽到{地點}，今晚去吹吹風吧。"]},
+  s5:{ /* 捷運夜市 */
+    "凌晨":["半夜抽到{地點}，明天晚上再去吃。","{地點}先收好，今晚先休息。","夜裡想好吃什麼，{地點}明晚出發。"],
+    "上午":["上午抽到{地點}，先想好晚上要吃什麼。","{地點}晚上最熱鬧，先把肚子留著。","這個時間先記下{地點}，傍晚再去。"],
+    "下午":["下午抽到{地點}，傍晚出發剛好。","{地點}快開市了，準備出門吧。","午後先墊一點，{地點}晚上吃大的。"],
+    "晚上":["晚上去{地點}正對時，慢慢吃慢慢逛。","{地點}現在最熱鬧，出發吧。","抽到{地點}，今晚就吃這一攤了。"]}
+};
+var V33_WEATHER = {
+  rain:["降雨機率偏高，記得帶傘或雨衣。","看起來可能下雨，雨具先備好。","天氣不太穩，帶把傘再出門。"],
+  heat:["今天偏熱，水帶夠、記得防曬。","氣溫高，補水和遮陽別忘了。","太陽大，帽子和水都帶上。"],
+  both:["可能下雨又悶熱，雨具和水都帶好。"],
+  rain_s1:["山路濕滑，鞋子穿止滑一點，或改天再去。"],
+  rain_s2:["路面濕，騎慢一點、煞車距離拉長。"]
+};
+var V33_TONE = {
+  weekend:["週末就去吧，早點出發人比較少。","這週末排進行程，出發前再用自選看更新的天氣與當地資訊。","假日去剛好，慢慢玩不用趕。"],
+  weekday:["假日再去，出發前可用自選看更新的天氣與當地資訊。","平日人少，找個空檔去走走。","先收好，週末就有地方去了。"]
+};
+/* 郊山黃昏（17:00 起）／夜間警示：優先於天氣與週末語氣 */
+var V33_S1_DUSK = "天色將暗，建議不要再入山；已在山上請儘早下山，避免摸黑趕路。";
+var V33_S1_NIGHT = "夜間建議先不登山，改天上午再去比較安全。";
+
+function v33Pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function v33Slot(hour){ return hour<5?"凌晨":(hour<12?"上午":(hour<18?"下午":"晚上")); }
+/* 週末語氣：週五 18:00 起至週日 24:00（day: 0=日..6=六） */
+function v33IsWeekend(day,hour){ return day===0||day===6||(day===5&&hour>=18); }
+/* 台北時間零件（不記錄個人作息，僅即時判斷） */
+function v33TaipeiParts(now){
+  try{
+    var parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",weekday:"short",hour:"numeric",hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now||new Date());
+    var m={}; parts.forEach(function(p){ m[p.type]=p.value; });
+    var dayMap={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+    return {day:dayMap[m.weekday], hour:parseInt(m.hour,10)%24,
+            dateStr:m.year+"-"+m.month+"-"+m.day, year:parseInt(m.year,10)};
+  }catch(e){
+    var d=now||new Date();
+    return {day:d.getDay(), hour:d.getHours(), dateStr:"", year:d.getFullYear()};
+  }
+}
+/* 產生 2 句客製訊息。weather: null（無資料不提天氣）或 {pop:降雨機率%, maxT:最高溫}。
+   優先序：第2句 郊山黃昏夜間警示 > 天氣（降雨>=50%／高溫>=32） > 週末平日語氣 */
+function v33Message(series,name,selfPick,parts,weather){
+  if(!name || !V33_COPY[series]) return "";
+  var slot, first;
+  if(!parts || !(parts.year>=2020 && parts.year<=2100)){
+    first=(selfPick?"你選了":"抽到")+name+"，找個好時間去走走。";
+    return first+v33Pick(V33_TONE.weekday);
+  }
+  slot=v33Slot(parts.hour);
+  first=v33Pick(V33_COPY[series][slot]).split("{地點}").join(name);
+  if(selfPick){
+    first=first.replace("半夜抽到","半夜選了").replace(/抽到/g,"你選了");
+  }
+  var second;
+  if(series==="s1" && parts.hour>=17){
+    second = parts.hour>=18 ? V33_S1_NIGHT : V33_S1_DUSK;
+  }else if(weather && typeof weather.pop==="number" && typeof weather.maxT==="number"
+           && (weather.pop>=50 || weather.maxT>=32)){
+    if(weather.pop>=50 && weather.maxT>=32) second=v33Pick(V33_WEATHER.both);
+    else if(weather.pop>=50) second=v33Pick(V33_WEATHER["rain_"+series]||V33_WEATHER.rain);
+    else second=v33Pick(V33_WEATHER.heat);
+  }else{
+    second=v33Pick(v33IsWeekend(parts.day,parts.hour)?V33_TONE.weekend:V33_TONE.weekday);
+  }
+  return first+second;
+}
+/* ---- 附近活動：人工維護查證清單 activities.csv（空清單起步；讀不到就隱藏，不假造） ---- */
+/* 任務20261216-25：活動資料內嵌單檔（58則，上架41／待核17，基準2026-12-16）；
+   單獨開啟（無同目錄 activities.csv／file://）也必有資料；同目錄 CSV 讀得到時覆蓋更新，讀不到保留內嵌，不清空。 */
+var V33_EMBEDDED_CSV="name,type,start_date,end_date,venue,nearest_places,distance_m,status,source_url,last_review_date,long_term\n2026臺北耶誕愛無限,當季活動,2026-12-03,2027-01-01,大安森林公園、捷運大安森林公園站陽光大廳,大安森林公園,0,上架,https://travel.taipei/zh-tw/news/details/68460,2026-12-16,false\n新動市集「南村耶耶 YA!」,市集,2026-12-19,2026-12-20,四四南村（松勤街50號）,四四南村;臨江,1000,待核,https://blog.pinkoi.com/tw/news/expo/2611-taipei-craft-markets/,2026-12-16,false\n2026繽紛耶誕玩台北,當季活動,2026-12-04,2027-01-03,信義商圈各百貨及周邊（含台北101一帶）,四四南村;信義天廊,400,上架,https://www.travel.taipei/zh-tw/news/details/68494,2026-12-16,false\n2026馬拉松運動博覽會,展覽,2026-12-17,2026-12-19,花博公園圓山園區爭艷館及爭艷廣場（玉門街1號）,圓山花博公園,200,上架,https://www.expopark.taipei/News_Photo_Content.aspx?n=247&sms=9029&s=4621,2026-12-16,false\n2026水美園 自然相聚 植物／特寵／礦石展會,展覽,2026-12-25,2026-12-27,花博公園圓山園區爭艷館,圓山花博公園,200,上架,https://www.expopark.taipei/News_Photo_Content.aspx?n=247&sms=9029&s=4595,2026-12-16,false\n2026華山聖誕村：好事再發生,當季活動,2026-11-28,2027-01-03,華山1914文化創意產業園區（八德路一段1號）,華山1914,0,上架,https://www.huashan1914.com/news/2026%E8%8F%AF%E5%B1%B1%E8%81%96%E8%AA%95%E6%9D%91,2026-12-16,false\n華山愛手創聖誕市集,市集,2026-12-24,2026-12-27,華山1914文化創意產業園區華山劇場,華山1914,0,上架,https://www.huashan1914.com/news/2026%E8%8F%AF%E5%B1%B1%E8%81%96%E8%AA%95%E6%9D%91,2026-12-16,false\n松山文創園區藝術窗框計畫—海潮如息：水、土地與我們,展覽,2026-11-06,2027-01-03,松山文創園區文創大街、北向製菸工廠窗框,松山文創園區,100,上架,https://www.songshanculturalpark.org/exhibition/activity/0a51550c-418c-462f-8f38-c795418625b5,2026-12-16,false\n2026金點設計展,展覽,2026-11-17,2027-04-25,松菸台灣設計館01、02、04展間,松山文創園區,100,上架,https://www.songshanculturalpark.org/exhibition/activity/ef7b55b4-2233-4615-91d4-52b85290628a,2026-12-16,true\n2026第五屆關渡人文藝術週,市集／表演,2026-12-19,2026-12-20,關渡靜思堂（北投區立德路8號）,關渡稻海,900,待核,https://www.tcnews.com.tw/culture/item/31285.html,2026-12-16,false\n國光劇團《永恆時尚：小雪》歲末公演,表演,2026-12-11,2026-12-20,臺灣戲曲中心大表演廳（文林路751號）,雙溪河濱公園;芝山岩,900,上架,https://tttc.ncfta.gov.tw/home/en-us/activities/13945,2026-12-16,false\n2026國光劇團《微劇場》,表演,2026-12-23,2026-12-23,臺灣戲曲中心3201小舞台（文林路751號）,雙溪河濱公園;芝山岩,900,上架,https://event.moc.gov.tw/search-2814636.html,2026-12-16,false\n2026新北城市展《New Taipei Band：共奏未來》,展覽,2026-10-30,2026-12-27,新北市政府三重安芯中心（安芯路1號）,新北大都會公園,900,上架,https://newtaipeiband.tw/index-en.html,2026-12-16,false\n2026新北城市展「新北童樂趣」,表演,2026-12-19,2026-12-20,新北市政府三重安芯中心前廣場（安芯路1號）,新北大都會公園,900,待核,https://www.cna.com.tw/news/aloc/202612010175.aspx,2026-12-16,false\n鳩安居歲月－張克齊藝術回顧展,展覽,2026-12-16,2027-01-05,國立中正紀念堂2展廳,中正紀念堂,200,上架,https://accessibility.moc.gov.tw/News_Accessibility.aspx?n=4600&s=226231,2026-12-16,false\nTOMICA & PLARAIL交通慶典 in TAIPEI,展覽,2026-12-17,2027-03-01,國立中正紀念堂1展廳,中正紀念堂,200,上架,https://accessibility.moc.gov.tw/News_Accessibility.aspx?n=4600&s=226231,2026-12-16,true\n史努比《夢想樂章》耶誕燈飾,當季活動,2026-11-26,2027-03-02,台北101購物中心1F戶外（信義路側、松智路側）,象山,600,上架,https://journey.taipei-101.com.tw/article/1195,2026-12-16,true\n《夢想舞台耶誕音樂會》,表演,2026-12-12,2026-12-27,台北101購物中心4F都會廣場,象山,600,上架,https://journey.taipei-101.com.tw/article/408,2026-12-16,false\n《老男孩》音樂劇,表演,2026-12-17,2026-12-20,臺北表演藝術中心（士林區劍潭路1號）,劍潭山;士林,400,上架,https://tpac.org.taipei/program/1842,2026-12-16,false\n「親・建築」高德亮《晚風》（Fading Breeze）,展覽,2025-07-24,2026-12-31,臺北表演藝術中心1F廣場,劍潭山,300,上架,https://tpac.org.taipei/en/event/1301,2026-12-16,true\n美麗華聖誕市集,市集,2026-12-05,2027-01-02,美麗華百樂園1F水舞廣場及海景大道,劍南山;大直・南港,600,上架,https://www.travel.taipei/zh-tw/news/details/68494,2026-12-16,false\nJINS GO 美麗華場（芒果醬、宇宙啦啦隊現場演出）,表演,2026-12-25,2026-12-25,美麗華百樂園1F水舞廣場,劍南山,600,上架,https://www.jins.com/tw/news/news-6b210cf6d2acc,2026-12-16,false\n《創傷的發光體 政治案件中的女性群像特展》,展覽,2026-12-01,2027-11-07,白色恐怖景美紀念園區 仁愛樓手工藝工場（新北市新店區復興路131號）,仙跡岩,800,待核,https://www.moc.gov.tw/News_Content.aspx?n=105&s=265975,2026-12-16,true\n版知道：自然與人類的備忘史,展覽,2026-10-16,2027-01-10,國立臺北藝術大學關渡美術館2F展覽廳（臺北市北投區學園路1號）,忠義山,900,待核,https://w3.tnua.edu.tw/events/category/event-page/day/2026-12-15/,2026-12-16,true\n2026「歡天喜地迎新春」節慶特別活動,當季活動,2026-12-16,2027-02-20,行天宮附設玄空圖書館北投分館,忠義山,100,待核,https://goevent.tw/monthly/2026-12,2026-12-16,true\n新北市立圖書館新店仁愛圖書閱覽室115年12月主題書展：冬日進補,展覽,2026-12-01,2026-12-30,新北市立圖書館新店仁愛圖書閱覽室書展區（新北市新店區建國路58號2樓）,小獅山,900,待核,https://www.ntpc.gov.tw/ch/home.jsp?id=31&dataserno=477d7ffec5d7ec2dbba49af5772c3918,2026-12-16,false\n新北希望市集・新店碧潭（每週日固定市集）,市集,2026-12-20,2026-12-27,碧潭東岸廣場,小獅山;和美山,400,待核,https://jstmarket.tw/news/monthly-markets-202612,2026-12-16,false\n2026寄情滬尾攝影聯展,展覽,2026-12-02,2026-12-20,新北市立圖書館淡水分館藝文展覽室（淡水區文化路65號）,淡水河環騎,800,上架,https://www.ntpc.gov.tw/ch/home.jsp?id=31&dataserno=4ecf87f625225643c40b0f57dc1e2072,2026-12-16,false\n2026關渡國際自然藝術季,展覽,2026-09-13,2026-12-31,關渡自然公園（另於關渡宮前涼亭設作品）,淡水河環騎;關渡・台北橋,300,上架,https://travel.taipei/zh-tw/news/details/67884,2026-12-16,true\n坂本龍一｜觀音．聽時,展覽,2026-10-31,2027-03-14,臺北市立美術館一樓展覽室（中山北路三段181號）,基隆河線,700,上架,https://www.tfam.museum/News/News_page.aspx?ddlLang=zh-tw&id=2144,2026-12-16,true\n2026臺灣服務業國際博覽會,展覽,2026-12-17,2026-12-20,臺北南港展覽館1館,基隆河線;大直・南港,200,上架,https://www.twtc.com.tw/en/exhibition,2026-12-16,false\n【閃亮亮系列】TCO劇院：臺灣歌劇《姊妹》,表演,2026-12-18,2026-12-20,臺北表演藝術中心大劇院,社子島環騎,200,上架,https://english.tco.gov.taipei/News_Content.aspx?n=B497031AF13B707E&s=9A1BA7837C8A9FC7,2026-12-16,false\n鳥類觀察家養成計畫（海上森林・社子島行動）,當季活動,2026-12-22,2026-12-22,社子島濕地解說小築,社子島環騎,100,待核,https://www.cw.com.tw/feature/event/2026meanwell12,2026-12-16,false\n稻埕食光漫步小市集－12月親子二手市集「小小老闆日｜冬日聖誕市集」,市集,2026-12-19,2026-12-26,大稻埕葉晋發商號（臺北市大同區迪化街一段296號）,大稻埕・社子島;延三,600,待核,https://www.accupass.com/event/2610180715504122862770,2026-12-16,false\n《三大偶戲，指掌乾坤》偶戲常設展,展覽,,,大稻埕戲苑八樓廊道（臺北市迪化街1段21號8樓）,大稻埕・社子島,600,待核,https://www.tapo.gov.taipei/News_Content.aspx?n=34C47A41C78AB210&sms=9A0025CA3D7482D6&s=F455466D379796E9,2026-12-16,true\n展覽《魔幻森林─文山劇場工作坊》,展覽,2026-09-01,2026-12-31,臺北市藝文推廣處-文山劇場3F、4F展覽室（臺北市景文街32號）,新店景美線,200,上架,https://event.moc.gov.tw/search-2885909.html,2026-12-16,true\n展覽：「大自然的節奏－認識24節氣」主題書展,展覽,2026-11-01,2026-12-31,臺北市立圖書館景新分館（臺北市景後街151號5樓至10樓）,新店景美線,600,上架,https://event.moc.gov.tw/search-2891291.html,2026-12-16,true\n2026新北歡樂耶誕城—淡水響應燈區（淡水耶誕・逐光旅程）,當季活動,2026-11-13,2026-12-27,淡水老街廣場,淡水沙崙線,100,上架,https://newtaipei.travel/zh-tw/news/detail/4110,2026-12-16,false\n2026光映淡水,展覽,2026-12-12,2027-02-19,淡水紅毛城、前清淡水關稅務司官邸（小白宮）,淡水沙崙線,300,待核,https://strolltimes.com/events/new-taipei/261211005042/,2026-12-16,true\n2026公館聖誕季 ─ 誕願與你 奇遇水博,當季活動,2026-12-05,2026-12-31,自來水園區（臺北市中正區思源街1號）,公館・中永和;公館,700,上架,https://www.gov.taipei/News_Content.aspx?n=D0042A87C2F0270A&s=AFACD3A2E110159B,2026-12-16,true\n2026新北歡樂耶誕城 中和四號公園燈區,當季活動,2026-11-13,2026-12-27,中和四號公園（八二三紀念公園）中安街側入口廣場等,公館・中永和,500,上架,https://christmasland.ntpc.gov.tw/en/zone-other.php?t=3,2026-12-16,true\n2026第五屆關渡人文藝術週,表演,2026-12-19,2026-12-20,關渡靜思堂（臺北市北投區立德路8號）,關渡・台北橋,800,上架,https://www.tcnews.com.tw/culture/item/31440.html,2026-12-16,false\n【廟語心聲】松山霞海文化小旅行｜河港記憶 × 庶民生活 × 多元信仰,當季活動,2026-12-20,2026-12-20,松山霞海城隍廟集合（臺北市松山區八德路四段439號）,松山・五堵,750,上架,https://www.travel.taipei/zh-tw/activity/details/68392,2026-12-16,false\n星願奇蹟之森,展覽,2026-11-20,2027-01-02,臺北車站1樓多功能展演大廳,Y區台北地下街;Z區站前地下街;K區東森廣場,300,上架,https://www.motc.gov.tw/ch/app/data/view?module=news&id=14&serno=0857f580-0a40-49e4-82cb-f5520bee3179,2026-12-16,true\n星願耶誕市集,市集,2026-12-24,2026-12-27,臺北車站1樓多功能展演大廳周邊,Z區站前地下街;K區東森廣場,200,上架,https://www.motc.gov.tw/ch/app/data/view?module=news&id=14&serno=0857f580-0a40-49e4-82cb-f5520bee3179,2026-12-16,false\nPICOCICI 三麗鷗「愈見新光」快閃店,展覽,,2027-01-18,台北地下街第12廣場（近Y3出口）,Y區台北地下街,0,待核,https://www.upmedia.mg/tw/lifestyle/culture/276908,2026-12-16,true\n2026捷運光聚落,當季活動,2026-12-03,2027-03-01,心中山線形公園南、北段及心雙連線形公園,R區中山地下街,100,上架,https://www.metro.taipei/News_Content.aspx?n=30CCEFD2A45592BF&s=0D125929E9947B2B,2026-12-16,true\n劇場版《鏈鋸人 蕾潔篇》期間限定快閃店,展覽,2026-12-10,2026-12-27,誠品R79 中山地下書街第三廣場,R區中山地下街,0,待核,https://www.4gamers.com.tw/news/detail/83342/chainsaw-man-the-movie-reze-arc-pop-up-store-in-elite-r79-taipei,2026-12-16,false\n混市集 聖誕週末,市集,2026-12-04,2026-12-27,東區頂好廣場一帶（東區地下街14號出口旁）,東區地下街,100,待核,https://blog.pinkoi.com/tw/news/expo/2611-taipei-craft-markets/,2026-12-16,false\nCITYMARKET 冬日主題市集,市集,2026-12-11,2027-03-07,CITYLINK南港店,南港CITYLINK,0,上架,https://www.citylink.tw/?cat=72,2026-12-16,true\n恐龍足跡搜查隊,當季活動,2026-12-11,2027-03-07,CITYLINK南港店,南港CITYLINK,0,上架,https://www.citylink.tw/?cat=72,2026-12-16,true\n2026新北歡樂耶誕城,當季活動,2026-11-13,2026-12-27,新北市市民廣場、板橋車站站前廣場、萬坪公園、府中廣場,板橋新站,200,上架,https://christmasland.ntpc.gov.tw/en/special-detail.php?i=110,2026-12-16,true\n2026新北耶誕平安晚會—萌幻奇遇 佳音來臨,表演,2026-12-20,2026-12-20,新北市市民廣場,板橋新站,500,上架,https://www.ntpc.gov.tw/ch/home.jsp?dataserno=671cc3f5f056cd3df36ba8b48e0d5ec2&id=31,2026-12-16,false\n原創馬戲音樂劇《腳不落地的孩子》,表演,2026-12-24,2026-12-27,臺北表演藝術中心藍盒子劇場（士林區劍潭路1號）,士林,400,上架,https://tpac.org.taipei/program/2096,2026-12-16,false\n美術館之後,展覽,2026-09-19,2026-12-31,台北當代藝術館（大同區長安西路39號）,寧夏,900,上架,https://travel.taipei/zh-tw/activity/details/68419,2026-12-16,false\n《淨‧零—視覺藝術創作減碳計畫》成果展,展覽,2026-12-06,2027-01-10,剝皮寮歷史街區145號（萬華區）,華西,500,上架,https://cicrnz.moc.gov.tw/news/news_more?id=383839361780813824,2026-12-16,false\n公館水岸粉紅耶誕派對,表演,2026-12-24,2026-12-26,公館水岸廣場,公館,800,待核,https://news.ltn.com.tw/news/life/breakingnews/5663815,2026-12-16,false\n2026先嗇宮墨堂師生展,展覽,2026-12-03,2026-12-23,三重區社教館1樓（集美街60號）,三和,900,待核,https://www.peopo.org/news/866362,2026-12-16,false\n";
+var V33_ACTIVITIES=[];
+var V33_PLACE_COORDS={};        /* 地點座標（維護時填）；未填時以活動 nearest_places 預算對應為準 */
+function v33HaversineM(lat1,lng1,lat2,lng2){
+  var R=6371000, rad=function(x){return x*Math.PI/180;};
+  var a=Math.sin(rad(lat2-lat1)/2)*Math.sin(rad(lat2-lat1)/2)
+      + Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(rad(lng2-lng1)/2)*Math.sin(rad(lng2-lng1)/2);
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+function v33DaysBetween(a,b){ /* YYYY-MM-DD */
+  return Math.round((Date.parse(b+"T00:00:00Z")-Date.parse(a+"T00:00:00Z"))/86400000);
+}
+/* 篩選：上架、未結束、本季內開始、查證30天內（長期展覽到展期結束）、約1公里內；最多2則 */
+function v33FilterActivities(list,placeName,todayStr){
+  if(!Array.isArray(list)||!placeName||!todayStr) return [];
+  var month=parseInt(todayStr.slice(5,7),10);
+  var qEndMonth=month+((3-(month-1)%3)-1);
+  var quarterEnd=todayStr.slice(0,4)+"-"+(qEndMonth<10?"0":"")+qEndMonth+"-31";
+  var out=[];
+  list.forEach(function(a){
+    if(!a||a.status!=="上架"||!a.name||!a.start_date||!a.end_date) return;
+    if(a.end_date<todayStr) return;                       /* 已結束不顯示 */
+    if(a.start_date>quarterEnd) return;                  /* 非當季不顯示 */
+    if(!a.long_term){
+      if(!a.last_review_date) return;
+      if(v33DaysBetween(a.last_review_date,todayStr)>30) return; /* 30天未複核不顯示 */
+    }
+    var dist=null, near=false;
+    if(Array.isArray(a.nearest_places)&&a.nearest_places.indexOf(placeName)>=0){
+      near=true;
+      if(typeof a.distance_m==="number") dist=a.distance_m;
+    }
+    var pc=V33_PLACE_COORDS[placeName];
+    if(pc&&typeof a.lat==="number"&&typeof a.lng==="number"){
+      dist=v33HaversineM(pc.lat,pc.lng,a.lat,a.lng);
+      near=dist<=1000;
+    }
+    if(!near) return;
+    if(dist!==null&&dist>1000) return;
+    out.push({a:a,dist:dist,ongoing:(a.start_date<=todayStr&&todayStr<=a.end_date)});
+  });
+  out.sort(function(x,y){
+    if(x.ongoing!==y.ongoing) return x.ongoing?-1:1;
+    if(x.a.start_date!==y.a.start_date) return x.a.start_date<y.a.start_date?-1:1;
+    return (x.dist===null?1e9:x.dist)-(y.dist===null?1e9:y.dist);
+  });
+  return out.slice(0,2);
+}
+/* 任務20261216-12：結果卡活動段加「看附近活動」按鍵，點開展開完整列表、可收合；
+   約1km最多2則規則不變（v33FilterActivities），無活動不顯示按鍵（整段隱藏）。 */
+function v33NormName(s){ return String(s||"").replace(/[\s\u3000・·\-—–_()（）「」《》,，。:：;；/／|｜'’"“”!?！？]/g,"");}
+function v33RenderActivities(item){
+var host=document.getElementById("rActivities"); if(!host) return;
+var parts=v33TaipeiParts();
+/* 並存規則（20261218-02）：既有 activities.csv 活動（V33_ACTIVITIES，含日期/30天複核/最多2則規則）
+與 food-arts.csv 文藝活動（category=文藝活動、上架、place一致、距離≤1000有值時）合併顯示於同一
+「看附近活動」按鍵；同名（正規化後互為子字串）去重，保留 food-arts 版（有 food_id 可選定計數）。
+既有活動無 food_id，只顯示不提供選定，避免假造編號。 */
+var legacy=v33FilterActivities(V33_ACTIVITIES,item.name,parts.dateStr);
+var arts=v33FilterArts(V33_FOOD_ARTS,item.name);
+var artsNorm=arts.map(function(a){ return v33NormName(a.name);});
+legacy=legacy.filter(function(hit){
+var ln=v33NormName(hit.a.name);
+return!artsNorm.some(function(an){ return an.length>=6&&ln.length>=6&&(an.indexOf(ln)>=0||ln.indexOf(an)>=0);});
+});
+var total=arts.length+legacy.length;
+host.innerHTML="";
+if(!total){ host.hidden=true; return;} /* 無活動：不顯示按鍵、整段隱藏 */
+var btn=document.createElement("button");
+btn.type="button"; btn.className="r-activities-btn";
+btn.textContent="出入捷運站附近活動訊息參考（"+total+"則）";
+btn.setAttribute("aria-expanded","false");
+btn.setAttribute("aria-controls","rActivitiesPanel");
+var panel=document.createElement("div");
+panel.className="r-activities-panel"; panel.id="rActivitiesPanel"; panel.hidden=true;
+arts.forEach(function(a){
+var itemEl=document.createElement("div"); itemEl.className="r-activity-item";
+var nameEl=document.createElement("p"); nameEl.className="r-activity-name"; nameEl.textContent=a.name;
+itemEl.appendChild(nameEl);
+var meta=document.createElement("p"); meta.className="r-activity-meta";
+var lines=["類型：文藝活動"];
+if(a.start_date||a.end_date) lines.push("日期："+(a.start_date||"").replace(/-/g,"/")+"–"+(a.end_date||"").replace(/-/g,"/"));
+lines.push("捷運："+a.mrt_station+(a.mrt_exit?" "+a.mrt_exit:"")+(a.distance_m_approx!==""&&a.distance_m_approx!=null?"，約 "+Math.round(Number(a.distance_m_approx)/50)*50+" 公尺":""));
+if(a.address) lines.push("地址："+a.address);
+if(a.source_tags) lines.push("標籤："+a.source_tags);
+if(a.price_note) lines.push("價位："+a.price_note);
+meta.textContent=lines.join("\n"); meta.style.whiteSpace="pre-line";
+itemEl.appendChild(meta);
+[["官方連結",a.official_url],["地圖連結",a.maps_url]].forEach(function(pair){
+if(pair[1]&&/^https:\/\//.test(pair[1])){
+var link=document.createElement("a");
+link.href=pair[1]; link.target="_blank"; link.rel="noopener"; link.textContent=pair[0];
+itemEl.appendChild(link);
+}
+});
+var sel=document.createElement("button");
+sel.type="button"; sel.className="r-arts-select"; sel.textContent="選這個";
+sel.setAttribute("data-food-id",a.food_id); sel.setAttribute("data-category",a.category);
+sel.addEventListener("click",function(){
+var p=v33SelectFoodArts(a,item.name);
+sel.textContent=p.deduped?"今日已選定（不重複計數）":"已選定 ✓";
+sel.setAttribute("aria-pressed","true");
+});
+itemEl.appendChild(sel);
+panel.appendChild(itemEl);
+});
+legacy.forEach(function(h){
+var a=h.a, itemEl=document.createElement("div");
+itemEl.className="r-activity-item";
+var nameEl=document.createElement("p");
+nameEl.className="r-activity-name"; nameEl.textContent=a.name;
+itemEl.appendChild(nameEl);
+var meta=document.createElement("p");
+meta.className="r-activity-meta";
+var lines=[];
+if(a.type) lines.push("類型："+a.type);
+lines.push("日期："+a.start_date.replace(/-/g,"/")+"–"+a.end_date.replace(/-/g,"/"));
+if(a.venue) lines.push("場地："+a.venue);
+lines.push("約略距離："+(h.dist!==null?"約 "+Math.round(h.dist/50)*50+" 公尺":"約1公里內"));
+meta.textContent=lines.join("\n");
+meta.style.whiteSpace="pre-line";
+itemEl.appendChild(meta);
+if(a.source_url&&/^https:\/\//.test(a.source_url)){
+var link=document.createElement("a");
+link.href=a.source_url; link.target="_blank"; link.rel="noopener"; link.textContent="官方連結";
+itemEl.appendChild(link);
+}
+panel.appendChild(itemEl);
+});
+btn.addEventListener("click",function(){
+var open=panel.hidden;
+panel.hidden=!open;
+btn.setAttribute("aria-expanded",open?"true":"false");
+btn.textContent=open?"收起出入捷運站附近活動訊息參考":"出入捷運站附近活動訊息參考（"+total+"則）";
+});
+host.appendChild(btn);
+host.appendChild(panel);
+host.hidden=false;
+}
+
+/* 任務20261218-01補充2：結果卡「當地熱評美食參考」按鍵（任務20261218-03改名，原「捷運站當地美食」），與文藝活動按鍵分開。
+   資料=food-arts.csv（category 分流；fetch失敗 fallback 內嵌全量上架133則）；只拉 review_status=上架、place一致、距離≤1000（有值時）。
+   選定美食記 food_id（food_final payload）；GAS後台待用戶核可，本測試檔不送後台、is_test=true，
+   同瀏覽器同日同 food_id 只計一次（localStorage去重，補充1方案A）。 */
+/* 任務20261218-02第3項：food-arts.csv 代碼對應（只改測試檔，不改正式版、不部署、GAS不接線）。
+ 主來源=同目錄 food-arts.csv（fetch 解析，見 v33LoadFoodArts）；fetch 失敗/file:// 時 fallback
+ 內嵌第1批上架資料 26 則（美食21+文藝活動5，基準2026-12-18，待核不內嵌、不顯示）。 */
+var V33_FOOD_ARTS_FALLBACK=[{"food_id": "MTN01-01", "place": "象山", "series": "郊山", "mrt_station": "象山站", "mrt_exit": "2號出口", "category": "美食", "name": "捌伍添第 85TD", "distance_m_approx": "490", "address": "台北市信義區信義路五段7號85樓（台北101）", "source_tags": "500盤2025(3盤);Google", "google_rating": "4.4", "google_reviews": "921", "price_note": "高價位；午間套餐1980元起為舊文，現價待核", "start_date": "", "end_date": "", "official_url": "https://www.85td-101.com/jp/", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=座標直線估算，步行較長；米其林身分未雙源核實不標。來源 https://500times.udn.com/wtimes/story/122412/9007797 ；https://www.fonfood.com/%E5%8F%B0%E5%8C%97101"}, {"food_id": "MTN01-02", "place": "象山", "series": "郊山", "mrt_station": "象山站", "mrt_exit": "2號出口", "category": "美食", "name": "鼎泰豐 台北101店", "distance_m_approx": "490", "address": "台北市信義區市府路45號B1（台北101購物中心）", "source_tags": "500盤2025(4盤,品牌);Google", "google_rating": "4.5", "google_reviews": "11115", "price_note": "人均約200-500元（旅遊文估計，待核）", "start_date": "", "end_date": "", "official_url": "https://www.dintaifung.com.tw/store.php", "maps_url": "https://www.google.com/maps/place/Din+Tai+Fung+101/@25.0333371,121.5646596,17z/data=!3m2!4b1!5s0x3442abb6d95eb43b:0xbfc3edc97fe860b8!4m6!3m5!1s0x3442abb6e8257741:0x51d2055f43274319!8m2!3d25.0333371!4d121.5646596!16s%2Fg%2F11gzdz57n?entry=ttu&g_ep=EgoyMDI2MTIwNy4wIKXMDSoASAFQAw%3D%3D", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=座標直線估算；500盤未註分店、101店適用性待核，必比登為信義路店不標。來源 https://500times.udn.com/wtimes/story/122412/9007797 ；https://www.fonfood.com/%E5%8F%B0%E5%8C%97101"}, {"food_id": "MTN07-01", "place": "芝山岩", "series": "郊山", "mrt_station": "芝山站", "mrt_exit": "2號出口", "category": "美食", "name": "鼎泰豐 天母店", "distance_m_approx": "350", "address": "台北市士林區中山北路六段77號B1（天母SOGO）", "source_tags": "500盤2025(4盤,品牌);Google", "google_rating": "4.5", "google_reviews": "4926", "price_note": "人均約500-700元", "start_date": "", "end_date": "", "official_url": "https://www.dintaifung.com.tw/store.php", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=座標直線估算；登山走1號出口、美食近2號；500盤分店適用性待核。來源 https://www.top-rated.online/cities/Taipei/place/p/4314640/Din+Tai+Fung+Tianmu+Branch ；https://500times.udn.com/wtimes/story/122412/9007797"}, {"food_id": "MTN07-02", "place": "芝山岩", "series": "郊山", "mrt_station": "芝山站", "mrt_exit": "2號出口", "category": "美食", "name": "漢來海港餐廳 天母店", "distance_m_approx": "350", "address": "台北市士林區中山北路六段77號7樓（天母SOGO）", "source_tags": "Google", "google_rating": "4.3", "google_reviews": "8419", "price_note": "平日午餐990元起，另加10%（2026-12新聞）", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=座標直線估算；Google為彙整站轉載。來源 https://www.fonfood.com/SOGO%E5%A4%A9%E6%AF%8D%E5%BA%97 ；https://travel.ettoday.net/article/3282271.htm"}, {"food_id": "MTN07-04", "place": "芝山岩", "series": "郊山", "mrt_station": "芝山站", "mrt_exit": "2號出口", "category": "美食", "name": "朱記餡餅粥店 SOGO天母店", "distance_m_approx": "400", "address": "台北市士林區中山北路六段77號8樓（天母SOGO）", "source_tags": "Google", "google_rating": "4.5", "google_reviews": "1404", "price_note": "", "start_date": "", "end_date": "", "official_url": "http://www.zhuji.com.tw/", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=座標直線估算；Google為彙整站轉載。來源 https://www.fonfood.com/SOGO%E5%A4%A9%E6%AF%8D%E5%BA%97"}, {"food_id": "MTN07-05", "place": "芝山岩", "series": "郊山", "mrt_station": "芝山站", "mrt_exit": "1號出口", "category": "文藝活動", "name": "芝山文化生態綠園常設展示與假日免費導覽", "distance_m_approx": "960", "address": "台北市士林區雨聲街120號", "source_tags": "官方常設", "google_rating": "", "google_reviews": "", "price_note": "全票50元、優待票30元；假日導覽免費", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=彙整站載960公尺步行約12分；週二至週日09:00-17:00，週一休。來源 https://culture.gov.taipei/cp.aspx?n=3D772A5952546D00&Create=1"}, {"food_id": "CYC04-01", "place": "大稻埕・社子島", "series": "小騎", "mrt_station": "北門站", "mrt_exit": "3號出口", "category": "美食", "name": "丸隆生魚行", "distance_m_approx": "590", "address": "臺北市大同區迪化街一段21號（永樂市場一樓1418攤位）", "source_tags": "500盤2023;500盤2024;Google", "google_rating": "4.2", "google_reviews": "3795", "price_note": "內用低消320元（來源不一）", "start_date": "", "end_date": "", "official_url": "", "maps_url": "https://www.google.com/maps/place/%E4%B8%B8%E9%9A%86%E7%94%9F%E9%AD%9A%E8%A1%8C/@25.0548947,121.5079304,17z/data=!3m1!4b1!4m6!3m5!1s0x3442a913880d53b5:0xed5690dfbff6cac5!8m2!3d25.0548899!4d121.5105053!16s%2Fg%2F11b7w05tzh?authuser=0&entry=tts&g_ep=EgoyMDI2MTEyMy4wIOC7DCoASAFQAw%3D%3D&skid=54830926-1691-498f-866d-01d77c6bc641", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=座標直線估算，來源載步行約9分鐘；週一公休。來源 https://mega66.tw/wanlong-sashimi/"}, {"food_id": "CYC04-03", "place": "大稻埕・社子島", "series": "小騎", "mrt_station": "北門站", "mrt_exit": "3號出口", "category": "美食", "name": "林合發油飯店", "distance_m_approx": "570", "address": "臺北市大同區迪化街一段21號（永樂市場1430攤位）", "source_tags": "Google", "google_rating": "4.4", "google_reviews": "2664", "price_note": "油飯一台斤約130元；只外帶", "start_date": "", "end_date": "", "official_url": "", "maps_url": "https://www.google.com/maps/place/Lin+He+Fa+Oily+Rice+Shop/@25.0546625,121.5102536,17z/data=!3m1!4b1!4m6!3m5!1s0x3442a913890b7179:0x3de26de9acb7f42d!8m2!3d25.0546625!4d121.5102536!16s%2Fg%2F1w2yrkp6?authuser=0&entry=ttu&g_ep=EgoyMDI2MTIwNy4wIKXMDSoASAFQAw%3D%3D", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=座標直線估算。來源 https://letsplay.tw/linhefa1121/"}, {"food_id": "CYC04-04", "place": "大稻埕・社子島", "series": "小騎", "mrt_station": "北門站", "mrt_exit": "3號出口", "category": "美食", "name": "大稻埕魯肉飯", "distance_m_approx": "400", "address": "臺北市大同區長安西路220巷17號", "source_tags": "Google", "google_rating": "4.1", "google_reviews": "5926", "price_note": "魯肉飯小碗約30-40元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=地址網格估算，來源載步行5-10分鐘；評論數另一來源6334。來源 https://metrobites.app/en/taipei/beimen/food/%E5%A4%A7%E7%A8%BB%E5%9F%95%E9%AD%AF%E8%82%89%E9%A3%AF"}, {"food_id": "CYC04-05", "place": "大稻埕・社子島", "series": "小騎", "mrt_station": "北門站", "mrt_exit": "3號出口", "category": "美食", "name": "妙口四神湯肉包", "distance_m_approx": "810", "address": "臺北市大同區民生西路388號（彰化銀行騎樓）", "source_tags": "Google", "google_rating": "4.1", "google_reviews": "1799", "price_note": "肉包約25元、四神湯約70元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=座標直線估算，步行約10-15分鐘。來源 https://metrobites.app/en/taipei/daqiaotou/food/%E5%A6%99%E5%8F%A3%E5%9B%9B%E7%A5%9E%E6%B9%AF%E8%82%89%E5%8C%85"}, {"food_id": "CYC08-01", "place": "公館・中永和", "series": "小騎", "mrt_station": "公館站", "mrt_exit": "1號出口", "category": "美食", "name": "雄記蔥抓餅", "distance_m_approx": "150", "address": "臺北市中正區羅斯福路四段108巷2號（48號攤）", "source_tags": "米其林必比登2026;Google", "google_rating": "4.2", "google_reviews": "970", "price_note": "加玉米約65元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=來源載約152公尺步行2分鐘；500碗非500盤不標。來源 https://metrobites.app/th/taipei/gongguan/food/%E9%9B%84%E8%A8%98%E8%94%A5%E6%8A%93%E9%A4%85"}, {"food_id": "CYC08-02", "place": "公館・中永和", "series": "小騎", "mrt_station": "公館站", "mrt_exit": "4號出口", "category": "美食", "name": "藍家割包", "distance_m_approx": "120", "address": "臺北市中正區羅斯福路三段316巷8弄3號", "source_tags": "米其林必比登2019-2021(曾獲);Google", "google_rating": "4.0", "google_reviews": "6956", "price_note": "刈包約65元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=來源載約124公尺；必比登為歷年入選須標年份。來源 https://metrobites.app/en/taipei/gongguan/food/%E8%97%8D%E5%AE%B6%E5%89%B2%E5%8C%85"}, {"food_id": "CYC08-03", "place": "公館・中永和", "series": "小騎", "mrt_station": "公館站", "mrt_exit": "1號出口", "category": "美食", "name": "龍潭豆花", "distance_m_approx": "200", "address": "臺北市中正區汀州路三段239號", "source_tags": "Google", "google_rating": "4.3", "google_reviews": "1809", "price_note": "花生豆花約40元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=座標直線約90公尺、步行估200公尺。來源 https://www.fonfood.com/hot/10"}, {"food_id": "CYC08-04", "place": "公館・中永和", "series": "小騎", "mrt_station": "公館站", "mrt_exit": "3號出口", "category": "美食", "name": "鳳城燒臘粵菜（台大店）", "distance_m_approx": "600", "address": "臺北市大安區新生南路三段58之3號", "source_tags": "Google", "google_rating": "4.0", "google_reviews": "6301", "price_note": "燒臘飯約130元、四寶飯約170元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=地址網格估算，來源載步行約8分鐘；勿與天母店混淆。來源 https://metrobites.app/en/taipei/taipower-building/food/%E9%B3%B3%E5%9F%8E%E7%87%92%E8%87%98%E7%B2%B5%E8%8F%9C"}, {"food_id": "CYC08-06", "place": "公館・中永和", "series": "小騎", "mrt_station": "公館站", "mrt_exit": "4號出口", "category": "文藝活動", "name": "2026公館聖誕季「誕願與你 奇遇水博」", "distance_m_approx": "400", "address": "臺北市中正區思源街1號（自來水園區）", "source_tags": "官方活動", "google_rating": "", "google_reviews": "", "price_note": "12/25全日免費入園（來源載）", "start_date": "2026-12-05", "end_date": "2026-12-31", "official_url": "https://www.gov.taipei/News_Content.aspx?n=D0042A87C2F0270A&s=AFACD3A2E110159B", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=來源載4號出口步行約5分鐘估算。來源同official_url"}, {"food_id": "WLK02-01", "place": "R區中山地下街", "series": "散策", "mrt_station": "中山站", "mrt_exit": "3號出口", "category": "美食", "name": "雞家莊本店", "distance_m_approx": "565", "address": "台北市中山區長春路55號", "source_tags": "米其林必比登2026;500盤2025(1盤);Google", "google_rating": "4.2", "google_reviews": "4509", "price_note": "每人約500-700元另加10%", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=來源載3號出口約565公尺8分鐘；Google為彙整值。來源 https://metrobites.app/en/taipei/zhongshan/food/%E9%9B%9E%E5%AE%B6%E8%8E%8A%E6%9C%AC%E5%BA%97 ；https://500times.udn.com/wtimes/amp/story/122412/9007797"}, {"food_id": "WLK02-02", "place": "R區中山地下街", "series": "散策", "mrt_station": "中山站", "mrt_exit": "1號出口", "category": "美食", "name": "福大蒸餃館", "distance_m_approx": "200", "address": "台北市中山區中山北路一段140巷11號", "source_tags": "Google", "google_rating": "4.0", "google_reviews": "4862", "price_note": "蒸餃約110元/籠", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=來源步行2-3分鐘粗估。來源 https://metrobites.app/en/taipei/zhongshan/food/%E7%A6%8F%E5%A4%A7%E8%92%B8%E9%A4%83%E9%A4%A8"}, {"food_id": "WLK05-01", "place": "東區地下街", "series": "散策", "mrt_station": "忠孝復興站", "mrt_exit": "3號出口", "category": "美食", "name": "小小樹食大安店", "distance_m_approx": "174", "address": "台北市大安區大安路一段116巷17號", "source_tags": "米其林必比登2026;500盤2026(3盤);Google", "google_rating": "4.3", "google_reviews": "2637", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=來源載174公尺；價位未查到留空。來源 https://metrobites.app/en/taipei/zhongxiao-fuxing/food/%E5%B0%8F%E5%B0%8F%E6%A8%B9%E9%A3%9F-%E5%A4%A7%E5%AE%89%E5%BA%97 ；https://500times.udn.com/wtimes/story/122412/9754110"}, {"food_id": "WLK05-02", "place": "東區地下街", "series": "散策", "mrt_station": "忠孝復興站", "mrt_exit": "3號出口", "category": "美食", "name": "天下三絕麵食館", "distance_m_approx": "450", "address": "台北市大安區仁愛路四段27巷3號", "source_tags": "米其林必比登2026;500盤2026(1盤);Google", "google_rating": "4.3", "google_reviews": "2997", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=來源分歧300公尺至步行7-10分鐘取中粗估；價位未查到。來源 https://metrobites.app/en/taipei/zhongxiao-fuxing/food/%E5%A4%A9%E4%B8%8B%E4%B8%89%E7%B5%95%E9%BA%B5%E9%A3%9F%E9%A4%A8 ；https://500times.udn.com/wtimes/story/122412/9754110"}, {"food_id": "WLK05-03", "place": "東區地下街", "series": "散策", "mrt_station": "忠孝復興站", "mrt_exit": "經東區地下街往14號出口", "category": "美食", "name": "頂好紫琳蒸餃館", "distance_m_approx": "450", "address": "台北市大安區忠孝東路四段97號B1之19（頂好名店城B1）", "source_tags": "Google", "google_rating": "4.2", "google_reviews": "6735", "price_note": "每人約100-250元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=街廓粗估。來源 https://metrobites.app/en/taipei/zhongxiao-dunhua/food/%E9%A0%82%E5%A5%BD%E7%B4%AB%E7%90%B3%E8%92%B8%E9%A4%83%E9%A4%A8"}, {"food_id": "GRN01-01", "place": "大安森林公園", "series": "草坪", "mrt_station": "大安森林公園站", "mrt_exit": "2號出口", "category": "美食", "name": "鼎泰豐（新生店）", "distance_m_approx": "350", "address": "台北市大安區信義路二段277號", "source_tags": "米其林必比登2026;500盤2025(4盤,品牌);Google", "google_rating": "4.6", "google_reviews": "6482", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=信義路西行粗估；地址行政區來源互有大安/中正寫法待核區界。來源 https://whitneyblog.com/bib-gourmand-taipei-2026/ ；https://500times.udn.com/wtimes/amp/story/122412/9007797 ；https://mio.travel/p/din-tai-fung-xinsheng-branch"}, {"food_id": "GRN01-05", "place": "大安森林公園", "series": "草坪", "mrt_station": "大安森林公園站", "mrt_exit": "2號出口", "category": "文藝活動", "name": "2026臺北耶誕愛無限耶誕燈區", "distance_m_approx": "0", "address": "大安森林公園及捷運站陽光大廳", "source_tags": "官方活動", "google_rating": "", "google_reviews": "", "price_note": "每日17:00-22:00亮燈", "start_date": "2026-12-03", "end_date": "2027-01-01", "official_url": "https://travel.taipei/zh-tw/news/details/68492", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=園區/站體內。來源同official_url"}, {"food_id": "GRN04-02", "place": "華山1914", "series": "草坪", "mrt_station": "忠孝新生站", "mrt_exit": "1號出口", "category": "美食", "name": "阜杭豆漿", "distance_m_approx": "850", "address": "台北市中正區忠孝東路一段108號2樓（華山市場）", "source_tags": "米其林必比登2018-2022(曾獲);Google", "google_rating": "4.1", "google_reviews": "22978", "price_note": "每人約60-150元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "https://maps.app.goo.gl/1ied7FQ3kGngPtGh7", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=忠孝東路西行粗估；非現行必比登，以Google門檻上架。來源 https://mio.travel/p/fuhang-soy-milk ；https://supertaste.tvbs.com.tw/esg/344797"}, {"food_id": "GRN04-06", "place": "華山1914", "series": "草坪", "mrt_station": "忠孝新生站", "mrt_exit": "1號出口", "category": "文藝活動", "name": "與幾米頭碰頭全境式沉浸互動展", "distance_m_approx": "300", "address": "華山1914東3A館（八德路一段1號）", "source_tags": "展覽", "google_rating": "", "google_reviews": "", "price_note": "NT$420-990", "start_date": "2026-12-24", "end_date": "2027-02-14", "official_url": "https://tickets.udnfunlife.com/application/UTK02/UTK0201_.aspx?PRODUCT_ID=P1G64OJ2&kdid=A05", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=官網載忠孝新生1號步行約3分鐘估算。來源同official_url"}, {"food_id": "NGT02-04", "place": "饒河", "series": "夜市", "mrt_station": "松山站", "mrt_exit": "5號出口", "category": "美食", "name": "麻糬寶寶", "distance_m_approx": "500", "address": "台北市松山區饒河街111號前（攤車）", "source_tags": "米其林指南2026入選;Google", "google_rating": "4.7", "google_reviews": "309", "price_note": "小份6片約50元、大份9片約70元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=東口加門牌比例估算；攤車位置偶爾移動。來源 https://andyventure.com/taiwan-raohe-night-market/ ；https://supertaste.tvbs.com.tw/hot/356346"}, {"food_id": "NGT02-05", "place": "饒河", "series": "夜市", "mrt_station": "松山站", "mrt_exit": "5號出口", "category": "文藝活動", "name": "松山慈祐宮", "distance_m_approx": "50", "address": "台北市松山區八德路四段761號", "source_tags": "信仰文化/古蹟參訪", "google_rating": "", "google_reviews": "", "price_note": "自由參觀、不收門票（來源說法）", "start_date": "", "end_date": "", "official_url": "http://www.ssjyg.org.tw/", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=來源載5號出口約50公尺；開放05:30-22:30（來源載）。來源 https://www.linego.me/news/6676"}, {"food_id": "MTN02-01", "place": "劍潭山", "series": "郊山", "mrt_station": "劍潭站", "mrt_exit": "2號出口", "category": "美食", "name": "草原風蒙古火鍋", "distance_m_approx": "200", "address": "台北市士林區後港街35號", "source_tags": "Google門檻（評分≥3.8且評論≥300；彙整站轉載）", "google_rating": "4.8", "google_reviews": "5458", "price_note": "", "start_date": "", "end_date": "", "official_url": "https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%8A%8D%E6%BD%AD%E7%AB%99", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離依彙整站交通欄標示捷運劍潭站200公尺估算；Google數字為彙整站轉載；來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%8A%8D%E6%BD%AD%E7%AB%99"}, {"food_id": "MTN02-02", "place": "劍潭山", "series": "郊山", "mrt_station": "劍潭站", "mrt_exit": "2號出口", "category": "美食", "name": "長生塩人（劍潭店）", "distance_m_approx": "100", "address": "台北市士林區劍潭路6號", "source_tags": "Google門檻（評分≥3.8且評論≥300；彙整站轉載）", "google_rating": "4.8", "google_reviews": "2435", "price_note": "", "start_date": "", "end_date": "", "official_url": "https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%8A%8D%E6%BD%AD%E7%AB%99", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離依公開食記劍潭站2號出口步行約1分鐘估算約100公尺；Google數字為彙整站轉載；來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%8A%8D%E6%BD%AD%E7%AB%99 ；https://twsala40.com/2023-04-26-1182/"}, {"food_id": "MTN02-03", "place": "劍潭山", "series": "郊山", "mrt_station": "劍潭站", "mrt_exit": "2號出口", "category": "美食", "name": "道樂屋台", "distance_m_approx": "500", "address": "台北市士林區基河路112號", "source_tags": "Google門檻（評分≥3.8且評論≥300；彙整站轉載）", "google_rating": "4.5", "google_reviews": "2405", "price_note": "", "start_date": "", "end_date": "", "official_url": "https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%8A%8D%E6%BD%AD%E7%AB%99", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離依彙整站搜尋結果交通欄標示劍潭站約500公尺估算；Google數字為彙整站轉載；來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%8A%8D%E6%BD%AD%E7%AB%99"}, {"food_id": "MTN02-05", "place": "劍潭山", "series": "郊山", "mrt_station": "劍潭站", "mrt_exit": "2號出口", "category": "文藝活動", "name": "臺北表演藝術中心（常設場館開放）", "distance_m_approx": "200", "address": "臺北市士林區劍潭路1號", "source_tags": "官方場館", "google_rating": "", "google_reviews": "", "price_note": "", "start_date": "", "end_date": "", "official_url": "https://www.tpac-taipei.org/", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "常設開放資訊：臺北市政府文化局頁載週二至週日12:00-21:00場館開放空間；距離依與劍潭站相鄰街區估算約200公尺；來源 https://www.tpac-taipei.org/ ；https://miniculturaltrips.gov.taipei/News_Content.aspx?n=0DA7E7A7A1EA5C19&s=D999222849E372DA&sms=337199328131CB54"}, {"food_id": "MTN03-01", "place": "虎山", "series": "郊山", "mrt_station": "廣慈/奉天宮站", "mrt_exit": "2號出口", "category": "美食", "name": "永吉涼麵", "distance_m_approx": "200", "address": "台北市南港區玉成街154號", "source_tags": "Google門檻（評分≥3.8且評論≥300；彙整站轉載）", "google_rating": "4.2", "google_reviews": "2626", "price_note": "", "start_date": "", "end_date": "", "official_url": "https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%BE%8C%E5%B1%B1%E5%9F%A4%E7%AB%99/%E5%B0%8F%E5%90%83", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離依彙整站交通欄標示捷運後山埤站200公尺估算；Google數字為彙整站轉載；來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%BE%8C%E5%B1%B1%E5%9F%A4%E7%AB%99/%E5%B0%8F%E5%90%83"}, {"food_id": "MTN03-02", "place": "虎山", "series": "郊山", "mrt_station": "廣慈/奉天宮站", "mrt_exit": "2號出口", "category": "美食", "name": "阿來甜不辣", "distance_m_approx": "200", "address": "台北市南港區同德路45號", "source_tags": "Google門檻（評分≥3.8且評論≥300；彙整站轉載）", "google_rating": "4.2", "google_reviews": "1847", "price_note": "", "start_date": "", "end_date": "", "official_url": "https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%BE%8C%E5%B1%B1%E5%9F%A4%E7%AB%99/%E5%B0%8F%E5%90%83", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離依彙整站交通欄標示捷運後山埤站200公尺估算；Google數字為彙整站轉載；來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%BE%8C%E5%B1%B1%E5%9F%A4%E7%AB%99/%E5%B0%8F%E5%90%83"}, {"food_id": "MTN03-03", "place": "虎山", "series": "郊山", "mrt_station": "廣慈/奉天宮站", "mrt_exit": "2號出口", "category": "美食", "name": "春來蚵仔麵線", "distance_m_approx": "200", "address": "台北市信義區忠孝東路五段743巷7號", "source_tags": "Google門檻（評分≥3.8且評論≥300；彙整站轉載）", "google_rating": "3.9", "google_reviews": "713", "price_note": "", "start_date": "", "end_date": "", "official_url": "https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%BE%8C%E5%B1%B1%E5%9F%A4%E7%AB%99/%E5%B0%8F%E5%90%83", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離依彙整站交通欄標示捷運後山埤站200公尺估算；Google數字為彙整站轉載；來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%BE%8C%E5%B1%B1%E5%9F%A4%E7%AB%99/%E5%B0%8F%E5%90%83"}, {"food_id": "MTN03-04", "place": "虎山", "series": "郊山", "mrt_station": "廣慈/奉天宮站", "mrt_exit": "2號出口", "category": "美食", "name": "鄭姑媽小吃店", "distance_m_approx": "300", "address": "台北市信義區忠孝東路五段790巷25弄13號1樓", "source_tags": "Google門檻（評分≥3.8且評論≥300；彙整站轉載）", "google_rating": "4.1", "google_reviews": "453", "price_note": "", "start_date": "", "end_date": "", "official_url": "https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%BE%8C%E5%B1%B1%E5%9F%A4%E7%AB%99/%E5%B0%8F%E5%90%83", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離依彙整站交通欄標示捷運後山埤站300公尺估算；Google數字為彙整站轉載；來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%BE%8C%E5%B1%B1%E5%9F%A4%E7%AB%99/%E5%B0%8F%E5%90%83"}, {"food_id": "MTN05-01", "place": "軍艦岩", "series": "郊山", "mrt_station": "石牌站", "mrt_exit": "1號出口", "category": "美食", "name": "仙客來海鮮庭園餐廳", "distance_m_approx": "483", "address": "台北市北投區東華街二段114號", "source_tags": "Google門檻", "google_rating": "4.0", "google_reviews": "2363", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "石牌站1號出口步行約7分鐘；來源 https://metrobites.app/th/taipei/shipai/food/%E4%BB%99%E5%AE%A2%E4%BE%86%E6%B5%B7%E9%AE%AE%E5%BA%AD%E5%9C%92%E9%A4%90%E5%BB%B3"}, {"food_id": "MTN05-02", "place": "軍艦岩", "series": "郊山", "mrt_station": "石牌站", "mrt_exit": "1號出口", "category": "美食", "name": "水龜伯古早味", "distance_m_approx": "300", "address": "台北市北投區石牌路二段75巷8號", "source_tags": "Google門檻", "google_rating": "4.3", "google_reviews": "7396", "price_note": "黑糖刨冰55元起", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "另一來源評論8599則評分同為4.3；來源 https://www.fonfood.com/%E5%8F%B0%E5%8C%97%E5%B8%82%E5%8C%97%E6%8A%95%E5%8D%80/%E5%9C%A8%E5%9C%B0%E7%BE%8E%E9%A3%9F"}, {"food_id": "MTN05-03", "place": "軍艦岩", "series": "郊山", "mrt_station": "石牌站", "mrt_exit": "1號出口", "category": "美食", "name": "彈芽麵", "distance_m_approx": "291", "address": "台北市北投區裕民一路40巷15號", "source_tags": "Google門檻", "google_rating": "4.1", "google_reviews": "3462", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "石牌站1號出口步行約4分鐘；來源 https://metrobites.app/en/taipei/shipai/food/%E5%BD%88%E8%8A%BD%E9%BA%B5"}, {"food_id": "MTN05-04", "place": "軍艦岩", "series": "郊山", "mrt_station": "石牌站", "mrt_exit": "1號出口", "category": "美食", "name": "陳季炸雞石牌店", "distance_m_approx": "228", "address": "台北市北投區裕民一路12號", "source_tags": "Google門檻", "google_rating": "4.5", "google_reviews": "2020", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "石牌站1號出口步行約3分鐘；來源 https://metrobites.app/en/taipei/shipai/food/%E9%99%B3%E5%AD%A3%E7%82%B8%E9%9B%9E-%E7%9F%B3%E7%89%8C%E5%BA%97"}, {"food_id": "MTN06-01", "place": "仙跡岩", "series": "郊山", "mrt_station": "景美站", "mrt_exit": "待核（2號/3號來源衝突）", "category": "美食", "name": "鵝媽媽鵝肉切仔麵", "distance_m_approx": "400", "address": "臺北市文山區景後街129號1樓", "source_tags": "米其林餐盤;Google門檻", "google_rating": "4.2", "google_reviews": "1121", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "出口待核（2號/3號來源衝突）；美食錨點景美站周邊；步行約5分鐘推估距離；另有來源載Google 4.1星、均達門檻；來源 https://metrobites.app/th/taipei/jingmei/food/%E9%B5%9D%E5%AA%BD%E5%AA%BD%E9%B5%9D%E8%82%89%E5%88%87%E4%BB%94%E9%BA%B5 ; https://supertaste.tvbs.com.tw/hot/347636"}, {"food_id": "MTN06-02", "place": "仙跡岩", "series": "郊山", "mrt_station": "景美站", "mrt_exit": "待核（2號/3號來源衝突）", "category": "美食", "name": "禾牧 Home 景美店", "distance_m_approx": "400", "address": "臺北市文山區景美街118號", "source_tags": "Google門檻", "google_rating": "4.4", "google_reviews": "815", "price_note": "每人約200-400元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "出口待核（2號/3號來源衝突）；美食錨點景美站周邊；距離為景美夜市周邊推估；來源 https://goodeat.tw/food/hemu-home-noodles-jingmei/"}, {"food_id": "MTN06-05", "place": "仙跡岩", "series": "郊山", "mrt_station": "景美站", "mrt_exit": "待核（2號/3號來源衝突）", "category": "文藝活動", "name": "展覽《魔幻森林─文山劇場工作坊》", "distance_m_approx": "100", "address": "臺北市文山區景文街32號", "source_tags": "官方活動頁", "google_rating": "", "google_reviews": "", "price_note": "不售票", "start_date": "2026-09-01", "end_date": "2026-12-31", "official_url": "https://event.moc.gov.tw/search-2885909.html", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "出口待核（2號/3號來源衝突）；官方頁核到日期與地址；文山劇場近景美站1號出口、距離推估；來源 https://event.moc.gov.tw/search-2885909.html ; https://www.tapo.gov.taipei/News_Content.aspx?n=2205E73389E51172&s=7248BAEAC6510983"}, {"food_id": "MTN08-01", "place": "福州山", "series": "郊山", "mrt_station": "麟光站", "mrt_exit": "1號出口", "category": "美食", "name": "雞窩餐廳", "distance_m_approx": "200", "address": "臺北市信義區和平東路三段377號", "source_tags": "Google門檻", "google_rating": "4.3", "google_reviews": "3047", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "麟光站約200公尺；來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E9%BA%9F%E5%85%89%E7%AB%99"}, {"food_id": "MTN08-02", "place": "福州山", "series": "郊山", "mrt_station": "麟光站", "mrt_exit": "1號出口", "category": "美食", "name": "霸味薑母鴨（和平店）", "distance_m_approx": "200", "address": "臺北市信義區和平東路三段371號", "source_tags": "Google門檻", "google_rating": "4.9", "google_reviews": "840", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "麟光站約200公尺；評分僅單一彙整來源載4.9/840；地址另有來源佐證；來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E9%BA%9F%E5%85%89%E7%AB%99 ; https://imreadygo.com/252286/?utm_source=hk01&utm_medium=readmore&utm_campaign=rss"}, {"food_id": "MTN08-03", "place": "福州山", "series": "郊山", "mrt_station": "麟光站", "mrt_exit": "1號出口", "category": "美食", "name": "我家牛排（信義和三店）", "distance_m_approx": "200", "address": "臺北市信義區和平東路三段363號", "source_tags": "Google門檻", "google_rating": "3.9", "google_reviews": "507", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "麟光站約200公尺；來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E9%BA%9F%E5%85%89%E7%AB%99"}, {"food_id": "MTN10-02", "place": "小獅山", "series": "郊山", "mrt_station": "新店區公所站", "mrt_exit": "1號出口", "category": "美食", "name": "七張米粉湯", "distance_m_approx": "168", "address": "新北市新店區北新路一段239號", "source_tags": "Google標籤", "google_rating": "4.4", "google_reviews": "3377", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "另有新店站登山口；1號出口約168公尺；Google數字見fonfood；來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E6%96%B0%E5%BA%97%E5%B8%82%E5%85%AC%E6%89%80%E7%AB%99 ；https://metrobites.app/en/taipei/xindian-district-office/food/%E4%B8%83%E5%BC%B5%E7%B1%B3%E7%B2%89%E6%B9%AF"}, {"food_id": "MTN10-03", "place": "小獅山", "series": "郊山", "mrt_station": "新店區公所站", "mrt_exit": "1號出口", "category": "美食", "name": "碧潭橋頭鵝肉專賣店", "distance_m_approx": "536", "address": "新北市新店區北新路一段127號", "source_tags": "必比登2026", "google_rating": "4.3", "google_reviews": "359", "price_note": "單人約200-300元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "另有新店站登山口；1號出口約536公尺；必比登2026新入選；來源 https://metrobites.app/en/taipei/xindian/food/%E7%A2%A7%E6%BD%AD%E6%A9%8B%E9%AD%9D%E8%82%89%E5%B0%88%E8%B3%A3%E5%BA%97 ；https://supertaste.tvbs.com.tw/hot/360509"}, {"food_id": "MTN10-04", "place": "小獅山", "series": "郊山", "mrt_station": "新店區公所站", "mrt_exit": "1號出口", "category": "美食", "name": "新店北鴨鴨肉羹", "distance_m_approx": "547", "address": "新北市新店區光明街169號", "source_tags": "必比登2026", "google_rating": "4.2", "google_reviews": "1940", "price_note": "鴨肉飯55元/鴨肉羹85元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "另有新店站登山口；1號出口約547公尺；必比登2026新入選；Google數字見fonfood；來源 https://metrobites.app/en/taipei/xindian/food/%E6%96%B0%E5%BA%97%E5%8C%97%E9%B4%A8%E9%B4%A8%E8%82%89%E7%BE%B9 ；https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E6%96%B0%E5%BA%97%E5%B8%82%E5%85%AC%E6%89%80%E7%AB%99"}, {"food_id": "MTN10-05", "place": "小獅山", "series": "郊山", "mrt_station": "新店區公所站", "mrt_exit": "1號出口", "category": "美食", "name": "賴岡山羊肉", "distance_m_approx": "639", "address": "新北市新店區中正路244-4號1樓", "source_tags": "必比登", "google_rating": "4.3", "google_reviews": "3191", "price_note": "滷肉飯35元/羊肉湯160-200元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "另有新店站登山口；距離為2號出口約639公尺；Google數字見fonfood；來源 https://metrobites.app/en/taipei/qizhang/food/%E8%B3%B4%E5%B2%A1%E5%B1%B1%E7%BE%8A%E8%82%89 ；https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E6%96%B0%E5%BA%97%E5%B8%82%E5%85%AC%E6%89%80%E7%AB%99"}, {"food_id": "MTN11-01", "place": "和美山", "series": "郊山", "mrt_station": "新店站", "mrt_exit": "1號出口", "category": "美食", "name": "新店北鴨鴨肉羹", "distance_m_approx": "494", "address": "新北市新店區光明街169號", "source_tags": "2026必比登;Google", "google_rating": "4.2", "google_reviews": "2419", "price_note": "鴨肉飯NT$55/鴨肉羹NT$85", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "2026必比登新入選;Google數字與直線距離494m見MetroBites;價格見Savvy 來源 https://metrobites.app/en/taipei/xindian/food/%E6%96%B0%E5%BA%97%E5%8C%97%E9%B4%A8%E9%B4%A8%E8%82%89%E7%BE%B9 https://supertaste.tvbs.com.tw/hot/360509 https://savvy.jeezlabs.io/metro/xindian"}, {"food_id": "MTN11-02", "place": "和美山", "series": "郊山", "mrt_station": "新店站", "mrt_exit": "1號出口", "category": "美食", "name": "碧潭橋頭鵝肉專賣店", "distance_m_approx": "504", "address": "新北市新店區北新路一段127號", "source_tags": "2026必比登;Google", "google_rating": "4.3", "google_reviews": "359", "price_note": "單人約NT$200-300以上", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "2026必比登新入選;Google數字與直線距離504m見MetroBites;價格見食記 來源 https://metrobites.app/en/taipei/xindian/food/%E7%A2%A7%E6%BD%AD%E6%A9%8B%E9%AD%9D%E8%82%89%E5%B0%88%E8%B3%A3%E5%BA%97 https://supertaste.tvbs.com.tw/hot/360509 https://wisely.tw/read-35882.html"}, {"food_id": "MTN11-03", "place": "和美山", "series": "郊山", "mrt_station": "新店站", "mrt_exit": "1號出口", "category": "美食", "name": "葉來香50年古早味麵飯美食", "distance_m_approx": "351", "address": "新北市新店區光明街113號", "source_tags": "Google", "google_rating": "4.7", "google_reviews": "1874", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "Google數字與直線距離351m見MetroBites;價格未核留空 來源 https://metrobites.app/en/taipei/xindian/food/%E8%91%89%E4%BE%86%E9%A6%9950%E5%B9%B4%E5%8F%A4%E6%97%A9%E5%91%B3%E9%BA%B5%E9%A3%AF%E7%BE%8E%E9%A3%9F"}, {"food_id": "MTN11-04", "place": "和美山", "series": "郊山", "mrt_station": "新店站", "mrt_exit": "1號出口", "category": "美食", "name": "海貓亭拉麵", "distance_m_approx": "687", "address": "新北市新店區新店路27號", "source_tags": "Google", "google_rating": "4.5", "google_reviews": "1500", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "Google數字與直線距離687m見MetroBites;價格未核留空 來源 https://metrobites.app/en/taipei/xindian/food/%E6%B5%B7%E8%B2%93%E4%BA%AD%E6%8B%89%E9%BA%B5-%E3%81%86%E3%81%BF%E3%81%AD%E3%81%93%E4%BA%AD"}, {"food_id": "CYC01-01", "place": "淡水河環騎", "series": "小騎", "mrt_station": "雙連站", "mrt_exit": "2號出口", "category": "美食", "name": "誠屋拉麵 中山本店", "distance_m_approx": "200", "address": "臺北市大同區民生西路142號", "source_tags": "Google", "google_rating": "3.9", "google_reviews": "2191", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=雙連站2號出口（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E9%9B%99%E9%80%A3%E7%AB%99/%E6%8B%89%E9%BA%B5"}, {"food_id": "CYC01-02", "place": "淡水河環騎", "series": "小騎", "mrt_station": "雙連站", "mrt_exit": "2號出口", "category": "美食", "name": "隱家拉麵 赤峰店", "distance_m_approx": "200", "address": "臺北市大同區南京西路25巷28號", "source_tags": "Google", "google_rating": "4.4", "google_reviews": "3260", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=雙連站2號出口（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E9%9B%99%E9%80%A3%E7%AB%99/%E6%8B%89%E9%BA%B5"}, {"food_id": "CYC01-03", "place": "淡水河環騎", "series": "小騎", "mrt_station": "雙連站", "mrt_exit": "2號出口", "category": "美食", "name": "勝王拉麵", "distance_m_approx": "500", "address": "臺北市中山區林森北路306號", "source_tags": "Google", "google_rating": "4.2", "google_reviews": "3599", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=雙連站2號出口（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E9%9B%99%E9%80%A3%E7%AB%99/%E6%8B%89%E9%BA%B5"}, {"food_id": "CYC02-01", "place": "基隆河線", "series": "小騎", "mrt_station": "圓山站", "mrt_exit": "1號出口", "category": "美食", "name": "Maji Maji 集食行樂", "distance_m_approx": "300", "address": "臺北市中山區玉門街1號（花博公園圓山園區）", "source_tags": "Google", "google_rating": "4.2", "google_reviews": "5687", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=圓山站1號出口（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%9C%93%E5%B1%B1%E7%AB%99"}, {"food_id": "CYC02-02", "place": "基隆河線", "series": "小騎", "mrt_station": "圓山站", "mrt_exit": "1號出口", "category": "美食", "name": "漁陶屋日式料理", "distance_m_approx": "200", "address": "臺北市大同區承德路三段206之1號", "source_tags": "Google", "google_rating": "4.5", "google_reviews": "3797", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=圓山站1號出口（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%9C%93%E5%B1%B1%E7%AB%99 ；https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%9C%93%E5%B1%B1%E7%AB%99/%E6%97%A5%E5%BC%8F"}, {"food_id": "CYC02-03", "place": "基隆河線", "series": "小騎", "mrt_station": "圓山站", "mrt_exit": "1號出口", "category": "美食", "name": "円山駅", "distance_m_approx": "53", "address": "臺北市大同區酒泉街9巷13號", "source_tags": "Google", "google_rating": "4.7", "google_reviews": "2385", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=圓山站1號出口（來源載2號出口53公尺）（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://metrobites.app/en/taipei/yuanshan/food/%E5%86%86%E5%B1%B1%E9%A7%85"}, {"food_id": "CYC03-01", "place": "社子島環騎", "series": "小騎", "mrt_station": "大橋頭站", "mrt_exit": "1號出口（待核）", "category": "美食", "name": "大橋頭老牌筒仔米糕", "distance_m_approx": "300", "address": "臺北市大同區延平北路三段41號", "source_tags": "米其林必比登(曾獲/年份待核);Google", "google_rating": "4.3", "google_reviews": "4670", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=大橋頭站（batch0出口待核，延三以1號出口為錨）（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%A4%A7%E6%A9%8B%E9%A0%AD%E7%AB%99/%E5%9C%A8%E5%9C%B0%E7%BE%8E%E9%A3%9F"}, {"food_id": "CYC03-03", "place": "社子島環騎", "series": "小騎", "mrt_station": "大橋頭站", "mrt_exit": "1號出口（待核）", "category": "美食", "name": "灶頂 原汁排骨湯・高麗菜飯", "distance_m_approx": "200", "address": "臺北市大同區延平北路三段17巷2號", "source_tags": "米其林必比登(連續五年,年份待核);Google", "google_rating": "4.0", "google_reviews": "2585", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=大橋頭站（出口待核）（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%A4%A7%E6%A9%8B%E9%A0%AD%E7%AB%99/%E5%9C%A8%E5%9C%B0%E7%BE%8E%E9%A3%9F"}, {"food_id": "CYC05-01", "place": "新店景美線", "series": "小騎", "mrt_station": "新店站", "mrt_exit": "1號出口", "category": "美食", "name": "新店北鴨鴨肉羹", "distance_m_approx": "600", "address": "新北市新店區光明街169號", "source_tags": "Google", "google_rating": "4.2", "google_reviews": "1940", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=新店站1號出口（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://www.fonfood.com/%E6%96%B0%E5%8C%97%E5%B8%82%E6%96%B0%E5%BA%97%E5%8D%80/%E4%BA%BA%E6%B0%A3"}, {"food_id": "CYC05-02", "place": "新店景美線", "series": "小騎", "mrt_station": "新店站", "mrt_exit": "1號出口", "category": "美食", "name": "勇伯米粉湯", "distance_m_approx": "300", "address": "新北市新店區光明街57號", "source_tags": "Google", "google_rating": "4.0", "google_reviews": "1598", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=新店站1號出口（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://www.fonfood.com/%E6%96%B0%E5%8C%97%E5%B8%82%E6%96%B0%E5%BA%97%E5%8D%80/%E4%BA%BA%E6%B0%A3"}, {"food_id": "CYC05-05", "place": "新店景美線", "series": "小騎", "mrt_station": "新店站", "mrt_exit": "1號出口", "category": "文藝活動", "name": "碧潭風景區常設遊憩（吊橋/水岸）", "distance_m_approx": "300", "address": "新北市新店區新店路（碧潭風景區）", "source_tags": "官方常設", "google_rating": "", "google_reviews": "", "price_note": "", "start_date": "", "end_date": "", "official_url": "https://eng.taiwan.net.tw/m1.aspx?sno=0002091&id=2187", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=新店站1號出口；交通部觀光署頁核到地址，近新店站，步行約3-5分鐘估300公尺。來源同official_url"}, {"food_id": "CYC06-01", "place": "淡水沙崙線", "series": "小騎", "mrt_station": "淡水站", "mrt_exit": "待核", "category": "美食", "name": "黑殿飯店（原黑店排骨飯）右岸店", "distance_m_approx": "300", "address": "新北市淡水區中正路11巷10號", "source_tags": "Google", "google_rating": "4.6", "google_reviews": "14327", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=淡水站（batch0出口待核）（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E6%B7%A1%E6%B0%B4%E7%AB%99"}, {"food_id": "CYC06-03", "place": "淡水沙崙線", "series": "小騎", "mrt_station": "淡水站", "mrt_exit": "待核", "category": "美食", "name": "淡水滬尾豆花", "distance_m_approx": "200", "address": "新北市淡水區英專路21巷9號", "source_tags": "Google", "google_rating": "4.3", "google_reviews": "1792", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=淡水站（出口待核）（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E6%B7%A1%E6%B0%B4%E7%AB%99"}, {"food_id": "CYC06-04", "place": "淡水沙崙線", "series": "小騎", "mrt_station": "淡水站", "mrt_exit": "待核", "category": "美食", "name": "米特食堂", "distance_m_approx": "400", "address": "新北市淡水區仁愛街2巷33號", "source_tags": "Google", "google_rating": "4.8", "google_reviews": "3203", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=淡水站（出口待核）（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E6%B7%A1%E6%B0%B4%E7%AB%99"}, {"food_id": "CYC07-01", "place": "大直・南港", "series": "小騎", "mrt_station": "劍南路站", "mrt_exit": "2號出口", "category": "美食", "name": "教父牛排 Danny's Steak House", "distance_m_approx": "400", "address": "臺北市中山區樂群三路58號", "source_tags": "米其林一星(連續六年,年份待核);Google", "google_rating": "4.2", "google_reviews": "4173", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=劍南路站2號出口（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://www.fonfood.com/%E5%8F%B0%E5%8C%97%E5%B8%82%E4%B8%AD%E5%B1%B1%E5%8D%80/3"}, {"food_id": "CYC07-02", "place": "大直・南港", "series": "小騎", "mrt_station": "劍南路站", "mrt_exit": "2號出口", "category": "美食", "name": "瓦城泰國料理 美麗華店", "distance_m_approx": "300", "address": "臺北市中山區敬業三路20號2樓（美麗華）", "source_tags": "Google", "google_rating": "4.6", "google_reviews": "2512", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=劍南路站2號出口（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%8A%8D%E5%8D%97%E8%B7%AF%E7%AB%99/2"}, {"food_id": "CYC07-03", "place": "大直・南港", "series": "小騎", "mrt_station": "劍南路站", "mrt_exit": "2號出口", "category": "美食", "name": "朱記餡餅粥店 美麗華店", "distance_m_approx": "200", "address": "臺北市中山區敬業三路20號B1（美麗華）", "source_tags": "Google", "google_rating": "4.5", "google_reviews": "1784", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=劍南路站2號出口（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%8A%8D%E5%8D%97%E8%B7%AF%E7%AB%99/2"}, {"food_id": "CYC07-04", "place": "大直・南港", "series": "小騎", "mrt_station": "劍南路站", "mrt_exit": "2號出口", "category": "美食", "name": "潮粵坊港潮餐廳", "distance_m_approx": "494", "address": "臺北市中山區樂群二路55號1樓（台北美福大飯店）", "source_tags": "Google", "google_rating": "4.4", "google_reviews": "1301", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=劍南路站2號出口（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://metrobites.app/en/taipei/jiannan-road/food/%E6%BD%AE%E7%B2%B5%E5%9D%8A%E6%B8%AF%E6%BD%AE%E9%A4%90%E5%BB%B3"}, {"food_id": "CYC07-05", "place": "大直・南港", "series": "小騎", "mrt_station": "劍南路站", "mrt_exit": "2號出口", "category": "文藝活動", "name": "美麗華百樂園摩天輪常設", "distance_m_approx": "300", "address": "臺北市中山區敬業三路20號5樓（美麗華百樂園）", "source_tags": "官方常設(觀光署頁)", "google_rating": "", "google_reviews": "", "price_note": "", "start_date": "", "end_date": "", "official_url": "https://www.tad.gov.tw/m1.aspx?id=10207&sNo=0001090", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=劍南路站2號出口；交通部觀光署頁核到地址，票價/時間未核留空。來源同official_url"}, {"food_id": "CYC09-01", "place": "關渡・台北橋", "series": "小騎", "mrt_station": "關渡站", "mrt_exit": "1號出口", "category": "美食", "name": "滿瀚鵝肉拉麵", "distance_m_approx": "253", "address": "臺北市北投區立功街80巷1號", "source_tags": "Google", "google_rating": "4.1", "google_reviews": "1116", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=關渡站1號出口（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://metrobites.app/en/taipei/guandu/food/%E6%BB%BF%E7%80%9A%E9%B5%9D%E8%82%89%E6%8B%89%E9%BA%B5"}, {"food_id": "CYC09-02", "place": "關渡・台北橋", "series": "小騎", "mrt_station": "關渡站", "mrt_exit": "1號出口", "category": "美食", "name": "丼布狸居食屋", "distance_m_approx": "423", "address": "臺北市北投區知行路292巷2號1樓", "source_tags": "Google", "google_rating": "4.4", "google_reviews": "1025", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=關渡站1號出口；店休不定須先查公告（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://metrobites.app/th/taipei/guandu/food/%E4%B8%BC%E5%B8%83%E7%8B%B8%E5%B1%85%E9%A3%9F%E5%B1%8B-%E5%BA%97%E4%BC%91%E4%B8%8D%E5%AE%9A%E4%BC%91-%E8%AB%8B%E5%85%88%E6%9F%A5%E8%A9%A2google%E5%92%8C%E7%B2%89%E7%B5%B2%E5%9C%98"}, {"food_id": "CYC09-03", "place": "關渡・台北橋", "series": "小騎", "mrt_station": "關渡站", "mrt_exit": "1號出口", "category": "美食", "name": "同岳軒", "distance_m_approx": "316", "address": "臺北市北投區中央北路四段538號", "source_tags": "Google", "google_rating": "4.3", "google_reviews": "355", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=關渡站1號出口（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://metrobites.app/en/taipei/guandu/food/%E5%90%8C%E5%B2%B3%E8%BB%92"}, {"food_id": "CYC09-04", "place": "關渡・台北橋", "series": "小騎", "mrt_station": "關渡站", "mrt_exit": "1號出口", "category": "美食", "name": "關渡禚家餃子館", "distance_m_approx": "326", "address": "臺北市北投區知行路321號", "source_tags": "Google", "google_rating": "3.9", "google_reviews": "1092", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=關渡站1號出口（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://metrobites.app/en/taipei/guandu/food/%E9%97%9C%E6%B8%A1%E7%A6%9A%E5%AE%B6%E9%A4%83%E5%AD%90%E9%A4%A8"}, {"food_id": "CYC10-01", "place": "松山・五堵", "series": "小騎", "mrt_station": "南港展覽館站", "mrt_exit": "5號出口", "category": "美食", "name": "餡老滿 南港店", "distance_m_approx": "222", "address": "臺北市南港區經貿二路66號2樓之2", "source_tags": "Google", "google_rating": "3.8", "google_reviews": "2135", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=南港展覽館站（來源載1號出口222公尺）（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://metrobites.app/th/taipei/nangang-exhibition-center/food/%E9%A4%A1%E8%80%81%E6%BB%BF-%E5%8D%97%E6%B8%AF%E5%BA%97"}, {"food_id": "CYC10-02", "place": "松山・五堵", "series": "小騎", "mrt_station": "南港展覽館站", "mrt_exit": "5號出口", "category": "美食", "name": "南港老張燒餅店", "distance_m_approx": "276", "address": "臺北市南港區忠孝東路七段602號", "source_tags": "500碗2025(非500盤);Google", "google_rating": "4.4", "google_reviews": "4722", "price_note": "胡椒餅約50元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=南港展覽館站5號出口（路線型以batch0錨點為準）；Google為彙整站轉載，上架前建議Google Maps複核。來源 https://metrobites.app/en/taipei/nangang-exhibition-center/food/%E5%8D%97%E6%B8%AF%E8%80%81%E5%BC%B5%E7%87%92%E9%A4%85%E5%BA%97"}, {"food_id": "CYC10-03", "place": "松山・五堵", "series": "小騎", "mrt_station": "南港展覽館站", "mrt_exit": "5號出口", "category": "美食", "name": "北大荒水餃店", "distance_m_approx": "640", "address": "臺北市南港區南港路一段201號", "source_tags": "Google", "google_rating": "3.9", "google_reviews": "10072", "price_note": "水餃約9.5元/顆(最少6顆)", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=南港展覽館站5號出口；距離=步行約8分鐘估算640公尺，另一來源載3.8星與3.9衝突，採MetroBites 3.9/10072，上架前複核。來源 https://metrobites.app/en/taipei/nangang/food/%E5%8C%97%E5%A4%A7%E8%8D%92%E6%B0%B4%E9%A4%83%E5%BA%97 ；https://supertaste.tvbs.com.tw/food/346977"}, {"food_id": "CYC10-05", "place": "松山・五堵", "series": "小騎", "mrt_station": "南港展覽館站", "mrt_exit": "5號出口", "category": "文藝活動", "name": "2026臺灣服務業國際博覽會（TISE）", "distance_m_approx": "200", "address": "臺北南港展覽館1館（門牌待核）", "source_tags": "官方活動", "google_rating": "", "google_reviews": "", "price_note": "", "start_date": "2026-12-17", "end_date": "2026-12-20", "official_url": "https://roccoc.synology.me/2026expo/index.html", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點站=南港展覽館站5號出口；主辦官方站為official_url，日期/場地另見新聞稿，地址門牌未在來源明示待複核。來源 https://money.udn.com/money/story/11799/9941252"}, {"food_id": "WLK01-01", "place": "Y區台北地下街", "series": "散策", "mrt_station": "台北車站", "mrt_exit": "M1出口（Y2共用）", "category": "美食", "name": "Lingos 美食屋", "distance_m_approx": "0", "address": "臺北市中正區市民大道一段100號B1（台北地下街Y21・20號）", "source_tags": "Google", "google_rating": "3.8", "google_reviews": "597", "price_note": "人均約1-400元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點=Y區台北地下街內（Y21）；距離0=地下街內。來源 https://xnfood.com.tw/taipei-main-station-underground-food-guide/"}, {"food_id": "WLK01-02", "place": "Y區台北地下街", "series": "散策", "mrt_station": "台北車站", "mrt_exit": "M1出口（Y2共用）", "category": "美食", "name": "茗捷印尼餐廳", "distance_m_approx": "0", "address": "臺北市中正區市民大道一段100號地下街15-1室（Y26附近）", "source_tags": "Google", "google_rating": "4.0", "google_reviews": "555", "price_note": "人均約200-400元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點=Y區台北地下街內（Y26附近）；距離0=地下街內。來源 https://xnfood.com.tw/taipei-main-station-underground-food-guide/"}, {"food_id": "WLK01-03", "place": "Y區台北地下街", "series": "散策", "mrt_station": "台北車站", "mrt_exit": "M1出口（Y2共用）", "category": "美食", "name": "福珍排骨酥麵", "distance_m_approx": "240", "address": "臺北市大同區華陰街42之13號", "source_tags": "Google", "google_rating": "4.1", "google_reviews": "2326", "price_note": "排骨酥清湯麵約95元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點=Y區Y13出口約3分鐘估240公尺。來源 https://xnfood.com.tw/taipei-main-station-street-food-guide/"}, {"food_id": "WLK01-04", "place": "Y區台北地下街", "series": "散策", "mrt_station": "台北車站", "mrt_exit": "M1出口（Y2共用）", "category": "美食", "name": "三多屋爸爸嘴", "distance_m_approx": "400", "address": "臺北市大同區太原路19號1樓", "source_tags": "Google", "google_rating": "4.2", "google_reviews": "6677", "price_note": "生魚片丼約250元起", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點=Y區Y13出口約5分鐘估400公尺。來源 https://xnfood.com.tw/taipei-main-station-street-food-guide/"}, {"food_id": "WLK01-05", "place": "Y區台北地下街", "series": "散策", "mrt_station": "台北車站", "mrt_exit": "M1出口（Y2共用）", "category": "文藝活動", "name": "台北地下街（Y區）常設逛街/動漫電子商圈", "distance_m_approx": "0", "address": "臺北市中正區市民大道一段100號B1", "source_tags": "官方常設(臺北旅遊網)", "google_rating": "", "google_reviews": "", "price_note": "", "start_date": "", "end_date": "", "official_url": "https://travel.taipei/en/attraction/details/2145", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點=Y區地下街本身；臺北旅遊網核到地址。來源同official_url"}, {"food_id": "WLK03-02", "place": "Z區站前地下街", "series": "散策", "mrt_station": "台北車站", "mrt_exit": "Z2/Z4出口", "category": "美食", "name": "朱記餡餅粥 新光三越台北站前店B1", "distance_m_approx": "100", "address": "臺北市中正區忠孝西路一段66號B1", "source_tags": "Google", "google_rating": "4.2", "google_reviews": "844", "price_note": "人均約200-400元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點=Z區Z4連通新光三越站前店，距離估100公尺。來源 https://xnfood.com.tw/skm-taipei-station-food-guide/"}, {"food_id": "WLK03-03", "place": "Z區站前地下街", "series": "散策", "mrt_station": "台北車站", "mrt_exit": "Z2/Z4出口", "category": "美食", "name": "丸亀製麵 新光三越台北站前店B1", "distance_m_approx": "100", "address": "臺北市中正區忠孝西路一段66號B1", "source_tags": "Google", "google_rating": "4.3", "google_reviews": "1306", "price_note": "人均約1-400元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點=Z區Z4連通新光三越站前店，距離估100公尺。來源 https://xnfood.com.tw/skm-taipei-station-food-guide/"}, {"food_id": "WLK03-04", "place": "Z區站前地下街", "series": "散策", "mrt_station": "台北車站", "mrt_exit": "Z2/Z4出口", "category": "美食", "name": "果然匯 新光三越台北站前店13F", "distance_m_approx": "100", "address": "臺北市中正區忠孝西路一段66號13樓", "source_tags": "Google", "google_rating": "4.6", "google_reviews": "1195", "price_note": "人均約600-800元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "錨點=Z區Z4連通新光三越站前店，距離估100公尺。來源 https://xnfood.com.tw/skm-taipei-station-food-guide/"}, {"food_id": "WLK04-01", "place": "K區東森廣場", "series": "散策", "mrt_station": "台北車站", "mrt_exit": "M4出口側（待核官方圖）", "category": "美食", "name": "添好運台北站前店", "distance_m_approx": "200", "address": "臺北市中正區忠孝西路一段36號", "source_tags": "Google門檻;香港米其林一星品牌歷史(2009-2014,本店非星級)", "google_rating": "3.9", "google_reviews": "8392", "price_note": "平均消費NT$400-600/人（彙整站載）", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=錨點忠孝西路一段47號B1跨路步行估算；Google為彙整站轉載(2026-12-18更新)。來源 https://xnfood.com.tw/taipei-main-station-street-food-guide/ ；https://tw.openrice.com/en/taipei/r-tim-ho-wan-zhongzheng-district-guangdong-cuisine-hong-kong-style-chinese-desserts-r306680"}, {"food_id": "WLK04-02", "place": "K區東森廣場", "series": "散策", "mrt_station": "台北車站", "mrt_exit": "M4出口側（待核官方圖）", "category": "美食", "name": "良品牛肉麵", "distance_m_approx": "350", "address": "臺北市中正區開封街一段10號", "source_tags": "Google門檻", "google_rating": "4.0", "google_reviews": "3239", "price_note": "平均消費NT$200-400/人；清燉牛肉麵210元（彙整站2026紀錄）", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=街廓步行估算；Google為彙整站轉載，fonfood載4.0/2670(較舊)。來源 https://xnfood.com.tw/taipei-main-station-street-food-guide/ ；https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E8%A5%BF%E9%96%80%E7%AB%99/%E7%89%9B%E8%82%89%E9%BA%B5"}, {"food_id": "WLK04-03", "place": "K區東森廣場", "series": "散策", "mrt_station": "台北車站", "mrt_exit": "M4出口側（待核官方圖）", "category": "美食", "name": "點水樓懷寧店", "distance_m_approx": "600", "address": "臺北市中正區懷寧街64號", "source_tags": "Google門檻（必比登為松山店非本店）", "google_rating": "4.0", "google_reviews": "3175", "price_note": "平均消費NT$400-1600/人（彙整站載）", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=經重慶南路一段估算；Google為彙整站轉載。來源 https://xnfood.com.tw/taipei-main-station-street-food-guide/"}, {"food_id": "WLK07-01", "place": "南港CITYLINK", "series": "散策", "mrt_station": "南港站", "mrt_exit": "1號出口；或1A連通道往B棟", "category": "美食", "name": "Bogart's Smokehouse Taipei", "distance_m_approx": "600", "address": "台北市南港區南港路一段255號", "source_tags": "500盤2025(2盤);Google門檻", "google_rating": "4.7", "google_reviews": "2802", "price_note": "主餐300元不到（食尚玩家）", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=步行約7-8分鐘估算；Google/500盤為MetroBites彙整轉載。來源 https://metrobites.app/en/taipei/nangang/food/Bogarts-Smokehouse-Taipei-%E7%BE%8E%E5%BC%8F%E6%9C%A8%E6%9F%B4%E7%85%99%E7%87%BB%E5%B1%8B-OPEN-til-SOLDOUT ；https://supertaste.tvbs.com.tw/hot/347590"}, {"food_id": "WLK07-06", "place": "南港CITYLINK", "series": "散策", "mrt_station": "南港站", "mrt_exit": "1號出口；或1A連通道往B棟", "category": "文藝活動", "name": "2026北流耶誕小鎮「耶誕老公公不在家2」", "distance_m_approx": "600", "address": "台北市南港區市民大道八段99號（臺北流行音樂中心）", "source_tags": "官方活動;免費入場", "google_rating": "", "google_reviews": "", "price_note": "免費入場", "start_date": "2026-12-19", "end_date": "2026-12-20", "official_url": "https://www.tmc.taipei/tw/news/announcement/3Ecd358E7Fa1", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=步行約7-8分鐘估算；官方頁核到日期地點、市集13:00-22:00。來源同official_url"}, {"food_id": "GRN02-01", "place": "四四南村", "series": "草坪", "mrt_station": "台北101/世貿站", "mrt_exit": "2號出口", "category": "美食", "name": "鼎泰豐 台北101店", "distance_m_approx": "550", "address": "台北市信義區市府路45號B1（台北101）", "source_tags": "Google門檻", "google_rating": "4.5", "google_reviews": "13172", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=相對位置估算；Google為mio.travel彙整轉載，另源4.5/12057。來源 https://mio.travel/p/din-tai-fung-101"}, {"food_id": "GRN02-02", "place": "四四南村", "series": "草坪", "mrt_station": "台北101/世貿站", "mrt_exit": "2號出口", "category": "美食", "name": "一蘭拉麵台灣台北本店", "distance_m_approx": "800", "address": "台北市信義區松仁路97號", "source_tags": "Google門檻", "google_rating": "4.2", "google_reviews": "21531", "price_note": "TWD200-400（restaurantguru彙整頁載）", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=步行路線估算約1公里內；Google為mio.travel彙整轉載(2026-12-16更新)。來源 https://mio.travel/p/ichiran-taipei"}, {"food_id": "GRN02-03", "place": "四四南村", "series": "草坪", "mrt_station": "台北101/世貿站", "mrt_exit": "2號出口", "category": "美食", "name": "瓦城 台北三越信義店", "distance_m_approx": "700", "address": "台北市信義區松壽路9號7樓", "source_tags": "Google門檻", "google_rating": "4.3", "google_reviews": "1336", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=相對位置估算；Google為FunNow部落格彙整轉載。來源 https://blog.myfunnow.com/blog/4288"}, {"food_id": "GRN03-01", "place": "圓山花博公園", "series": "草坪", "mrt_station": "圓山站", "mrt_exit": "1號出口", "category": "美食", "name": "MAJI MAJI集食行樂", "distance_m_approx": "200", "address": "台北市中山區玉門街1號（花博公園圓山園區內）", "source_tags": "Google門檻", "google_rating": "4.2", "google_reviews": "5687", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "園區內距離估算；Google為fonfood彙整轉載，另源4.2/6016。來源 https://www.fonfood.com/%E5%8F%B0%E5%8C%97%E5%B8%82%E4%B8%AD%E5%B1%B1%E5%8D%80/3"}, {"food_id": "GRN03-02", "place": "圓山花博公園", "series": "草坪", "mrt_station": "圓山站", "mrt_exit": "1號出口", "category": "美食", "name": "円山駅", "distance_m_approx": "400", "address": "台北市大同區酒泉街9巷13號", "source_tags": "Google門檻", "google_rating": "4.7", "google_reviews": "2385", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=圓山站旁至園區入口估算；Google為MetroBites彙整轉載。來源 https://metrobites.app/en/taipei/yuanshan/food/%E5%86%86%E5%B1%B1%E9%A7%85"}, {"food_id": "GRN03-05", "place": "圓山花博公園", "series": "草坪", "mrt_station": "圓山站", "mrt_exit": "1號出口", "category": "文藝活動", "name": "圓山花博市集｜聖誕夜未眠（GoodShare好享市集）", "distance_m_approx": "0", "address": "台北市中山區玉門街1號（圓山花博環形廣場）", "source_tags": "市集", "google_rating": "", "google_reviews": "", "price_note": "", "start_date": "2026-12-25", "end_date": "2026-12-27", "official_url": "https://www.accupass.com/event/2611170659351538387184", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "ACCUPASS主辦頁核到2026-12-25T12:00至12-27T18:00地點。來源同official_url"}, {"food_id": "GRN05-01", "place": "松山文創園區", "series": "草坪", "mrt_station": "國父紀念館站", "mrt_exit": "5號出口", "category": "美食", "name": "The Chapter Café（誠品行旅）", "distance_m_approx": "200", "address": "臺北市信義區延昌路98號1樓", "source_tags": "Google門檻", "google_rating": "4.3", "google_reviews": "944", "price_note": "TWD600-1400/人（Restaurant Guru轉載）", "start_date": "", "end_date": "", "official_url": "https://www.eslitehotel.com/restaurant/the-chapter/", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=緊鄰園區步行估算；Google為Wanderlog彙整轉載。來源 https://wanderlog.com/place/details/4083424/the-chapter-caf%C3%A9"}, {"food_id": "GRN05-02", "place": "松山文創園區", "series": "草坪", "mrt_station": "國父紀念館站", "mrt_exit": "5號出口", "category": "美食", "name": "玖龍冰室（原龍星冰室）", "distance_m_approx": "350", "address": "臺北市信義區忠孝東路四段553巷52弄5號1樓", "source_tags": "Google門檻", "google_rating": "4.5", "google_reviews": "3852", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=園區南側巷弄步行估算；Google為Fonfood彙整轉載。來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%9C%8B%E7%88%B6%E7%B4%80%E5%BF%B5%E9%A4%A8%E7%AB%99/%E6%B8%AF%E5%BC%8F"}, {"food_id": "GRN05-03", "place": "松山文創園區", "series": "草坪", "mrt_station": "國父紀念館站", "mrt_exit": "5號出口", "category": "美食", "name": "東引快刀手 光復店", "distance_m_approx": "650", "address": "臺北市松山區光復南路54號", "source_tags": "Google門檻;500碗2024(一碗,非500盤)", "google_rating": "4.2", "google_reviews": "2247", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=沿光復南路步行估算；Google為MetroBites彙整轉載。來源 https://metrobites.app/th/taipei/sun-yat-sen-memorial-hall/food/%E6%9D%B1%E5%BC%95%E5%BF%AB%E5%88%80%E6%89%8B-%E5%85%89%E5%BE%A9%E5%BA%97"}, {"food_id": "GRN05-04", "place": "松山文創園區", "series": "草坪", "mrt_station": "國父紀念館站", "mrt_exit": "5號出口", "category": "美食", "name": "清真中國牛肉麵食館（大安）", "distance_m_approx": "800", "address": "臺北市大安區延吉街137巷7弄1號", "source_tags": "Google門檻;必比登2024(彙整轉載,待官網複核)", "google_rating": "4.2", "google_reviews": "3664", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=步行估算約1公里內接近上限；以Google門檻上架，必比登標籤僅彙整轉載待複核。來源 https://metrobites.app/en/taipei/sun-yat-sen-memorial-hall/food/%E6%B8%85%E7%9C%9F%E4%B8%AD%E5%9C%8B%E7%89%9B%E8%82%89%E9%BA%B5%E9%A3%9F%E9%A4%A8-%E5%A4%A7%E5%AE%89"}, {"food_id": "GRN05-05", "place": "松山文創園區", "series": "草坪", "mrt_station": "國父紀念館站", "mrt_exit": "5號出口", "category": "文藝活動", "name": "2026 金點設計展", "distance_m_approx": "0", "address": "臺北市信義區光復南路133號（松山文創園區台灣設計館）", "source_tags": "官方展演資訊", "google_rating": "", "google_reviews": "", "price_note": "", "start_date": "2026-11-17", "end_date": "2027-04-25", "official_url": "https://www.songshanculturalpark.org/exhibition/activity/ef7b55b4-2233-4615-91d4-52b85290628a", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "園區官網核到日期地點，10:00-18:00週一休館。來源同official_url"}, {"food_id": "GRN08-01", "place": "大湖公園", "series": "草坪", "mrt_station": "大湖公園站", "mrt_exit": "2號出口", "category": "美食", "name": "饗趣31義式景觀餐廳", "distance_m_approx": "215", "address": "臺北市內湖區成功路五段31號", "source_tags": "Google門檻", "google_rating": "4.4", "google_reviews": "3843", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=彙整站載1號出口步行約215m；Google為MetroBites彙整轉載。來源 https://metrobites.app/th/taipei/dahu-park/food/%E9%A5%97%E8%B6%A331%E7%BE%A9%E5%BC%8F%E6%99%AF%E8%A7%80%E9%A4%90%E5%BB%B3"}, {"food_id": "GRN08-02", "place": "大湖公園", "series": "草坪", "mrt_station": "大湖公園站", "mrt_exit": "2號出口", "category": "美食", "name": "Triple Cafe（大湖店）", "distance_m_approx": "240", "address": "臺北市內湖區成功路五段118號", "source_tags": "Google門檻", "google_rating": "4.1", "google_reviews": "2818", "price_note": "低消約NT$220/人+10%服務費（彙整頁）", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=步行約3分鐘換算估算；Google為MetroBites彙整轉載，另源4.1/2866。來源 https://metrobites.app/en/taipei/dahu-park/food/Triple-Cafe"}, {"food_id": "GRN08-03", "place": "大湖公園", "series": "草坪", "mrt_station": "大湖公園站", "mrt_exit": "2號出口", "category": "美食", "name": "樂湖 Le lakeshore", "distance_m_approx": "582", "address": "臺北市內湖區大湖山莊街221號1樓", "source_tags": "Google門檻", "google_rating": "4.6", "google_reviews": "523", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=彙整站載2號出口步行約582m；Google為MetroBites彙整轉載。來源 https://metrobites.app/en/taipei/dahu-park/food/%E6%A8%82%E6%B9%96Le-lakeshore"}, {"food_id": "GRN08-04", "place": "大湖公園", "series": "草坪", "mrt_station": "大湖公園站", "mrt_exit": "2號出口", "category": "美食", "name": "大湖麵館（禾記大湖麵館）", "distance_m_approx": "575", "address": "臺北市內湖區大湖山莊街219巷5號", "source_tags": "Google門檻", "google_rating": "4.4", "google_reviews": "642", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離=彙整站載1號出口步行約575m近似；Google為MetroBites彙整轉載。來源 https://metrobites.app/en/taipei/dahu-park/food/%E5%A4%A7%E6%B9%96%E9%BA%B5%E9%A4%A8"}, {"food_id": "GRN10-01", "place": "中正紀念堂", "series": "草坪", "mrt_station": "中正紀念堂站", "mrt_exit": "5號出口", "category": "美食", "name": "金峰魯肉飯", "distance_m_approx": "300", "address": "台北市中正區羅斯福路一段10號", "source_tags": "Google", "google_rating": "3.8", "google_reviews": "14531", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離為站周邊估算約1公里內；Google為彙整站轉載。來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E4%B8%AD%E6%AD%A3%E7%B4%80%E5%BF%B5%E5%82%B3%E5%A0%82%E7%AB%99"}, {"food_id": "GRN10-02", "place": "中正紀念堂", "series": "草坪", "mrt_station": "中正紀念堂站", "mrt_exit": "5號出口", "category": "美食", "name": "豆味行", "distance_m_approx": "300", "address": "台北市中正區南昌路一段64號", "source_tags": "Google", "google_rating": "4.2", "google_reviews": "1592", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "來源載距站約300公尺；Google為彙整站轉載。來源同GRN10-01"}, {"food_id": "GRN10-03", "place": "中正紀念堂", "series": "草坪", "mrt_station": "中正紀念堂站", "mrt_exit": "5號出口", "category": "美食", "name": "福井麵疙瘩", "distance_m_approx": "500", "address": "台北市中正區寧波西街87-3號", "source_tags": "Google", "google_rating": "4.4", "google_reviews": "1896", "price_note": "麵疙瘩70元起", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離估算約1公里內；Google為彙整站轉載。來源同GRN10-01"}, {"food_id": "GRN10-04", "place": "中正紀念堂", "series": "草坪", "mrt_station": "中正紀念堂站", "mrt_exit": "5號出口", "category": "美食", "name": "農人餐桌 親子餐廳", "distance_m_approx": "400", "address": "台北市中正區重慶南路二段51號B1", "source_tags": "Google", "google_rating": "4.0", "google_reviews": "2968", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "來源載距站400公尺；Google為彙整站轉載。來源同GRN10-01"}, {"food_id": "GRN10-05", "place": "中正紀念堂", "series": "草坪", "mrt_station": "中正紀念堂站", "mrt_exit": "5號出口", "category": "文藝活動", "name": "2026金赫獎年度設計展《鼓動未來》", "distance_m_approx": "400", "address": "台北市中正區中山南路21號（國立中正紀念堂3展廳）", "source_tags": "官方活動", "google_rating": "", "google_reviews": "", "price_note": "免費入場", "start_date": "2026-12-18", "end_date": "2026-12-23", "official_url": "https://www.appedu.com.tw/article/detail/id-352", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "主辦單位頁核到日期地址；12/19白天頒獎限貴賓。來源同official_url"}, {"food_id": "NGT01-01", "place": "士林", "series": "夜市", "mrt_station": "劍潭站", "mrt_exit": "1號出口", "category": "美食", "name": "好朋友涼麵", "distance_m_approx": "600", "address": "台北市士林區大南路31號", "source_tags": "米其林必比登(曾獲,多年);Google", "google_rating": "4.1", "google_reviews": "1693", "price_note": "小60元/大75元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "夜市內約1公里內估算；必比登年份各來源不一標曾獲。來源 https://metrobites.app/en/taipei/shilin/food/%E5%A5%BD%E6%9C%8B%E5%8F%8B%E6%B6%BC%E9%BA%B5"}, {"food_id": "NGT01-02", "place": "士林", "series": "夜市", "mrt_station": "劍潭站", "mrt_exit": "1號出口", "category": "美食", "name": "海友十全排骨", "distance_m_approx": "600", "address": "台北市士林區大東路49號", "source_tags": "米其林必比登2019(曾獲);Google", "google_rating": "3.8", "google_reviews": "3595", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "夜市內約1公里內估算。來源 https://metrobites.app/en/taipei/shilin/food/%E6%B5%B7%E5%8F%8B%E5%8D%81%E5%85%A8%E6%8E%92%E9%AA%A8"}, {"food_id": "NGT01-05", "place": "士林", "series": "夜市", "mrt_station": "劍潭站", "mrt_exit": "1號出口", "category": "文藝活動", "name": "TCO臺灣歌劇《姊妹》", "distance_m_approx": "100", "address": "台北市士林區劍潭路1號（臺北表演藝術中心大劇院）", "source_tags": "官方活動", "google_rating": "", "google_reviews": "", "price_note": "票價500-2500元", "start_date": "2026-12-18", "end_date": "2026-12-20", "official_url": "https://event.moc.gov.tw/search-2888965.html", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "文化部藝文活動系統核到日期地址票價。來源同official_url"}, {"food_id": "NGT04-01", "place": "臨江", "series": "夜市", "mrt_station": "信義安和站", "mrt_exit": "4號出口", "category": "美食", "name": "御品元冰火湯圓（台北總店）", "distance_m_approx": "500", "address": "台北市大安區通化街39巷50弄31號", "source_tags": "米其林必比登2019-2020(曾獲);Google", "google_rating": "4.4", "google_reviews": "3828", "price_note": "桂花芝麻湯圓約80元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "步行約6-7分鐘估500公尺。來源 https://metrobites.app/en/taipei/xinyi-anhe/food/%E5%BE%A1%E5%93%81%E5%85%83%E5%86%B0%E7%81%AB%E6%B9%AF%E5%9C%93"}, {"food_id": "NGT05-01", "place": "華西", "series": "夜市", "mrt_station": "龍山寺站", "mrt_exit": "1號出口", "category": "美食", "name": "小王煮瓜", "distance_m_approx": "600", "address": "台北市萬華區華西街17之4號", "source_tags": "米其林必比登2019-2026;Google", "google_rating": "4.1", "google_reviews": "14445", "price_note": "瓜仔肉飯約35-45元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "夜市內約1公里內估算；必比登連年來源為商圈頁與食記。來源 https://www.uncleric.com/2026/09/wangs-broth-huaxi-street-taipei.html ；https://hellohuaxi.tw/huaxi-street-night-market-map/?v=255a5cac7685"}, {"food_id": "NGT05-02", "place": "華西", "series": "夜市", "mrt_station": "龍山寺站", "mrt_exit": "1號出口", "category": "美食", "name": "源芳刈包", "distance_m_approx": "600", "address": "台北市萬華區華西街17-2號", "source_tags": "米其林必比登2020-2026;Google", "google_rating": "4.3", "google_reviews": "2790", "price_note": "刈包約65-70元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "步行約7-10分鐘。來源 https://metrobites.app/en/taipei/longshan-temple/food/%E6%BA%90%E8%8A%B3%E5%88%88%E5%8C%85"}, {"food_id": "NGT05-03", "place": "華西", "series": "夜市", "mrt_station": "龍山寺站", "mrt_exit": "1號出口", "category": "美食", "name": "阿義魯肉飯", "distance_m_approx": "600", "address": "台北市萬華區華西街19號", "source_tags": "Google", "google_rating": "4.2", "google_reviews": "5612", "price_note": "蚵仔魯肉蓋飯約140元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "夜市內約1公里內估算；Google為彙整站轉載，另一食記載4.0星3000多則。來源 https://Wanderlog.com/place/details/429154/a-yi-braised-pork-rice"}, {"food_id": "NGT06-01", "place": "公館", "series": "夜市", "mrt_station": "公館站", "mrt_exit": "1號出口", "category": "美食", "name": "雄記蔥抓餅", "distance_m_approx": "150", "address": "台北市中正區羅斯福路四段108巷2號", "source_tags": "米其林必比登2026;Google", "google_rating": "4.2", "google_reviews": "970", "price_note": "加玉米約65元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "第1批公館・中永和同攤數據沿用並複核來源。來源 https://metrobites.app/en/taipei/gongguan/food/%E9%9B%84%E8%A8%98%E8%94%A5%E6%8A%93%E9%A4%85"}, {"food_id": "NGT06-02", "place": "公館", "series": "夜市", "mrt_station": "公館站", "mrt_exit": "1號出口", "category": "美食", "name": "藍家割包", "distance_m_approx": "300", "address": "台北市中正區羅斯福路三段316巷8弄3號", "source_tags": "米其林必比登2019-2021(曾獲);Google", "google_rating": "4.0", "google_reviews": "7094", "price_note": "刈包約65元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距公館站2/4號出口較近，1號出口步行估300公尺。來源 https://www.uncleric.com/2026/09/lanjia-gua-bao-gongguan-taipei.html"}, {"food_id": "NGT06-03", "place": "公館", "series": "夜市", "mrt_station": "公館站", "mrt_exit": "1號出口", "category": "美食", "name": "龍潭豆花", "distance_m_approx": "200", "address": "台北市中正區汀州路三段239號", "source_tags": "Google", "google_rating": "4.3", "google_reviews": "1809", "price_note": "花生豆花約40元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離估算約1公里內；Google為彙整站轉載。來源 https://www.fonfood.com/hot/10"}, {"food_id": "NGT07-01", "place": "景美", "series": "夜市", "mrt_station": "景美站", "mrt_exit": "2號出口", "category": "美食", "name": "景美上海生煎包", "distance_m_approx": "300", "address": "台北市文山區景文街55號", "source_tags": "Google", "google_rating": "3.8", "google_reviews": "1351", "price_note": "每顆約15-20元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "夜市周邊約1公里內估算。來源 https://metrobites.app/en/taipei/jingmei/food/%E6%99%AF%E7%BE%8E%E4%B8%8A%E6%B5%B7%E7%94%9F%E7%85%8E%E5%8C%85"}, {"food_id": "NGT07-02", "place": "景美", "series": "夜市", "mrt_station": "景美站", "mrt_exit": "2號出口", "category": "美食", "name": "鵝媽媽鵝肉切仔麵", "distance_m_approx": "600", "address": "台北市文山區景後街129號1樓", "source_tags": "米其林推薦(曾獲,年份待核);Google", "google_rating": "4.2", "google_reviews": "1121", "price_note": "切仔麵約45-80元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "已由景美街37-3號搬遷至景後街，距離估算約1公里內待現場複核。來源 https://metrobites.app/th/taipei/jingmei/food/%E9%B5%9D%E5%AA%BD%E5%AA%BD%E9%B5%9D%E8%82%89%E5%88%87%E4%BB%94%E9%BA%B5"}, {"food_id": "NGT08-01", "place": "延三", "series": "夜市", "mrt_station": "大橋頭站", "mrt_exit": "1號出口", "category": "美食", "name": "大橋頭老牌筒仔米糕", "distance_m_approx": "300", "address": "台北市大同區延平北路三段41號", "source_tags": "米其林必比登(曾獲);Google", "google_rating": "4.3", "google_reviews": "4670", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "延三夜市內約1公里內估算；Google為彙整站轉載。來源 https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%A4%A7%E6%A9%8B%E9%A0%AD%E7%AB%99/%E5%9C%A8%E5%9C%B0%E7%BE%8E%E9%A3%9F"}, {"food_id": "NGT08-02", "place": "延三", "series": "夜市", "mrt_station": "大橋頭站", "mrt_exit": "1號出口", "category": "美食", "name": "施家鮮肉湯圓", "distance_m_approx": "400", "address": "台北市大同區延平北路三段58號", "source_tags": "米其林必比登(曾獲);Google", "google_rating": "4.3", "google_reviews": "2935", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "延三夜市內約1公里內估算；Google為彙整站轉載。來源同NGT08-01"}, {"food_id": "NGT08-03", "place": "延三", "series": "夜市", "mrt_station": "大橋頭站", "mrt_exit": "1號出口", "category": "美食", "name": "灶頂 原汁排骨湯・高麗菜飯", "distance_m_approx": "200", "address": "台北市大同區延平北路三段17巷2號", "source_tags": "米其林必比登(曾獲,連續五年);Google", "google_rating": "4.0", "google_reviews": "2585", "price_note": "高麗菜飯約30元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "延三夜市內約1公里內估算；Google為彙整站轉載。來源同NGT08-01"}, {"food_id": "NGT08-04", "place": "延三", "series": "夜市", "mrt_station": "大橋頭站", "mrt_exit": "1號出口", "category": "美食", "name": "呷二嘴", "distance_m_approx": "700", "address": "台北市大同區甘州街34號", "source_tags": "米其林推薦(年份待核);Google", "google_rating": "4.3", "google_reviews": "2734", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距大橋頭站估約700公尺待複核；Google為彙整站轉載。來源同NGT08-01"}, {"food_id": "NGT09-01", "place": "樂華", "series": "夜市", "mrt_station": "頂溪站", "mrt_exit": "1號出口", "category": "美食", "name": "阿爸の芋圓 樂華店", "distance_m_approx": "900", "address": "新北市永和區保平路18巷1號", "source_tags": "Google", "google_rating": "4.3", "google_reviews": "5896", "price_note": "招牌芋見泥蔗片冰約145元", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "頂溪站步行至夜市約11分鐘，攤位距離估900公尺約1公里內待複核。來源 https://metrobites.app/en/taipei/yongan-market/food/%E9%98%BF%E7%88%B8%E3%81%AE%E8%8A%8B%E5%9C%93-%E6%A8%82%E8%8F%AF%E5%BA%97"}, {"food_id": "NGT09-02", "place": "樂華", "series": "夜市", "mrt_station": "頂溪站", "mrt_exit": "1號出口", "category": "美食", "name": "鐘點棧當歸鴨 永和樂華店", "distance_m_approx": "900", "address": "新北市永和區保平路18巷8號", "source_tags": "Google", "google_rating": "4.2", "google_reviews": "1401", "price_note": "", "start_date": "", "end_date": "", "official_url": "https://www.zdz.com.tw/", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "距離估900公尺約1公里內待複核。來源 https://metrobites.app/en/taipei/dingxi/food/%E9%90%98%E9%BB%9E%E6%A3%A7%E7%95%B6%E6%AD%B8%E9%B4%A8-%E6%B0%B8%E5%92%8C%E6%A8%82%E8%8F%AF%E5%BA%97"}, {"food_id": "NGT09-05", "place": "樂華", "series": "夜市", "mrt_station": "頂溪站", "mrt_exit": "1號出口", "category": "文藝活動", "name": "楊三郎美術館常設展", "distance_m_approx": "600", "address": "新北市永和區博愛街7號", "source_tags": "官方常設", "google_rating": "", "google_reviews": "", "price_note": "全票100元/優待50元", "start_date": "", "end_date": "", "official_url": "http://www.yangsanlang.com.tw/", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "常設展週三至週日11:00-17:00，頂溪站步行約5分鐘估600公尺。來源同official_url ；https://www.haniseoul.com/taiwan/places/items/yang-san-lang-art-museum"}, {"food_id": "NGT10-01", "place": "三和", "series": "夜市", "mrt_station": "台北橋站", "mrt_exit": "唯一出口（編號待核）", "category": "美食", "name": "蚵四海小吃", "distance_m_approx": "600", "address": "新北市三重區長元街58號", "source_tags": "Google", "google_rating": "4.4", "google_reviews": "1152", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "夜市內約1公里內估算。來源 https://xnfood.com.tw/sanhe-tourist-night-market-food-lazy-package/ ；https://supertaste.tvbs.com.tw/pack/354405"}, {"food_id": "NGT10-02", "place": "三和", "series": "夜市", "mrt_station": "台北橋站", "mrt_exit": "唯一出口（編號待核）", "category": "美食", "name": "阿文餛飩湯圓", "distance_m_approx": "500", "address": "新北市三重區中央北路一帶（長元街口，門牌待核）", "source_tags": "Google", "google_rating": "4.0", "google_reviews": "562", "price_note": "", "start_date": "", "end_date": "", "official_url": "", "maps_url": "", "verified_date": "2026-12-18", "review_status": "上架", "note": "夜市內約1公里內估算，門牌待複核。來源 https://xnfood.com.tw/sanhe-tourist-night-market-food-lazy-package/"}];
+var V33_FOOD_ARTS=V33_FOOD_ARTS_FALLBACK.slice();
+var V33_FOOD_ARTS_SOURCE="embedded-fallback-full133"; /* 或 "food-arts.csv" */
+var V33_FOOD=V33_FOOD_ARTS.filter(function(f){return f.category==="美食";}); /* 相容舊介面 */
+var V33_FOOD_SELECTIONS=[];
+function v33FilterFoodArts(list,placeName,category){
+if(!Array.isArray(list)||!placeName||!category) return [];
+return list.filter(function(f){
+if(!f||f.category!==category||f.review_status!=="上架"||f.place!==placeName||!f.food_id||!f.name) return false;
+if(f.distance_m_approx===""||f.distance_m_approx===null||f.distance_m_approx===undefined) return true; /* 無距離值：不因缺值排除（有值時才套≤1000） */
+var d=Number(f.distance_m_approx);
+return!isNaN(d)&&d<=1000;
+}).sort(function(a,b){
+var da=(a.distance_m_approx===""||a.distance_m_approx==null)?1e9:Number(a.distance_m_approx);
+var db=(b.distance_m_approx===""||b.distance_m_approx==null)?1e9:Number(b.distance_m_approx);
+return da-db;
+});
+}
+function v33FilterFood(list,placeName){ return v33FilterFoodArts(list,placeName,"美食");}
+function v33FilterArts(list,placeName){ return v33FilterFoodArts(list,placeName,"文藝活動");}
+function v33TaipeiTimestamp(){
+try{
+var parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+var m={}; parts.forEach(function(p){ m[p.type]=p.value;});
+return m.year+"-"+m.month+"-"+m.day+"T"+m.hour+":"+m.minute+":"+m.second+"+08:00";
+}catch(e){ return new Date().toISOString();}
+}
+/* food_final 送出預留：GAS 後台待用戶核可，本測試檔只記錄（console+記憶體log），不送 GAS、不發任何網路請求。
+接線時在此函式內改送後台即可，payload 欄位不變：timestamp,version,place,food_id,category,name,is_test。 */
+var V33_FOOD_FINAL_LOG=[];
+function sendFoodFinal(payload){
+V33_FOOD_FINAL_LOG.push(payload);
+if(typeof console!=="undefined"&&console.info) console.info("[food_final reserved, not sent]",payload);
+return {sent:false,reason:"reserved-not-wired"};
+}
+function v33SelectFoodArts(f,placeName){
+var parts=v33TaipeiParts();
+var isTest=(typeof IS_TEST!=="undefined")?!!IS_TEST:true; /* 測試檔 IS_TEST=true */
+var payload={event:"food_final",timestamp:v33TaipeiTimestamp(),version:"v33-test",place:placeName||f.place,food_id:f.food_id,category:f.category,name:f.name,is_test:isTest};
+var key="food_final_"+parts.dateStr+"_"+f.food_id, dup=false;
+try{
+if(typeof localStorage!=="undefined"){
+if(localStorage.getItem(key)) dup=true; else localStorage.setItem(key,"1");
+}
+}catch(e){}
+if(!dup){ V33_FOOD_SELECTIONS.push(payload); sendFoodFinal(payload);}
+payload.deduped=dup;
+return payload;
+}
+function v33SelectFood(f,placeName){ return v33SelectFoodArts(f,placeName);}
+function v33RenderFood(item){
+  var host=document.getElementById("rFood"); if(!host) return;
+  var hits=v33FilterFood(V33_FOOD_ARTS,item.name);
+  host.innerHTML="";
+  if(!hits.length){ host.hidden=true; return; }
+  var btn=document.createElement("button");
+  btn.type="button"; btn.className="r-food-btn";
+  btn.textContent="出入捷運站附近好評美食參考（"+hits.length+"則）";
+  btn.setAttribute("aria-expanded","false");
+  btn.setAttribute("aria-controls","rFoodPanel");
+  var panel=document.createElement("div");
+  panel.className="r-food-panel"; panel.id="rFoodPanel"; panel.hidden=true;
+  hits.forEach(function(f){
+    var itemEl=document.createElement("div"); itemEl.className="r-activity-item";
+    var nameEl=document.createElement("p"); nameEl.className="r-activity-name"; nameEl.textContent=f.name;
+    itemEl.appendChild(nameEl);
+    var meta=document.createElement("p"); meta.className="r-activity-meta";
+    var lines=[];
+    lines.push("捷運："+f.mrt_station+(f.mrt_exit?" "+f.mrt_exit:"")+(f.distance_m_approx!==""&&f.distance_m_approx!=null?"，約 "+Math.round(Number(f.distance_m_approx)/50)*50+" 公尺":""));
+    if(f.address) lines.push("地址："+f.address);
+    if(f.source_tags) lines.push("標籤："+f.source_tags);
+    if(f.google_rating) lines.push("Google："+f.google_rating+" 星");
+    if(f.price_note) lines.push("價位："+f.price_note);
+    meta.textContent=lines.join("\n"); meta.style.whiteSpace="pre-line";
+    itemEl.appendChild(meta);
+    [["官方連結",f.official_url],["地圖連結",f.maps_url]].forEach(function(pair){
+      if(pair[1]&&/^https:\/\//.test(pair[1])){
+        var link=document.createElement("a");
+        link.href=pair[1]; link.target="_blank"; link.rel="noopener"; link.textContent=pair[0];
+        itemEl.appendChild(link);
+      }
+    });
+    var sel=document.createElement("button");
+    sel.type="button"; sel.className="r-food-select"; sel.textContent="選這家";
+    sel.setAttribute("data-food-id",f.food_id); sel.setAttribute("data-category",f.category);
+    sel.addEventListener("click",function(){
+      var p=v33SelectFoodArts(f,item.name);
+      sel.textContent=p.deduped?"今日已選定（不重複計數）":"已選定 ✓";
+      sel.setAttribute("aria-pressed","true");
+    });
+    itemEl.appendChild(sel);
+    panel.appendChild(itemEl);
+  });
+  btn.addEventListener("click",function(){
+    var open=panel.hidden;
+    panel.hidden=!open;
+    btn.setAttribute("aria-expanded",open?"true":"false");
+    btn.textContent=open?"收起出入捷運站附近好評美食參考":"出入捷運站附近好評美食參考（"+hits.length+"則）";
+  });
+  host.appendChild(btn); host.appendChild(panel); host.hidden=false;
+}
+
+function v33RenderCustom(item,weather){
+  var el=document.getElementById("rCustom"); if(!el) return;
+  el.textContent=v33Message(item.series,item.name,!!item.selfPick,v33TaipeiParts(),weather||null);
+}
+/* 天氣即時結果回填：第2句依門檻更新；查不到維持語氣句、不提天氣 */
+function v33OnWeather(item,period){
+  if(!period) return;
+  var pop=parseFloat(period.PoP), maxT=parseFloat(period.MaxT);
+  if(isNaN(pop)||isNaN(maxT)) return;  /* 欄位缺漏不假造 */
+  v33RenderCustom(item,{pop:pop,maxT:maxT});
+}
+/* 即時讀入 activities.csv（任務20261216-11）：活動更新只換獨立CSV、不需改代碼。
+   欄位：name,type,start_date,end_date,venue,nearest_places,distance_m,status,source_url,last_review_date,long_term
+   nearest_places 多地點以 ; 分隔；long_term 為 true/false。讀不到/格式不對就維持空清單、活動段隱藏，不假造。 */
+function v33CsvRows(text){
+if(typeof text!=="string") throw new Error("csv format");
+text=text.replace(/^\uFEFF/,"");
+var rows=[],row=[],field="",inQ=false,i,c;
+for(i=0;i<text.length;i++){
+c=text.charAt(i);
+if(inQ){
+if(c==='"'){ if(text.charAt(i+1)==='"'){ field+='"'; i++;} else inQ=false;}
+else field+=c;
+}else if(c==='"'&&field===""){ inQ=true;}
+else if(c===","){ row.push(field); field="";}
+else if(c==="\n"||c==="\r"){
+if(c==="\r"&&text.charAt(i+1)==="\n") i++;
+row.push(field); field=""; rows.push(row); row=[];
+}else field+=c;
+}
+if(inQ) throw new Error("csv format");
+if(field!==""||row.length){ row.push(field); rows.push(row);}
+rows=rows.filter(function(r){ return r.length>1||(r.length===1&&r[0].trim()!=="");});
+if(rows.length<1) throw new Error("csv format");
+return rows;
+}
+/* food-arts.csv 解析（20261218-02）：必填欄 food_id,place,mrt_station,mrt_exit,category,name,
+distance_m_approx,review_status；其餘欄位有則帶入。引號內逗號/換行由 v33CsvRows 處理。 */
+function v33ParseFoodArtsCsv(text){
+var rows=v33CsvRows(text);
+var head=rows[0].map(function(x){ return x.trim();});
+var need=["food_id","place","mrt_station","mrt_exit","category","name","distance_m_approx","review_status"];
+need.forEach(function(k){ if(head.indexOf(k)<0) throw new Error("food-arts.csv missing "+k);});
+return rows.slice(1).map(function(r){
+var o={};
+head.forEach(function(k,idx){ o[k]=(r[idx]===undefined?"":r[idx]).trim();});
+return o;
+}).filter(function(o){ return o.food_id&&o.place&&o.name&&(o.category==="美食"||o.category==="文藝活動");});
+}
+/* 讀同目錄 food-arts.csv 覆蓋內嵌 fallback；讀不到/格式錯保留 fallback，不清空、不假造。
+注意：部署/測試目錄須把最新 food-arts.csv 放在與本頁同目錄，否則走 fallback 全量上架133則。 */
+function v33LoadFoodArts(){
+if(typeof fetch!=="function" || location.protocol.indexOf("http")!==0) return Promise.resolve(false);
+return fetch("food-arts.csv",{cache:"no-store"})
+.then(function(r){ if(!r.ok) throw new Error("food-arts.csv "+r.status); return r.text();})
+.then(function(t){
+var parsed=v33ParseFoodArtsCsv(t);
+if(!parsed.length) return false;
+V33_FOOD_ARTS=parsed;
+V33_FOOD=V33_FOOD_ARTS.filter(function(f){return f.category==="美食";});
+V33_FOOD_ARTS_SOURCE="food-arts.csv";
+if(typeof currentItem!=="undefined"&&currentItem){ v33RenderActivities(currentItem); v33RenderFood(currentItem);}
+return true;
+})
+.catch(function(){ return false;});
+}
+function v33ParseCsv(text){
+var rows;
+try{ rows=v33CsvRows(text);}catch(e){ throw new Error("activities.csv format");}
+ var head=rows[0].map(function(h){ return h.trim(); });
+  var need=["name","type","start_date","end_date","venue","nearest_places","distance_m","status","source_url","last_review_date","long_term"];
+  need.forEach(function(k){ if(head.indexOf(k)<0) throw new Error("activities.csv missing "+k); });
+  return rows.slice(1).map(function(r){
+    var o={};
+    head.forEach(function(h,idx){ o[h]=(r[idx]===undefined?"":r[idx]).trim(); });
+    o.nearest_places=o.nearest_places?o.nearest_places.split(/[;；]/).map(function(s){ return s.trim(); }).filter(Boolean):[];
+    o.distance_m=o.distance_m===""?null:Number(o.distance_m);
+    if(o.distance_m!==null&&isNaN(o.distance_m)) o.distance_m=null;
+    o.long_term=/^(true|1|yes)$/i.test(o.long_term);
+    return o;
+  }).filter(function(a){ return a.name; });
+}
+function v33LoadActivities(){
+  try{ V33_ACTIVITIES=v33ParseCsv(V33_EMBEDDED_CSV); }catch(e){ V33_ACTIVITIES=[]; }
+  if(typeof currentItem!=="undefined"&&currentItem) v33RenderActivities(currentItem);
+  if(typeof fetch!=="function" || location.protocol.indexOf("http")!==0) return Promise.resolve(true);
+  return fetch("activities.csv",{cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error("activities.csv "+r.status); return r.text(); })
+    .then(function(t){
+      var parsed=v33ParseCsv(t);
+      if(parsed.length) V33_ACTIVITIES=parsed;
+      if(typeof currentItem!=="undefined"&&currentItem) v33RenderActivities(currentItem);
+      return true;
+    })
+    .catch(function(){ return true; }); /* 讀不到同目錄CSV：保留內嵌資料，不清空、按鍵照常顯示 */
+}
+v33LoadActivities();
+v33LoadFoodArts();
+if(typeof window!=="undefined"){
+  window.__V33_TEST__={copy:V33_COPY,weather:V33_WEATHER,tone:V33_TONE,
+    slot:v33Slot,isWeekend:v33IsWeekend,message:v33Message,
+    filterActivities:v33FilterActivities,haversineM:v33HaversineM,
+    loadActivities:v33LoadActivities,parseCsv:v33ParseCsv,renderActivities:v33RenderActivities,
+    setActivities:function(list){ V33_ACTIVITIES=Array.isArray(list)?list:[]; },
+    getActivities:function(){ return V33_ACTIVITIES; },filterFood:v33FilterFood,renderFood:v33RenderFood,selectFood:v33SelectFood,getFood:function(){ return V33_FOOD; },getFoodSelections:function(){ return V33_FOOD_SELECTIONS;},parseFoodArtsCsv:v33ParseFoodArtsCsv,filterFoodArts:v33FilterFoodArts,filterArts:v33FilterArts,loadFoodArts:v33LoadFoodArts,sendFoodFinal:sendFoodFinal,selectFoodArts:v33SelectFoodArts,getFoodArts:function(){ return V33_FOOD_ARTS;},setFoodArts:function(list){ V33_FOOD_ARTS=Array.isArray(list)?list:[];},getFoodArtsSource:function(){ return V33_FOOD_ARTS_SOURCE;},getFoodFinalLog:function(){ return V33_FOOD_FINAL_LOG;},isTest:(typeof IS_TEST!=="undefined"?!!IS_TEST:true)};
+}
+/* ===== V3.3 END ===== */
+
+/* ---------- SERIES META（系列層級公開資訊；地點清單與抽籤邏輯在後台） ---------- */
+var SERIES = {
+  s1:{name:"新手郊山", short:"郊山", icon:"⛰️", color:"#2a6b50", count:12,
+      url:"https://www.threads.com/@wownillaya/post/DfWyCE7CXeW",
+      sub:"捷運出站就能上山，新手友善的台北郊山步道。"},
+  s2:{name:"迎風小騎", short:"小騎", icon:"🚲", color:"#2f7fa3", count:10,
+      url:"https://www.threads.com/@wownillaya/post/DftM41YDvgZ",
+      sub:"沿著河濱騎 YouBike，起點終點都寫好的河濱路線。"},
+  s3:{name:"城市漫游散策", short:"散策", icon:"🏙️", color:"#c05a2e", count:8,
+      url:"https://www.threads.com/@wownillaya/post/DgKjquaAtAG",
+      sub:"下雨天、大太陽也能走：地下街、空橋與車站商場。"},
+  s4:{name:"捷運草坪", short:"草坪", icon:"🌿", color:"#7a9a3d", count:10,
+      url:"https://www.threads.com/@wownillaya/post/DgkL05BghxJ",
+      sub:"捷運步行可達的草坪，放空、聊天、野餐都行。"},
+  s5:{name:"捷運夜市", short:"夜市", icon:"🏮", color:"#b03a5b", count:10,
+      url:"https://www.threads.com/@wownillaya/post/DgziaCajFb2",
+      sub:"捷運出站走得到的夜市，導航影片逐步上架中。"}
+};
+var TOTAL = 50;
+var SERIES_EXTRA = {
+  s1:{time:"建議時間：上午出發、天黑前下山。入夜或下雨時，建議先不登山。", food:"下山後順路找附近小吃或夜市補一餐，捷運站周邊通常有得吃。"},
+  s2:{time:"建議時間：傍晚騎，避開正午日曬，追晚風最舒服。", food:"騎完沿途找附近夜市或小吃收尾，別空腹回家。"},
+  s3:{time:"建議時間：下雨天或大太陽都適合，室內路線不怕天氣。", food:"逛完就近找美食或夜市，雨天也不用淋雨找吃的。"},
+  s4:{time:"建議時間：避開正午，早上或傍晚的草坪最舒服。", food:"可先在附近買小吃帶去野餐，結束再順路逛夜市。"},
+  s5:{time:"建議時間：傍晚後前往，攤位最齊、氣氛最好。", food:"這裡本身就是美食主場，慢慢逛、少量多樣分著吃。"}
+};
+var BAND_ADVICE={
+  s1:{"上午":"上午上山較合適。出發前可先查天氣與步道公告，並下載離線地圖。","下午":"下午請留意午後雷陣雨與山嵐。天色轉陰或雨勢變大時，建議先返回，天黑前下山。","傍晚":"建議傍晚不要再入山。光線漸暗，較容易迷途或滑倒；已在山上時，建議儘早下山，避免摸黑趕路。","晚上":"晚上建議先不登山。夜間風險較高，可改天上午再去；下雨或雨後也建議先不登山。"},
+  s2:{"上午":"上午騎河濱，防曬補水。","下午":"下午日曬強，避正午、補水。","傍晚":"傍晚最舒服，追晚風。","晚上":"晚上騎河濱開車燈、注意路況。"},
+  s3:{"上午":"上午室內路線，避開人潮。","下午":"下午下雨或大太陽都適合室內走。","傍晚":"傍晚順路吃晚餐。","晚上":"晚上注意商場打烊時間。"},
+  s4:{"上午":"上午草坪涼爽適合野餐。","下午":"下午避正午，找樹蔭。","傍晚":"傍晚草坪最舒服。","晚上":"晚上帶野餐墊與防蚊。"},
+  s5:{"上午":"上午夜市攤位少，建議傍晚後。","下午":"下午先逛周邊，傍晚進夜市。","傍晚":"傍晚攤位最齊。","晚上":"晚上氣氛最好，注意末班捷運。"}
+};
+var NEW_TAIPEI_PLACES={"小獅山":1,"和美山":1,"淡水沙崙線":1,"公館・中永和":1,"松山・五堵":1,"板橋新站":1,"新北大都會公園":1,"樂華":1,"樂華夜市":1,"三和":1,"三和夜市":1};
+var WEATHER_CACHE={}, weatherSeq=0;
+function countyFor(item){
+  var n=String(item&&item.name||"").replace(/\s+/g,"");
+  return NEW_TAIPEI_PLACES[n] ? "新北市" : "臺北市";
+}
+function fetchWeather(county){
+  if(!WEATHER_CACHE[county]){
+    WEATHER_CACHE[county]=Promise.race([fetch(BACKEND_URL+"?action=gameWeather&"+TEST_Q+"&ver=v33&county="+encodeURIComponent(county)),
+      new Promise(function(_,rej){ setTimeout(function(){ rej(new Error("weather timeout")); },6000); })])
+      .then(function(r){return r.json();})
+      .then(function(j){ if(!j||!j.ok||!j.periods||!j.periods.length) throw new Error("weather unavailable"); j._fetchedAt=new Date(); return j; })
+      .catch(function(e){ delete WEATHER_CACHE[county]; throw e; });
+  }
+  return WEATHER_CACHE[county];
+}
+function periodForBand(periods,band){
+  var hour={"上午":9,"下午":15,"傍晚":17,"晚上":20}[band];
+  if(hour===undefined) hour=9;
+  var target=new Date(); target.setHours(hour,0,0,0);
+  var i,p,start,end;
+  for(i=0;i<periods.length;i++){
+    p=periods[i];
+    start=new Date(String(p.startTime).replace(" ","T"));
+    end=new Date(String(p.endTime).replace(" ","T"));
+    if(target>=start && target<end) return p;
+  }
+  /* 目標時刻已過或不在36小時範圍內時，取最接近的未來時段，否則最後一時段 */
+  for(i=0;i<periods.length;i++){
+    p=periods[i]; end=new Date(String(p.endTime).replace(" ","T"));
+    if(end>new Date()) return p;
+  }
+  return periods[periods.length-1];
+}
+function defaultBand(){
+  var h=new Date().getHours();
+  return h<12?"上午":(h<17?"下午":(h<19?"傍晚":"晚上"));
+}
+function showBand(band){
+  if(!currentItem) return;
+  var item=currentItem, seq=++weatherSeq;
+  var adv=(BAND_ADVICE[item.series]||{})[band]||"";
+  var county=countyFor(item);
+  var el=document.getElementById("rWeather");
+  document.querySelectorAll(".timeband button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-band")===band));});
+  el.textContent=band+"天氣建議："+adv+"（"+county+"天氣載入中…）";
+  fetchWeather(county).then(function(j){
+    if(seq!==weatherSeq || currentItem!==item) return;
+    var p=periodForBand(j.periods,band);
+    var ft=j._fetchedAt||new Date();
+    var pad=function(n){return (n<10?"0":"")+n;};
+    var fetchStr=pad(ft.getMonth()+1)+"/"+pad(ft.getDate())+" "+pad(ft.getHours())+":"+pad(ft.getMinutes());
+    var periodStr=String(p.startTime).slice(5,16).replace("-","/")+"–"+String(p.endTime).slice(11,16);
+    v33OnWeather(item,p);
+    el.textContent=band+"："+adv+"｜"+county+" "+p.Wx+" 降雨"+p.PoP+"% "+p.MinT+"–"+p.MaxT+"°C（氣象署 "+fetchStr+"）";
+  }).catch(function(){
+    if(seq!==weatherSeq || currentItem!==item) return;
+    el.textContent=band+"天氣建議："+adv+"（"+county+"即時天氣暫時無法取得）";
+  });
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest(".timeband button"); if(b) showBand(b.getAttribute("data-band"));
+});
+var PLACES = {
+  s1:["象山","劍潭山","虎山","劍南山","軍艦岩","仙跡岩","芝山岩","福州山","忠義山","小獅山","和美山","辛亥環線"],
+  s2:["淡水河環騎","基隆河線","社子島環騎","大稻埕・社子島","新店景美線","淡水沙崙線","大直・南港","公館・中永和","關渡・台北橋","松山・五堵"],
+  s3:["Y區台北地下街","R區中山地下街","Z區站前地下街","K區東森廣場","東區地下街","信義天廊","南港CITYLINK","板橋新站"],
+  s4:["大安森林公園","四四南村","圓山花博公園","華山1914","松山文創園區","關渡稻海","雙溪河濱公園","大湖公園","新北大都會公園","中正紀念堂"],
+  s5:["士林","饒河","寧夏","臨江","華西","公館","景美","延三","樂華","三和"]
+};
+
+/* ---------- BACKEND DRAW ---------- */
+var BACKEND_URL = "https://script.google.com/macros/s/AKfycbyK-9GS1WpXDphxI5mOwVWtJ0IOKX8Z7p9s57Bhlr_KUU9OjDHdrm1JaMzIe6LiQ-Zefg/exec";
+/* 進入計數延後送出，避免與使用者立刻按抽籤的後台請求互相排隊 */
+/* 20261216-17: gameVisit 同瀏覽器同日只計一次（去重造訪）；click/accept 各口徑去重不合併 */
+setTimeout(function(){  fetch(BACKEND_URL+"?action=gameVisit&"+TEST_Q+"&ver=v33&page=v33").catch(function(){}); }, 4000);
+document.addEventListener("submit",function(e){if(e.target.id!=="feedbackForm")return;e.preventDefault();var t=document.getElementById("feedbackText").value.trim();var st=document.getElementById("feedbackStatus");if(!t){st.textContent="請先填寫建議";return;}st.textContent="送出中…";fetch(BACKEND_URL+"?action=gameFeedback&"+TEST_Q+"&ver=v33&feedback="+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(j){st.textContent=j&&j.ok?"已送出，謝謝回饋":"送出失敗，請稍後再試";if(j&&j.ok)document.getElementById("feedbackText").value="";}).catch(function(){st.textContent="送出失敗，請稍後再試";});});
+/* 20261218-06：links.json 內嵌 fallback（正式站 links.json 50 處 YouTube 入口導航，2026-12-18 取得）；
+   同夾 links.json fetch 成功時覆蓋/補齊，fetch 失敗或單檔開啟（file://）直接用內嵌版，入口導航照常可開。 */
+var LINKS_FALLBACK={"象山": "https://youtube.com/shorts/J2IRiItMEEo", "劍潭山": "https://youtube.com/shorts/1fi07EfBL6s", "虎山": "https://youtube.com/shorts/7uyyyI4gCf4", "劍南山": "https://youtube.com/shorts/Ymy_9pyYoKQ", "軍艦岩": "https://youtube.com/shorts/FuJAnXG9hs8", "仙跡岩": "https://youtube.com/shorts/GUXX7SdDFKA", "芝山岩": "https://youtube.com/shorts/UHlT97ziN30", "福州山": "https://youtube.com/shorts/eRknJ7KJaGg", "忠義山": "https://youtube.com/shorts/mkNMqBrIY2U", "小獅山": "https://youtube.com/shorts/EOh2wbR-qoY", "和美山": "https://youtube.com/shorts/TwuNjMk-8ts", "辛亥環線": "https://youtube.com/shorts/GrwfxsZOP_E", "士林": "https://youtube.com/shorts/vWLR2pjbk-w", "士林夜市": "https://youtube.com/shorts/vWLR2pjbk-w", "饒河": "https://youtube.com/shorts/1c0V1D4gp3g", "饒河夜市": "https://youtube.com/shorts/1c0V1D4gp3g", "寧夏": "https://youtube.com/shorts/x0MOTbZsrfo", "寧夏夜市": "https://youtube.com/shorts/x0MOTbZsrfo", "臨江": "https://youtube.com/shorts/5huVMRQUm7I", "臨江夜市": "https://youtube.com/shorts/5huVMRQUm7I", "華西": "https://youtube.com/shorts/cYBNs-qSeFw", "華西夜市": "https://youtube.com/shorts/cYBNs-qSeFw", "公館": "https://youtube.com/shorts/T8bVNN0nUXE", "公館夜市": "https://youtube.com/shorts/T8bVNN0nUXE", "景美": "https://youtube.com/shorts/VcGnmHO56HQ", "景美夜市": "https://youtube.com/shorts/VcGnmHO56HQ", "延三": "https://youtube.com/shorts/2cvmh0HlOwo", "延三夜市": "https://youtube.com/shorts/2cvmh0HlOwo", "樂華": "https://youtube.com/shorts/ncRFGSb65E4", "樂華夜市": "https://youtube.com/shorts/ncRFGSb65E4", "三和": "https://youtube.com/shorts/VFxRwNBpKpw", "三和夜市": "https://youtube.com/shorts/VFxRwNBpKpw", "Y區台北地下街": "https://youtube.com/shorts/vCcRoTsDta8", "R區中山地下街": "https://youtube.com/shorts/XbTZsOty_Hk", "Z區站前地下街": "https://youtube.com/shorts/DcsYgYSP4cU", "K區東森廣場": "https://youtube.com/shorts/nLrNeP14Crg", "東區地下街": "https://youtube.com/shorts/Mpgi0LY75Tw", "信義天廊": "https://youtube.com/shorts/7EnfUK9Dm8M", "南港CITYLINK": "https://youtube.com/shorts/4uQICpJ4BkE", "板橋新站": "https://youtube.com/shorts/GYYiXUfEcAA", "華西街": "https://youtube.com/shorts/cYBNs-qSeFw", "華西街夜市": "https://youtube.com/shorts/cYBNs-qSeFw", "大湖公園": "https://youtube.com/shorts/xwZ4SvJYZRw", "淡水河環騎": "https://youtube.com/shorts/37UXBhCB8Ow", "基隆河線": "https://youtube.com/shorts/918AtZUyu0A", "社子島環騎": "https://youtube.com/shorts/bcDfwAGw8Dc", "大稻埕・社子島": "https://youtube.com/shorts/MZSvkVA8A0c", "新店景美線": "https://youtube.com/shorts/n1PLDdPU6AQ", "淡水沙崙線": "https://youtube.com/shorts/MyVsLRUjkE8", "大直・南港": "https://youtube.com/shorts/fru0eCZaEJ0", "公館・中永和": "https://youtube.com/shorts/vOyuCPufPMM", "關渡・台北橋": "https://youtube.com/shorts/5X6LtbkGksY", "松山・五堵": "https://youtube.com/shorts/sF_AnGtZmlU", "大安森林公園": "https://youtube.com/shorts/K-XaKVRm0JI", "四四南村": "https://youtube.com/shorts/tKtAZQOS2sw", "圓山花博公園": "https://youtube.com/shorts/c_qsqfiiyKs", "華山1914": "https://youtube.com/shorts/migAXtjPVvE", "松山文創園區": "https://youtube.com/shorts/x93-vXnKiwM", "關渡稻海": "https://youtube.com/shorts/opUiKmyvrX0", "雙溪河濱公園": "https://youtube.com/shorts/NdF447l6bis", "新北大都會公園": "https://youtube.com/shorts/4Dv4U_busvU", "中正紀念堂": "https://youtube.com/shorts/W7LvOTr9yvs", "饒河街": "https://youtube.com/shorts/1c0V1D4gp3g", "饒河街夜市": "https://youtube.com/shorts/1c0V1D4gp3g", "臨江街": "https://youtube.com/shorts/5huVMRQUm7I", "臨江街夜市": "https://youtube.com/shorts/5huVMRQUm7I", "Y區 台北地下街": "https://youtube.com/shorts/vCcRoTsDta8", "R區 中山地下街": "https://youtube.com/shorts/XbTZsOty_Hk", "Z區 站前地下街": "https://youtube.com/shorts/DcsYgYSP4cU", "K區 東森廣場": "https://youtube.com/shorts/nLrNeP14Crg", "南港 CITYLINK": "https://youtube.com/shorts/4uQICpJ4BkE"};
+/* 20261218-06 補充：Threads 五大系列總覽連結內嵌 fallback，不靠 fetch，單檔可開。 */
+var THREADS_FALLBACK={"s1": "https://www.threads.com/@wownillaya/post/DfWyCE7CXeW", "s2": "https://www.threads.com/@wownillaya/post/DftM41YDvgZ", "s3": "https://www.threads.com/@wownillaya/post/DgKjquaAtAG", "s4": "https://www.threads.com/@wownillaya/post/DgkL05BghxJ", "s5": "https://www.threads.com/@wownillaya/post/DgziaCajFb2"};
+var UBIKE_FALLBACK={"象山": {"mrt": "象山站2號出口", "ubike": "捷運象山站(2號出口)", "hint": "出站往象山步道方向", "verified": true, "lat": 25.03222, "lng": 121.56974, "address": "信義路五段128號東側"}, "劍潭山": {"mrt": "劍潭站2號出口", "ubike": "捷運劍潭站(2號出口)", "hint": "出站往圓山風景區登山口", "verified": true, "lat": 25.08388, "lng": 121.52535, "address": "基河路18號(對面)"}, "虎山": {"mrt": "廣慈/奉天宮站1號出口", "ubike": "捷運廣慈/奉天宮站(1號出口)", "hint": "福德街86號，往奉天宮登山口", "verified": true, "lat": 25.04437, "lng": 121.58133, "address": "中坡北路7號東側"}, "劍南山": {"mrt": "劍南路站1號出口", "ubike": "捷運劍南路站(2號出口)", "hint": "往劍南山步道", "verified": true, "lat": 25.084751813542, "lng": 121.555090270105, "address": "捷運劍南路站(2號出口)旁"}, "軍艦岩": {"mrt": "石牌站1號出口", "ubike": "捷運石牌站(2號出口)", "hint": "往陽明大學方向", "verified": true, "lat": 25.11451, "lng": 121.51567, "address": "東華街一段526號(對面)"}, "仙跡岩": {"mrt": "景美站1號出口", "ubike": "捷運景美站(2號出口)", "hint": "往仙跡岩登山口", "verified": true, "lat": 24.99366, "lng": 121.54124, "address": "景文街1號(對面)"}, "芝山岩": {"mrt": "芝山站1號出口", "ubike": "捷運芝山站(2號出口)", "hint": "往芝山岩步道", "verified": true, "lat": 25.10364, "lng": 121.52219, "address": "福華路151號(對面)"}, "福州山": {"mrt": "麟光站1號出口", "ubike": "捷運麟光站(2號出口)", "hint": "往福州山公園", "verified": true, "lat": 25.0181, "lng": 121.55929, "address": "和平東路三段420號東北側"}, "忠義山": {"mrt": "忠義站", "ubike": "捷運忠義站(1號出口)", "hint": "出站往忠義山步道", "verified": true, "lat": 25.13149, "lng": 121.47365, "address": "中央北路四段262號(對面)"}, "小獅山": {"mrt": "新店站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false}, "和美山": {"mrt": "新店站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false}, "辛亥環線": {"mrt": "辛亥站", "ubike": "捷運辛亥站", "hint": "往辛亥生態公園", "verified": true, "lat": 25.00467, "lng": 121.55684, "address": "辛亥路四段114號(旁人行道)"}, "淡水河環騎": {"mrt": "大稻埕碼頭(北門站3號出口)", "ubike": "大稻埕公園", "hint": "碼頭租借站", "verified": true, "lat": 25.05915, "lng": 121.51033, "address": "安西街1巷7號(對側)"}, "基隆河線": {"mrt": "松山站", "ubike": "捷運松山站(4號出口)", "hint": "往基隆河河濱", "verified": true, "lat": 25.04987, "lng": 121.57785, "address": "八德路四段742號"}, "社子島環騎": {"mrt": "劍潭站", "ubike": "捷運劍潭站(2號出口)", "hint": "往社子島方向", "verified": true, "lat": 25.08388, "lng": 121.52535, "address": "基河路18號(對面)"}, "大稻埕・社子島": {"mrt": "北門站3號出口", "ubike": "捷運北門站(3號出口)", "hint": "碼頭租借站", "verified": true, "lat": 25.04991, "lng": 121.5104, "address": "塔城街與鄭州路口西南側"}, "新店景美線": {"mrt": "景美站", "ubike": "捷運景美站(2號出口)", "hint": "往景美河濱", "verified": true, "lat": 24.99366, "lng": 121.54124, "address": "景文街1號(對面)"}, "淡水沙崙線": {"mrt": "淡水站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false}, "大直・南港": {"mrt": "大直站", "ubike": "捷運大直站(3號出口)", "hint": "往基隆河河濱", "verified": true, "lat": 25.07923, "lng": 121.5473, "address": "北安路536號(旁)"}, "公館・中永和": {"mrt": "公館站2號出口", "ubike": "捷運公館站(2號出口)", "hint": "往公館水岸", "verified": true, "lat": 25.01491, "lng": 121.53438, "address": "捷運公館站(2號出口)外側"}, "關渡・台北橋": {"mrt": "關渡站1號出口", "ubike": "捷運關渡站(1號出口)", "hint": "往關渡河濱", "verified": true, "lat": 25.12397, "lng": 121.46712, "address": "大度路三段270巷/立功街55巷(西南側)"}, "松山・五堵": {"mrt": "松山站", "ubike": "捷運松山站(4號出口)", "hint": "往基隆河河濱", "verified": true, "lat": 25.04987, "lng": 121.57785, "address": "八德路四段742號"}, "Y區台北地下街": {"mrt": "台北車站M區/Y區", "ubike": "捷運臺北車站(M2出口)", "hint": "地下街Y區", "verified": true, "lat": 25.04821, "lng": 121.51903, "address": "市民大道一段168號旁"}, "R區中山地下街": {"mrt": "中山站", "ubike": "捷運中山站(5號出口)", "hint": "地下街R區", "verified": true, "lat": 25.05296, "lng": 121.51938, "address": "南京西路57號前"}, "Z區站前地下街": {"mrt": "台北車站Z區", "ubike": "捷運臺北車站(M2出口)", "hint": "站前地下街", "verified": true, "lat": 25.04821, "lng": 121.51903, "address": "市民大道一段168號旁"}, "K區東森廣場": {"mrt": "台北車站K區", "ubike": "捷運臺北車站(M2出口)", "hint": "K區東森廣場", "verified": true, "lat": 25.04821, "lng": 121.51903, "address": "市民大道一段168號旁"}, "東區地下街": {"mrt": "忠孝復興站", "ubike": "捷運忠孝復興站(2號出口)", "hint": "東區地下街", "verified": true, "lat": 25.04035, "lng": 121.5436, "address": "復興南路一段/仁愛路三段123巷13弄(西北側)"}, "信義天廊": {"mrt": "市政府站", "ubike": "捷運市政府站(3號出口)", "hint": "信義天廊空橋", "verified": true, "lat": 25.04084, "lng": 121.56789, "address": "忠孝東路/松仁路(東南側)"}, "南港CITYLINK": {"mrt": "南港站", "ubike": "捷運南港站(2號出口)", "hint": "南港車站旁CITYLINK", "verified": true, "lat": 25.05469, "lng": 121.61669, "address": "研究院路一段1號(5號出口)"}, "板橋新站": {"mrt": "板橋站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false}, "大安森林公園": {"mrt": "大安森林公園站", "ubike": "捷運大安森林公園站(2號出口)", "hint": "公園周邊", "verified": true, "lat": 25.03332, "lng": 121.53435, "address": "捷運大安森林公園站(2號出口)西側"}, "四四南村": {"mrt": "台北101/世貿站2號出口", "ubike": "捷運台北101/世貿站(3號出口)", "hint": "往四四南村", "verified": true, "lat": 25.03275, "lng": 121.56337, "address": "信義路五段16號前"}, "圓山花博公園": {"mrt": "圓山站1號出口", "ubike": "捷運圓山站(1號出口)", "hint": "花博公園", "verified": true, "lat": 25.07133, "lng": 121.52024, "address": "捷運圓山站(1號出口)東側"}, "華山1914": {"mrt": "忠孝新生站1號出口", "ubike": "捷運忠孝新生站(6號出口)", "hint": "往華山文創園區", "verified": true, "lat": 25.04091, "lng": 121.53295, "address": "新生南路一段101號"}, "松山文創園區": {"mrt": "國父紀念館站5號出口", "ubike": "捷運國父紀念館站(2號出口)", "hint": "往松山文創園區", "verified": true, "lat": 25.04122, "lng": 121.55745, "address": "忠孝東路四段/光復南路口(西南側)"}, "關渡稻海": {"mrt": "忠義站", "ubike": "捷運忠義站(1號出口)", "hint": "往關渡平原", "verified": true, "lat": 25.13149, "lng": 121.47365, "address": "中央北路四段262號(對面)"}, "雙溪河濱公園": {"mrt": "士林站", "ubike": "捷運士林站(2號出口)", "hint": "往雙溪河濱", "verified": true, "lat": 25.09343, "lng": 121.52642, "address": "中山北路五段505巷44弄2號(對面)"}, "大湖公園": {"mrt": "大湖公園站", "ubike": "捷運大湖公園站(2號出口)", "hint": "公園旁", "verified": true, "lat": 25.08395, "lng": 121.60185, "address": "成功路五段5號東側"}, "新北大都會公園": {"mrt": "三重站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false}, "中正紀念堂": {"mrt": "中正紀念堂站5號出口", "ubike": "捷運中正紀念堂站(3號出口)", "hint": "自由廣場旁", "verified": true, "lat": 25.03239, "lng": 121.51866, "address": "金華街17號前方"}, "士林": {"mrt": "劍潭站1號出口", "ubike": "捷運劍潭站(2號出口)", "hint": "士林夜市", "verified": true, "lat": 25.08388, "lng": 121.52535, "address": "基河路18號(對面)"}, "饒河": {"mrt": "松山站5號出口", "ubike": "捷運松山站(4號出口)", "hint": "饒河夜市", "verified": true, "lat": 25.04987, "lng": 121.57785, "address": "八德路四段742號"}, "寧夏": {"mrt": "雙連站1號出口", "ubike": "捷運雙連站(2號出口)", "hint": "寧夏夜市", "verified": true, "lat": 25.05826, "lng": 121.52063, "address": "萬全街22號對面"}, "臨江": {"mrt": "信義安和站", "ubike": "捷運信義安和站(2號出口)", "hint": "臨江夜市", "verified": true, "lat": 25.03304, "lng": 121.55171, "address": "信義路四段188號前"}, "華西": {"mrt": "龍山寺站", "ubike": "捷運龍山寺站(1號出口)", "hint": "華西街夜市", "verified": true, "lat": 25.03535, "lng": 121.49938, "address": "和平西路三段/西園路一段(東北側)"}, "公館": {"mrt": "公館站", "ubike": "捷運公館站(2號出口)", "hint": "公館夜市", "verified": true, "lat": 25.01491, "lng": 121.53438, "address": "捷運公館站(2號出口)外側"}, "景美": {"mrt": "景美站", "ubike": "捷運景美站(2號出口)", "hint": "景美夜市", "verified": true, "lat": 24.99366, "lng": 121.54124, "address": "景文街1號(對面)"}, "延三": {"mrt": "大橋頭站", "ubike": "捷運大橋頭站(2號出口)", "hint": "延三夜市", "verified": true, "lat": 25.06314, "lng": 121.51308, "address": "捷運大橋頭站(2號出口)西側"}, "樂華": {"mrt": "頂溪站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false}, "三和": {"mrt": "三和國中站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false}};
+var LINKS=Object.assign({},LINKS_FALLBACK),UBIKE=Object.assign({},UBIKE_FALLBACK),BUS={};
+var LINKS_READY=Promise.resolve();
+if(location.protocol.indexOf("http")===0){
+  fetch("ubike.json").then(function(r){return r.json()}).then(function(j){if(j&&typeof j==="object")UBIKE=Object.assign({},UBIKE_FALLBACK,j)}).catch(function(){});
+  LINKS_READY=fetch("links.json",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(j&&typeof j==="object")LINKS=Object.assign({},LINKS_FALLBACK,j);}).catch(function(){});
+}
+function validateDraw(j){
+  if(!j || j.ok !== true || !j.name || !SERIES[j.series]) throw new Error("bad draw payload");
+  var yt=LINKS[String(j.name)];
+  return { name:String(j.name), series:j.series,
+           seriesName: j.seriesName ? String(j.seriesName) : SERIES[j.series].name,
+           url: yt ? String(yt) : (j.url ? String(j.url) : ""),
+           token: j.token ? String(j.token) : "",
+           totalCount: (typeof j.totalCount==="number") ? j.totalCount : null,
+           todayCount: (typeof j.todayCount==="number") ? j.todayCount : null };
+}
+var DRAW_FETCH_TIMEOUT = 12000, DRAW_JSONP_TIMEOUT = 10000;
+function jsonpDraw(url, timeoutMs){
+  return new Promise(function(resolve, reject){
+    var cb = "gameDrawCb_" + Date.now() + "_" + Math.floor(Math.random()*1e6);
+    var script = document.createElement("script");
+    var timer = setTimeout(function(){ cleanup(); reject(new Error("jsonp timeout")); }, timeoutMs || 15000);
+    function cleanup(){
+      clearTimeout(timer);
+      try{ delete window[cb]; }catch(e){ window[cb] = undefined; }
+      if(script.parentNode) script.parentNode.removeChild(script);
+    }
+    window[cb] = function(data){ cleanup(); resolve(data); };
+    script.onerror = function(){ cleanup(); reject(new Error("jsonp load error")); };
+    script.src = url + "&callback=" + cb;
+    document.head.appendChild(script);
+  });
+}
+/* ---------- 去重計數（20261216-14）----------
+   同瀏覽器＋同日＋同地點＋同計數種類只計一次。
+   localStorage 只存日期與地點鍵，不存、不送任何識別碼，不登入；
+   計數被去重時不阻擋抽籤/自選/開啟文章等任何遊玩動作。
+   localStorage 不可用（隱私模式等）時退回記憶體去重，仍不送識別碼。
+   顯示口徑：去重造訪次數，非人數；切換前歷史數字為舊口徑累計。 */
+var DEDUP_STORAGE_KEY = "v33CountDedup.v1";
+var dedupMemory = {};
+function dedupTodayStr(d){
+  d = d || new Date();
+  function pad(n){ return (n<10?"0":"")+n; }
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+}
+/* 回傳 true=本次應計數（並登記），false=同日同地點已計過、跳過送出 */
+function dedupShouldCount(kind, name, dateStr){
+  if(!name) return false;
+  var today = dateStr || dedupTodayStr();
+  var key = kind+"|"+name;
+  try{
+    var raw = window.localStorage ? window.localStorage.getItem(DEDUP_STORAGE_KEY) : null;
+    var rec = raw ? JSON.parse(raw) : null;
+    if(!rec || rec.date !== today || !Array.isArray(rec.keys)) rec = {date: today, keys: []};
+    if(rec.keys.indexOf(key) >= 0) return false;
+    rec.keys.push(key);
+    if(window.localStorage) window.localStorage.setItem(DEDUP_STORAGE_KEY, JSON.stringify(rec));
+    return true;
+  }catch(e){
+    var mk = today+"|"+key;
+    if(dedupMemory[mk]) return false;
+    dedupMemory[mk] = true;
+    return true;
+  }
+}
+/* ---------- ANONYMOUS CLICK COUNT（只送地點名計數，不記名、不收集個人資料） ---------- */
+function sendClickCount(name){
+  if(!name) return false;
+  if(!dedupShouldCount("click", name)) return false;
+  var url = BACKEND_URL + "?action=gameClick&"+TEST_Q+"&ver=v33&name=" + encodeURIComponent(name);
+  try{
+    if(window.fetch){
+      fetch(url, { method:"GET", mode:"no-cors", keepalive:true }).catch(function(){});
+    } else {
+      new Image().src = url;
+    }
+  }catch(e){ /* 計數失敗不影響開啟文章 */ }
+  return true;
+}
+function fetchDraw(series){
+  var excl = historyArr.map(function(h){ return h.item.name; }).join(",");
+  var url = BACKEND_URL + "?action=gameDraw2&"+TEST_Q+"&ver=v33&series=" + encodeURIComponent(series || "all") + (excl ? "&exclude=" + encodeURIComponent(excl) : "");
+  var started = Date.now();
+  var p;
+  if(window.fetch){
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var to = ctrl ? setTimeout(function(){ ctrl.abort(); }, DRAW_FETCH_TIMEOUT) : null;
+    p = fetch(url, { method:"GET", signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){
+        if(to) clearTimeout(to);
+        if(!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      })
+      .then(validateDraw);
+  } else {
+    p = Promise.reject(new Error("no fetch"));
+  }
+  /* 無 AbortController 的舊瀏覽器也要有整體逾時，不無限等 */
+  p = Promise.race([p, new Promise(function(_, reject){
+    setTimeout(function(){ reject(new Error("draw timeout")); }, DRAW_FETCH_TIMEOUT + 500);
+  })]);
+  return p.catch(function(err){
+    /* 後台慢到逾時就不要再疊第二個 JSONP 請求排隊（舊版 20 秒＋15 秒看起來像無法抽）；
+       只有快速失敗（CORS／網路）才用 JSONP 補一次，逾時直接交給本地籤池。 */
+    if(Date.now() - started > 3000) throw err;
+    return jsonpDraw(url, DRAW_JSONP_TIMEOUT).then(validateDraw);
+  });
+}
+/* 後台逾時／失敗時的本地籤池：保證能抽，本次不計入後台統計 */
+function localDraw(series){
+  var keys = (series && series !== "all" && PLACES[series]) ? [series] : Object.keys(PLACES);
+  var seen = {};
+  historyArr.forEach(function(h){ seen[h.item.name] = true; });
+  var pool = [];
+  keys.forEach(function(k){ PLACES[k].forEach(function(n){ if(!seen[n]) pool.push({name:n, series:k}); }); });
+  if(!pool.length) keys.forEach(function(k){ PLACES[k].forEach(function(n){ pool.push({name:n, series:k}); }); });
+  var pick = pool[Math.floor(Math.random()*pool.length)];
+  return { name:pick.name, series:pick.series, seriesName:SERIES[pick.series].name,
+           url: LINKS[pick.name] || SERIES[pick.series].url,
+           token:"", totalCount:null, todayCount:null, localFallback:true };
+}
+
+/* ---------- STATE ---------- */
+var mode = "wheel";           // wheel | slot
+var filter = "all";
+var spinning = false;
+var currentItem = null;       // 最近一次抽到的地點（供點擊計數用）
+var soundOn = true, vibeOn = true;
+var historyArr = [];
+
+/* ---------- HAPTIC + SOUND ---------- */
+function buzz(p){
+  if(!vibeOn) return;
+  if(navigator.vibrate){ try{ navigator.vibrate(p); }catch(e){} }
+}
+var AC = null;
+function ac(){
+  if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(AC && AC.state==="suspended") AC.resume();
+  return AC;
+}
+function tick(vol){
+  if(!soundOn) return; var c=ac(); if(!c) return;
+  var o=c.createOscillator(), g=c.createGain();
+  o.type="square"; o.frequency.value=1900;
+  g.gain.setValueAtTime(vol||0.05, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime+0.045);
+  o.connect(g); g.connect(c.destination);
+  o.start(); o.stop(c.currentTime+0.05);
+}
+function winSound(){
+  if(!soundOn) return; var c=ac(); if(!c) return;
+  var notes=[523.25,659.25,783.99,1046.5];
+  notes.forEach(function(f,i){
+    var o=c.createOscillator(), g=c.createGain();
+    o.type="triangle"; o.frequency.value=f;
+    var t=c.currentTime+i*0.11;
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.16,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.34);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t+0.36);
+  });
+}
+
+/* ---------- WHEEL（裝飾格：系列色塊＋圖示，停在結果所屬系列的格子） ---------- */
+var canvas=document.getElementById("wheel"), ctx=null; try{ ctx=canvas.getContext("2d"); }catch(e){ ctx=null; }
+var rotation=0; // radians
+var SEGS=[];
+function buildSegments(){
+  SEGS=[];
+  if(filter==="all"){
+    var keys=Object.keys(SERIES);
+    for(var i=0;i<20;i++) SEGS.push(keys[i%keys.length]);
+  }else{
+    for(var j=0;j<16;j++) SEGS.push(filter);
+  }
+}
+function shade(hex,amt){
+  var n=parseInt(hex.slice(1),16);
+  var r=Math.min(255,Math.max(0,(n>>16)+amt)), g=Math.min(255,Math.max(0,((n>>8)&255)+amt)), b=Math.min(255,Math.max(0,(n&255)+amt));
+  return "rgb("+r+","+g+","+b+")";
+}
+function drawWheel(){
+  var n=SEGS.length; if(!n || !ctx) return;
+  var S=canvas.width, c=S/2, R=S/2-14;
+  ctx.clearRect(0,0,S,S);
+  // outer rim
+  ctx.beginPath(); ctx.arc(c,c,S/2-4,0,Math.PI*2);
+  ctx.fillStyle="#8a6a1f"; ctx.fill();
+  ctx.beginPath(); ctx.arc(c,c,R+4,0,Math.PI*2);
+  ctx.fillStyle="#f5c542"; ctx.fill();
+  var step=Math.PI*2/n;
+  for(var i=0;i<n;i++){
+    var a0=rotation+i*step-Math.PI/2, a1=a0+step;
+    var meta=SERIES[SEGS[i]];
+    ctx.beginPath(); ctx.moveTo(c,c); ctx.arc(c,c,R,a0,a1); ctx.closePath();
+    ctx.fillStyle = (i%2===0)? meta.color : shade(meta.color,-26);
+    ctx.fill();
+    ctx.strokeStyle="rgba(255,253,246,.85)"; ctx.lineWidth=3; ctx.stroke();
+    // label: series icon + short name (decorative segment, not a place)
+    ctx.save(); ctx.translate(c,c); ctx.rotate(a0+step/2);
+    ctx.textAlign="right"; ctx.textBaseline="middle";
+    ctx.fillStyle="#fff";
+    var fs = n>16 ? 27 : 33;
+    ctx.font="900 "+fs+"px 'Noto Sans TC',sans-serif";
+    ctx.shadowColor="rgba(0,0,0,.35)"; ctx.shadowBlur=3;
+    ctx.fillText(meta.icon+" "+meta.short, R-18, 0);
+    ctx.restore();
+  }
+  // rim dots
+  for(var d=0;d<24;d++){
+    var a=d/24*Math.PI*2;
+    ctx.beginPath(); ctx.arc(c+Math.cos(a)*(R+4), c+Math.sin(a)*(R+4), 5, 0, Math.PI*2);
+    ctx.fillStyle = d%2? "#fff3c4":"#d22630"; ctx.fill();
+  }
+}
+function spinWheel(item, done){
+  var n=SEGS.length, step=Math.PI*2/n;
+  var cands=[], i;
+  for(i=0;i<n;i++) if(SEGS[i]===item.series) cands.push(i);
+  if(!cands.length) for(i=0;i<n;i++) cands.push(i);
+  var targetIdx=cands[Math.floor(Math.random()*cands.length)];
+  // land target segment center under pointer (top)
+  var jitter=(Math.random()-0.5)*step*0.6;
+  var finalRot = -(targetIdx*step + step/2) + jitter;
+  var twoPi=Math.PI*2;
+  var cur = ((rotation % twoPi)+twoPi)%twoPi;
+  var fin = ((finalRot % twoPi)+twoPi)%twoPi;
+  var delta = fin - cur; if(delta<0) delta+=twoPi;
+  var total = twoPi*6 + delta;
+  var start=rotation, dur=4600+Math.random()*900, t0=null, lastSeg=-1;
+  document.getElementById("hubLabel").innerHTML="轉動中<br>・・・";
+  function frame(ts){
+    if(!t0) t0=ts;
+    var p=Math.min(1,(ts-t0)/dur);
+    var e=1-Math.pow(1-p,4); // easeOutQuart
+    rotation=start+total*e;
+    drawWheel();
+    var segIdx=Math.floor((((-rotation)%twoPi)+twoPi)%twoPi/step);
+    if(segIdx!==lastSeg){ lastSeg=segIdx; if(p<0.97){ tick(0.04); buzz(8); } }
+    if(p<1) requestAnimationFrame(frame);
+    else { rotation=start+total; drawWheel(); done(item); }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- SLOT ---------- */
+var CELL=92;
+var SLOT_WORDS=["出門走走","放空一下","去散步","騎一段路","爬一座山","野餐日","看海吹風","城市探險","曬曬太陽","追晚風"];
+var SLOT_SYMS=["⭐","🍀","🎉","🌈","✨","🎈","🌞","🦋"];
+var reelL=document.getElementById("reelL"), reelM=document.getElementById("reelM"), reelR=document.getElementById("reelR");
+var bulbsEl=document.getElementById("bulbs"), bulbTimer=null;
+for(var b=0;b<9;b++){ var bd=document.createElement("span"); bd.className="bulb"; bulbsEl.appendChild(bd); }
+function bulbs(on){
+  var bs=bulbsEl.children;
+  clearInterval(bulbTimer);
+  if(!on){ for(var i=0;i<bs.length;i++) bs[i].className="bulb"; return; }
+  var flip=false;
+  bulbTimer=setInterval(function(){
+    flip=!flip;
+    for(var i=0;i<bs.length;i++) bs[i].className="bulb"+(((i%2===0)===flip)?" on":"");
+  },160);
+}
+function fillReel(reel, values, reps){
+  var strip=reel.querySelector(".strip"); strip.innerHTML="";
+  var seq=[];
+  for(var r=0;r<reps;r++) values.forEach(function(v){ seq.push(v); });
+  seq.forEach(function(v){
+    var cell=document.createElement("div"); cell.className="cell"; cell.textContent=v;
+    strip.appendChild(cell);
+  });
+  strip.style.transform="translateY(0px)";
+  return seq.length;
+}
+function appendFinal(reel, val){
+  var cell=document.createElement("div"); cell.className="cell"; cell.textContent=val;
+  reel.querySelector(".strip").appendChild(cell);
+}
+function spinReel(reel, seqLen, dur, onStop){
+  var strip=reel.querySelector(".strip");
+  var targetY=-(seqLen-1)*CELL;
+  reel.classList.add("blur");
+  var t0=null, lastCell=-1;
+  function frame(ts){
+    if(!t0) t0=ts;
+    var p=Math.min(1,(ts-t0)/dur);
+    var e=1-Math.pow(1-p,3);
+    var y=targetY*e;
+    strip.style.transform="translateY("+y+"px)";
+    var cell=Math.round(-y/CELL);
+    if(cell!==lastCell){ lastCell=cell; if(p<0.9){ tick(0.03); buzz(6); } }
+    if(p<1) requestAnimationFrame(frame);
+    else { strip.style.transform="translateY("+targetY+"px)"; reel.classList.remove("blur"); if(onStop) onStop(); }
+  }
+  requestAnimationFrame(frame);
+}
+function seriesIcons(){
+  return Object.keys(SERIES).map(function(k){ return SERIES[k].icon; });
+}
+function initSlotIdle(){
+  fillReel(reelL, seriesIcons(), 1);
+  fillReel(reelM, SLOT_WORDS, 1);
+  fillReel(reelR, SLOT_SYMS.slice(0,5), 1);
+}
+function spinSlot(item, done){
+  var reps=4;
+  var lenL=fillReel(reelL, seriesIcons(), reps);
+  var lenM=fillReel(reelM, SLOT_WORDS, reps);
+  var lenR=fillReel(reelR, SLOT_SYMS, reps);
+  // final cells come from the backend result
+  appendFinal(reelL, SERIES[item.series].icon);
+  appendFinal(reelM, item.name);
+  appendFinal(reelR, "🎉");
+  bulbs(true);
+  var stopped=0;
+  function oneStopped(){ stopped++; if(stopped===3){ bulbs(false); done(item); } }
+  spinReel(reelL, lenL+1, 1500, oneStopped);
+  spinReel(reelM, lenM+1, 2300, oneStopped);
+  spinReel(reelR, lenR+1, 3000, oneStopped);
+}
+
+/* ---------- LEVER (drag down) ---------- */
+(function(){
+  var knob=document.getElementById("leverKnob"), track=document.getElementById("leverTrack");
+  var dragging=false, startY=0, pulled=false;
+  function setKnob(dy){
+    var max=track.clientHeight-6;
+    var y=Math.max(0,Math.min(max,dy));
+    knob.style.top=y+"px";
+    return y/max;
+  }
+  function reset(){ knob.style.transition="top .25s"; setKnob(0); setTimeout(function(){knob.style.transition="";},260); }
+  knob.addEventListener("pointerdown",function(e){
+    if(spinning) return;
+    dragging=true; pulled=false; startY=e.clientY; knob.setPointerCapture(e.pointerId);
+  });
+  knob.addEventListener("pointermove",function(e){
+    if(!dragging) return;
+    var ratio=setKnob(e.clientY-startY);
+    if(ratio>0.75 && !pulled){ pulled=true; buzz([30,30,30]); }
+  });
+  knob.addEventListener("pointerup",function(){
+    if(!dragging) return; dragging=false;
+    var wasPulled=pulled; reset();
+    if(wasPulled) startSpin();
+  });
+  knob.addEventListener("keydown",function(e){
+    if(e.key==="Enter"||e.key===" "){ e.preventDefault(); startSpin(); }
+  });
+})();
+
+/* ---------- RESULT ---------- */
+var acceptTimer=null, acceptedToken="";
+function sendAccept(item){
+  if(!item || !item.token || acceptedToken===item.token) return;
+  acceptedToken=item.token;
+   /* 已計過：不重送，結果照常顯示 */
+  var url=BACKEND_URL+"?action=gameAccept2&"+TEST_Q+"&ver=v33&token="+encodeURIComponent(item.token);
+  jsonpDraw(url).then(function(j){
+    if(j && j.ok){ item.totalCount=j.totalCount; item.todayCount=j.todayCount; renderCount(item); }
+  }).catch(function(){});
+}
+function renderCount(item){
+  var el=document.getElementById("rCount"); if(!el) return;
+  if(item.todayCount!==null && item.todayCount>=5){ el.textContent="今日已有 "+item.todayCount+" 次去重造訪選過這裡（同瀏覽器同日同地點只計一次，非人數）"; }
+  else if(item.totalCount!==null){ el.textContent="已有 "+item.totalCount+" 次去重造訪選過這裡（同瀏覽器同日同地點只計一次，非人數；口徑切換前為舊口徑累計）"; }
+  else { el.textContent=""; }
+}
+function showResult(item){
+  currentItem = item;
+  renderCount(item);
+  if(acceptTimer) clearTimeout(acceptTimer);
+  acceptTimer=setTimeout(function(){ sendAccept(item); }, 10000);
+  var s=SERIES[item.series];
+  document.getElementById("rName").textContent=item.name;
+  var rs=document.getElementById("rSeries");
+  rs.textContent=s.icon+" "+(item.seriesName||s.name);
+  document.getElementById("rSub").textContent=s.sub;
+  var pn=document.getElementById("rPlaceNote"); if(item.name==="關渡稻海"){pn.textContent="只有視覺草坪，無法躺下或野餐";pn.hidden=false;}else{pn.textContent="";pn.hidden=true;}
+  document.querySelector(".r-label").textContent = item.selfPick ? "你選的 ・ 就是這裡" : "隨機指名 ・ 就是這裡";
+  var ex=SERIES_EXTRA[item.series]||{time:"",food:""};
+  document.getElementById("rTime").textContent=ex.time;
+  var sf=document.getElementById("rSafety"); if(item.series==="s1"){sf.textContent="登山有一定風險，夜間與下雨時風險較高。建議依現場告示牌與官方公告評估是否入山；本頁僅供入山口導航參考。";sf.hidden=false;}else{sf.textContent="";sf.hidden=true;}
+  var ub=UBIKE[item.name]||UBIKE[String(item.name).replace(/夜市$/,"").replace(/\s+/g,"")]||{};
+  document.getElementById("rTransit").textContent=ub.mrt?("捷運："+ub.mrt+"｜YouBike："+(ub.ubike||"待查")+"｜"+(ub.hint||"")):"交通資訊待查";
+  document.getElementById("rUbike").textContent="";
+  var others=(PLACES[item.series]||[]).filter(function(n){return n!==item.name;});
+  document.getElementById("rChain").textContent =
+    (others.length ? "同系列還有："+others.slice(0,5).join("、")+(others.length>5?" 等。":"。") : "") + ex.food;
+  v33RenderCustom(item,null);
+  v33RenderActivities(item);
+  v33RenderFood(item);
+  showBand(defaultBand());
+  document.getElementById("btnAgain").hidden = !!item.selfPick;
+  document.getElementById("rLink").href=THREADS_FALLBACK[item.series]||s.url;
+  // 對應文章：連往後台回傳的 Threads 文章（草地為單篇貼文，其餘為系列總覽）；後台未回 url 時退回系列總覽
+  var nav=document.getElementById("rNav");
+  nav.href = (item.name==="象山"?"https://youtube.com/shorts/J2IRiItMEEo":null) || LINKS[item.name] || LINKS[String(item.name).replace(/夜市$/,"").replace(/\s+/g,"")] || item.url || s.url;
+  nav.onclick=function(){ sendAccept(item); };
+  nav.textContent="入口導航影片";
+  var card=document.getElementById("resultCard");
+  card.classList.remove("show"); void card.offsetWidth; card.classList.add("show"); setTimeout(function(){var r=document.getElementById("btnAgain").getBoundingClientRect();if(r.bottom>innerHeight-8)window.scrollBy({top:r.bottom-innerHeight+16,behavior:"smooth"});else card.scrollIntoView({behavior:"smooth",block:"start"});},350);
+  // confetti
+  var cf=document.getElementById("confetti"); cf.innerHTML="";
+  var colors=[s.color,"#f5c542","#d22630","#2f7fa3","#7a9a3d"];
+  for(var i=0;i<26;i++){
+    var p=document.createElement("i");
+    p.style.left=(Math.random()*100)+"%";
+    p.style.background=colors[i%colors.length];
+    p.style.animationDuration=(0.9+Math.random()*0.9)+"s";
+    p.style.animationDelay=(Math.random()*0.25)+"s";
+    p.style.transform="rotate("+(Math.random()*180)+"deg)";
+    cf.appendChild(p);
+  }
+  // history
+  historyArr.unshift({item:item, time:new Date()});
+  renderHistory();
+  
+}
+function renderHistory(){
+  var ul=document.getElementById("histList"), empty=document.getElementById("histEmpty"), clr=document.getElementById("btnClear");
+  ul.innerHTML="";
+  empty.style.display = historyArr.length? "none":"block";
+  clr.hidden = !historyArr.length;
+  historyArr.slice(0,12).forEach(function(h,i){
+    var li=document.createElement("li");
+    var s=SERIES[h.item.series];
+    var hh=String(h.time.getHours()).padStart(2,"0"), mm=String(h.time.getMinutes()).padStart(2,"0");
+    li.innerHTML='<span class="n">'+(i+1)+'</span><span class="dot" style="background:'+s.color+'"></span><span class="nm"></span><span style="color:var(--muted);font-size:.8rem">'+s.name+'</span><time>'+hh+":"+mm+"</time>";
+    li.querySelector(".nm").textContent=h.item.name;
+    ul.appendChild(li);
+  });
+}
+
+/* ---------- SPIN FLOW：先向後台要結果，再播動畫停在該結果 ---------- */
+var btnSpin=document.getElementById("btnSpin");
+var errLine=document.getElementById("errLine");
+function startSpin(){
+  if(spinning) return;
+  spinning=true;
+  errLine.hidden=true;
+  btnSpin.disabled=true; btnSpin.textContent="抽籤中・・・";
+  document.getElementById("resultCard").classList.remove("show");
+  document.getElementById("hubLabel").innerHTML="抽籤中<br>・・・";
+  buzz(40); ac();
+  var slowTimer=setTimeout(function(){
+    errLine.textContent="後台回應較慢，抽籤中請稍候…";
+    errLine.hidden=false;
+  }, 4000);
+  var proceed=function(item){
+    clearTimeout(slowTimer);
+    if(item.localFallback){
+      errLine.textContent="";
+      errLine.hidden=false;
+    } else {
+      errLine.hidden=true;
+    }
+    var finish=function(it){
+      spinning=false;
+      btnSpin.disabled=false; btnSpin.textContent="再抽一次";
+      document.getElementById("hubLabel").innerHTML="抽到<br>好地方";
+      winSound(); buzz([90,60,90,60,220]);
+      showResult(it);
+    };
+    if(mode==="wheel") spinWheel(item, finish); else spinSlot(item, finish);
+  };
+  /* 任務20261216-26：單檔完整功能版改本地即時抽籤，按下立刻轉（test 模式，不計正式統計）；
+     正式版後台抽籤邏輯不在本測試檔啟用。 */
+  proceed(localDraw(filter));
+}
+btnSpin.addEventListener("click",startSpin);
+document.getElementById("btnAgain").addEventListener("click",function(){ var target=document.getElementById(mode==="wheel"?"panelWheel":"panelSlot"); if(target) target.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(startSpin,800); });
+/* 「入口導航影片」點擊：送出匿名計數，不 preventDefault、不延遲開啟 Threads 文章 */
+document.getElementById("rNav").addEventListener("click",function(){
+  if(currentItem) sendClickCount(currentItem.name);
+});
+document.getElementById("btnClear").addEventListener("click",function(){ historyArr=[]; renderHistory(); });
+
+/* ---------- MODE + FILTER ---------- */
+var modeWheel=document.getElementById("modeWheel"), modeSlot=document.getElementById("modeSlot");
+function setMode(m){
+  mode=m;
+  modeWheel.setAttribute("aria-pressed", m==="wheel");
+  modeSlot.setAttribute("aria-pressed", m==="slot");
+  document.getElementById("panelWheel").hidden = m!=="wheel";
+  document.getElementById("panelSlot").hidden = m!=="slot";
+  if(m==="wheel") drawWheel(); else initSlotIdle();
+  buzz(15);
+}
+modeWheel.addEventListener("click",function(){ setMode("wheel"); });
+modeSlot.addEventListener("click",function(){ setMode("slot"); });
+
+document.querySelectorAll(".filters button").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    if(spinning) return;
+    filter=btn.getAttribute("data-f");
+    document.querySelectorAll(".filters button").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+    btn.setAttribute("aria-pressed","true");
+    document.getElementById("poolLine").textContent =
+      filter==="all" ? "目前籤池：全部 "+TOTAL+" 個地點"
+                     : "目前籤池："+SERIES[filter].name+"・"+SERIES[filter].count+" 個地點";
+    document.getElementById("hubLabel").innerHTML="按下方<br>開始轉";
+    buildSegments(); drawWheel(); initSlotIdle();
+    buzz(15);
+  });
+});
+
+/* ---------- TOGGLES ---------- */
+var tglS=document.getElementById("tglSound"), tglV=document.getElementById("tglVibe");
+tglS.addEventListener("click",function(){
+  soundOn=!soundOn; tglS.setAttribute("aria-pressed",soundOn);
+  tglS.textContent = soundOn? "🔊 音效開":"🔇 音效關";
+  if(soundOn) tick(0.06);
+});
+tglV.addEventListener("click",function(){
+  vibeOn=!vibeOn; tglV.setAttribute("aria-pressed",vibeOn);
+  tglV.textContent = vibeOn? "📳 震動開":"📴 震動關";
+  buzz(40);
+});
+
+/* ---------- SERIES OVERVIEW（系列層級，不含地點清單） ---------- */
+(function(){
+  var host=document.getElementById("seriesList");
+  Object.keys(SERIES).forEach(function(k){
+    var s=SERIES[k];
+    var row=document.createElement("div"); row.className="srow";
+    row.innerHTML='<span class="dot" style="background:'+s.color+'"></span><span class="nm"></span><span class="cnt">'+s.count+' 處</span><a target="_blank" rel="noopener">看總覽 ↗</a>';
+    row.querySelector(".nm").textContent=s.icon+" "+s.name;
+    row.querySelector("a").href=THREADS_FALLBACK[k]||s.url;
+    host.appendChild(row);
+  });
+})();
+
+/* ---------- ENTRY TWO WAYS + SELF PICK ---------- */
+(function(){
+  var host=document.getElementById("pickList");
+  Object.keys(PLACES).forEach(function(k){
+    var s=SERIES[k];
+    var g=document.createElement("div"); g.className="pick-group";
+    var h=document.createElement("h3"); h.textContent=s.icon+" "+s.name+"（"+PLACES[k].length+"）";
+    g.appendChild(h);
+    var chips=document.createElement("div"); chips.className="pick-chips";
+    PLACES[k].forEach(function(name){
+      var b=document.createElement("button"); b.type="button"; b.textContent=name;
+      b.addEventListener("click",function(){
+        LINKS_READY.then(function(){
+          var lk=LINKS[name]||LINKS[String(name).replace(/夜市$/,"").replace(/\s+/g,"")]||s.url;
+          showResult({name:name, series:k, seriesName:s.name,
+            url: String(lk),
+            token:"", totalCount:null, todayCount:null, selfPick:true});
+          document.getElementById("resultCard").scrollIntoView({behavior:"smooth",block:"start"});
+        });
+      });
+      chips.appendChild(b);
+    });
+    g.appendChild(chips); host.appendChild(g);
+  });
+  var eR=document.getElementById("entryRandom"), eP=document.getElementById("entryPick");
+  function setEntry(pick){
+    eR.setAttribute("aria-pressed",!pick); eP.setAttribute("aria-pressed",pick);
+    document.getElementById("panelPick").hidden=!pick;
+    document.getElementById("modeBar").hidden=pick;
+    document.getElementById("filterBar").hidden=pick;
+    document.getElementById("poolLine").hidden=pick;
+    document.getElementById("actionRow").hidden=pick;
+    if(pick){
+      document.getElementById("panelWheel").hidden=true;
+      document.getElementById("panelSlot").hidden=true;
+    }else{
+      setMode(mode);
+    }
+    buzz(15);
+  }
+  eR.addEventListener("click",function(){ setEntry(false); });
+  eP.addEventListener("click",function(){ setEntry(true); });
+})();
+
+/* ---------- INIT ---------- */
+buildSegments();
+drawWheel();
+initSlotIdle();
+window.addEventListener("load",function(){ drawWheel(); });
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawWheel);
+
+document.getElementById("btnUbike").addEventListener("click",function(){
+  var el=document.getElementById("rUbike"); if(!currentItem){el.textContent="先抽一個地點";return;}
+  var ub=UBIKE[currentItem.name]||UBIKE[String(currentItem.name).replace(/夜市$/,"").replace(/\s+/g,"")]||{};
+  if(!ub.ubike){el.textContent="此地點YouBike站待查（新北地區）";return;}
+  el.textContent="查詢中…";
+  fetch("https://tcgbusfs.blob.core.windows.net/dotapp/youbike/v2/youbike_immediate.json").then(function(r){return r.json()}).then(function(d){
+    var hit=d.filter(function(x){return x.sna.replace("YouBike2.0_","")===ub.ubike})[0];
+    el.textContent=hit?(ub.ubike+"：可借 "+hit.available_rent_bikes+" 台、可還 "+hit.available_return_bikes+" 位（"+hit.updateTime+"）"):"查無此站，待查";
+  }).catch(function(){el.textContent="查詢失敗，請稍後再試";});
+});
+</script>
+</body>
+</html>
