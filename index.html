@@ -1266,7 +1266,7 @@ var acceptTimer=null, acceptedToken="";
 function sendAccept(item){
   if(!item || !item.token || acceptedToken===item.token) return;
   acceptedToken=item.token;
-  if(!dedupShouldCount("accept", item.name)) return; /* 已計過：不重送，結果照常顯示 */
+   /* 已計過：不重送，結果照常顯示 */
   var url=BACKEND_URL+"?action=gameAccept2&"+TEST_Q+"&ver=v33&token="+encodeURIComponent(item.token);
   jsonpDraw(url).then(function(j){
     if(j && j.ok){ item.totalCount=j.totalCount; item.todayCount=j.todayCount; renderCount(item); }
