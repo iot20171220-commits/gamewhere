@@ -201,7 +201,7 @@ footer p{margin:3px 0}
 <div class="wrap">
 <noscript><p style="text-align:center;font-weight:900;padding:16px">此頁需要啟用 JavaScript 才能轉輪盤；請用瀏覽器開啟本檔。</p></noscript>
   <header class="hero">
-    <span class="kicker">出門走走・隨機決定版<br>全部捷運可達</span><span class="ver-badge">v3.3</span>
+    <span class="kicker">出門走走・隨機決定版<br>全部捷運可達</span><span class="ver-badge">v3.4</span>
     <h1>今天想去哪？<br>轉一下就知道</h1>
     <p>五大系列、50 個地點。沒想法幫你選，想好了自己挑。</p>
     <p class="note">頁面資訊僅供參考・</p>
@@ -833,7 +833,7 @@ function countyFor(item){
 }
 function fetchWeather(county){
   if(!WEATHER_CACHE[county]){
-    WEATHER_CACHE[county]=Promise.race([fetch(BACKEND_URL+"?action=gameWeather&"+TEST_Q+"&ver=v33&county="+encodeURIComponent(county)),
+    WEATHER_CACHE[county]=Promise.race([fetch(BACKEND_URL+"?action=gameWeather&"+TEST_Q+"&ver=v34&county="+encodeURIComponent(county)),
       new Promise(function(_,rej){ setTimeout(function(){ rej(new Error("weather timeout")); },6000); })])
       .then(function(r){return r.json();})
       .then(function(j){ if(!j||!j.ok||!j.periods||!j.periods.length) throw new Error("weather unavailable"); j._fetchedAt=new Date(); return j; })
@@ -900,8 +900,8 @@ var PLACES = {
 var BACKEND_URL = "https://script.google.com/macros/s/AKfycbyK-9GS1WpXDphxI5mOwVWtJ0IOKX8Z7p9s57Bhlr_KUU9OjDHdrm1JaMzIe6LiQ-Zefg/exec";
 /* 進入計數延後送出，避免與使用者立刻按抽籤的後台請求互相排隊 */
 /* 20261216-17: gameVisit 同瀏覽器同日只計一次（去重造訪）；click/accept 各口徑去重不合併 */
-setTimeout(function(){  fetch(BACKEND_URL+"?action=gameVisit&"+TEST_Q+"&ver=v33&page=v33").catch(function(){}); }, 4000);
-document.addEventListener("submit",function(e){if(e.target.id!=="feedbackForm")return;e.preventDefault();var t=document.getElementById("feedbackText").value.trim();var st=document.getElementById("feedbackStatus");if(!t){st.textContent="請先填寫建議";return;}st.textContent="送出中…";fetch(BACKEND_URL+"?action=gameFeedback&"+TEST_Q+"&ver=v33&feedback="+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(j){st.textContent=j&&j.ok?"已送出，謝謝回饋":"送出失敗，請稍後再試";if(j&&j.ok)document.getElementById("feedbackText").value="";}).catch(function(){st.textContent="送出失敗，請稍後再試";});});
+setTimeout(function(){  fetch(BACKEND_URL+"?action=gameVisit&"+TEST_Q+"&ver=v34&page=v34").catch(function(){}); }, 4000);
+document.addEventListener("submit",function(e){if(e.target.id!=="feedbackForm")return;e.preventDefault();var t=document.getElementById("feedbackText").value.trim();var st=document.getElementById("feedbackStatus");if(!t){st.textContent="請先填寫建議";return;}st.textContent="送出中…";fetch(BACKEND_URL+"?action=gameFeedback&"+TEST_Q+"&ver=v34&feedback="+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(j){st.textContent=j&&j.ok?"已送出，謝謝回饋":"送出失敗，請稍後再試";if(j&&j.ok)document.getElementById("feedbackText").value="";}).catch(function(){st.textContent="送出失敗，請稍後再試";});});
 /* 20261218-06：links.json 內嵌 fallback（正式站 links.json 50 處 YouTube 入口導航，2026-12-18 取得）；
    同夾 links.json fetch 成功時覆蓋/補齊，fetch 失敗或單檔開啟（file://）直接用內嵌版，入口導航照常可開。 */
 var LINKS_FALLBACK={"象山": "https://youtube.com/shorts/J2IRiItMEEo", "劍潭山": "https://youtube.com/shorts/1fi07EfBL6s", "虎山": "https://youtube.com/shorts/7uyyyI4gCf4", "劍南山": "https://youtube.com/shorts/Ymy_9pyYoKQ", "軍艦岩": "https://youtube.com/shorts/FuJAnXG9hs8", "仙跡岩": "https://youtube.com/shorts/GUXX7SdDFKA", "芝山岩": "https://youtube.com/shorts/UHlT97ziN30", "福州山": "https://youtube.com/shorts/eRknJ7KJaGg", "忠義山": "https://youtube.com/shorts/mkNMqBrIY2U", "小獅山": "https://youtube.com/shorts/EOh2wbR-qoY", "和美山": "https://youtube.com/shorts/TwuNjMk-8ts", "辛亥環線": "https://youtube.com/shorts/GrwfxsZOP_E", "士林": "https://youtube.com/shorts/vWLR2pjbk-w", "士林夜市": "https://youtube.com/shorts/vWLR2pjbk-w", "饒河": "https://youtube.com/shorts/1c0V1D4gp3g", "饒河夜市": "https://youtube.com/shorts/1c0V1D4gp3g", "寧夏": "https://youtube.com/shorts/x0MOTbZsrfo", "寧夏夜市": "https://youtube.com/shorts/x0MOTbZsrfo", "臨江": "https://youtube.com/shorts/5huVMRQUm7I", "臨江夜市": "https://youtube.com/shorts/5huVMRQUm7I", "華西": "https://youtube.com/shorts/cYBNs-qSeFw", "華西夜市": "https://youtube.com/shorts/cYBNs-qSeFw", "公館": "https://youtube.com/shorts/T8bVNN0nUXE", "公館夜市": "https://youtube.com/shorts/T8bVNN0nUXE", "景美": "https://youtube.com/shorts/VcGnmHO56HQ", "景美夜市": "https://youtube.com/shorts/VcGnmHO56HQ", "延三": "https://youtube.com/shorts/2cvmh0HlOwo", "延三夜市": "https://youtube.com/shorts/2cvmh0HlOwo", "樂華": "https://youtube.com/shorts/ncRFGSb65E4", "樂華夜市": "https://youtube.com/shorts/ncRFGSb65E4", "三和": "https://youtube.com/shorts/VFxRwNBpKpw", "三和夜市": "https://youtube.com/shorts/VFxRwNBpKpw", "Y區台北地下街": "https://youtube.com/shorts/vCcRoTsDta8", "R區中山地下街": "https://youtube.com/shorts/XbTZsOty_Hk", "Z區站前地下街": "https://youtube.com/shorts/DcsYgYSP4cU", "K區東森廣場": "https://youtube.com/shorts/nLrNeP14Crg", "東區地下街": "https://youtube.com/shorts/Mpgi0LY75Tw", "信義天廊": "https://youtube.com/shorts/7EnfUK9Dm8M", "南港CITYLINK": "https://youtube.com/shorts/4uQICpJ4BkE", "板橋新站": "https://youtube.com/shorts/GYYiXUfEcAA", "華西街": "https://youtube.com/shorts/cYBNs-qSeFw", "華西街夜市": "https://youtube.com/shorts/cYBNs-qSeFw", "大湖公園": "https://youtube.com/shorts/xwZ4SvJYZRw", "淡水河環騎": "https://youtube.com/shorts/37UXBhCB8Ow", "基隆河線": "https://youtube.com/shorts/918AtZUyu0A", "社子島環騎": "https://youtube.com/shorts/bcDfwAGw8Dc", "大稻埕・社子島": "https://youtube.com/shorts/MZSvkVA8A0c", "新店景美線": "https://youtube.com/shorts/n1PLDdPU6AQ", "淡水沙崙線": "https://youtube.com/shorts/MyVsLRUjkE8", "大直・南港": "https://youtube.com/shorts/fru0eCZaEJ0", "公館・中永和": "https://youtube.com/shorts/vOyuCPufPMM", "關渡・台北橋": "https://youtube.com/shorts/5X6LtbkGksY", "松山・五堵": "https://youtube.com/shorts/sF_AnGtZmlU", "大安森林公園": "https://youtube.com/shorts/K-XaKVRm0JI", "四四南村": "https://youtube.com/shorts/tKtAZQOS2sw", "圓山花博公園": "https://youtube.com/shorts/c_qsqfiiyKs", "華山1914": "https://youtube.com/shorts/migAXtjPVvE", "松山文創園區": "https://youtube.com/shorts/x93-vXnKiwM", "關渡稻海": "https://youtube.com/shorts/opUiKmyvrX0", "雙溪河濱公園": "https://youtube.com/shorts/NdF447l6bis", "新北大都會公園": "https://youtube.com/shorts/4Dv4U_busvU", "中正紀念堂": "https://youtube.com/shorts/W7LvOTr9yvs", "饒河街": "https://youtube.com/shorts/1c0V1D4gp3g", "饒河街夜市": "https://youtube.com/shorts/1c0V1D4gp3g", "臨江街": "https://youtube.com/shorts/5huVMRQUm7I", "臨江街夜市": "https://youtube.com/shorts/5huVMRQUm7I", "Y區 台北地下街": "https://youtube.com/shorts/vCcRoTsDta8", "R區 中山地下街": "https://youtube.com/shorts/XbTZsOty_Hk", "Z區 站前地下街": "https://youtube.com/shorts/DcsYgYSP4cU", "K區 東森廣場": "https://youtube.com/shorts/nLrNeP14Crg", "南港 CITYLINK": "https://youtube.com/shorts/4uQICpJ4BkE"};
@@ -978,7 +978,7 @@ function dedupShouldCount(kind, name, dateStr){
 function sendClickCount(name){
   if(!name) return false;
   if(!dedupShouldCount("click", name)) return false;
-  var url = BACKEND_URL + "?action=gameClick&"+TEST_Q+"&ver=v33&name=" + encodeURIComponent(name);
+  var url = BACKEND_URL + "?action=gameClick&"+TEST_Q+"&ver=v34&name=" + encodeURIComponent(name);
   try{
     if(window.fetch){
       fetch(url, { method:"GET", mode:"no-cors", keepalive:true }).catch(function(){});
@@ -990,7 +990,7 @@ function sendClickCount(name){
 }
 function fetchDraw(series){
   var excl = historyArr.map(function(h){ return h.item.name; }).join(",");
-  var url = BACKEND_URL + "?action=gameDraw2&"+TEST_Q+"&ver=v33&series=" + encodeURIComponent(series || "all") + (excl ? "&exclude=" + encodeURIComponent(excl) : "");
+  var url = BACKEND_URL + "?action=gameDraw2&"+TEST_Q+"&ver=v34&series=" + encodeURIComponent(series || "all") + (excl ? "&exclude=" + encodeURIComponent(excl) : "");
   var started = Date.now();
   var p;
   if(window.fetch){
@@ -1267,7 +1267,7 @@ function sendAccept(item){
   if(!item || !item.token || acceptedToken===item.token) return;
   acceptedToken=item.token;
    /* 已計過：不重送，結果照常顯示 */
-  var url=BACKEND_URL+"?action=gameAccept2&"+TEST_Q+"&ver=v33&token="+encodeURIComponent(item.token);
+  var url=BACKEND_URL+"?action=gameAccept2&"+TEST_Q+"&ver=v34&token="+encodeURIComponent(item.token);
   jsonpDraw(url).then(function(j){
     if(j && j.ok){ item.totalCount=j.totalCount; item.todayCount=j.todayCount; renderCount(item); }
   }).catch(function(){});
