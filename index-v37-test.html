@@ -5,7 +5,7 @@
 <p>紅站借、橘站還，各得5元騎乘券（官方機制，06:00–24:00）。僅供網路資訊參考，依現場與官方App為準；新北市站點未涵蓋。</p>
 <!-- 品管修正：範圍按鍵標示目前選擇 -->
 <button id=r500 aria-pressed=true onclick="setRange(500)">500m</button><button id=r1000 aria-pressed=false onclick="setRange(1000)">1km</button>
-<button onclick="load()">更新即時站點</button><div id=status>定位中…（8秒未回應請自選站）</div><div class=card>開啟定位：請允許瀏覽器定位權限（網址列鎖頭→位置→允許），或自選50處／捷運站：<select id=stationSel onchange="pickStation()"><option value="">請選擇</option><option value="25.033,121.565">台北101／世貿站</option><option value="25.0478,121.517">台北車站</option><option value="25.0421,121.5083">西門站</option><option value="25.052,121.544">南京復興站</option><option value="25.041,121.535">忠孝復興站</option></select>（50處全名單整合時補齊）</div>
+<button onclick="locate()">取得我的位置</button><button onclick="load()">更新即時站點</button><div id=status>定位中…（8秒未回應請自選站）</div><div class=card>開啟定位：請允許瀏覽器定位權限（網址列鎖頭→位置→允許），或自選50處／捷運站：<select id=stationSel onchange="pickStation()"><option value="">請選擇</option><option value="25.033,121.565">台北101／世貿站</option><option value="25.0478,121.517">台北車站</option><option value="25.0421,121.5083">西門站</option><option value="25.052,121.544">南京復興站</option><option value="25.041,121.535">忠孝復興站</option></select>（50處全名單整合時補齊）</div>
 <!-- 品管修正：定位拒絕不假造位置，改由使用者手動選地點或輸入座標 -->
 <div class=card>定位未授權或無法定位時，可手動選擇查詢地點：
 <button onclick="setPos(25.033,121.565,'台北101附近')">台北101附近</button><button onclick="setPos(25.0478,121.517,'台北車站附近')">台北車站附近</button><button onclick="setPos(25.0421,121.5083,'西門町附近')">西門町附近</button><br>
@@ -40,5 +40,6 @@ function addKm(){const v=+km.value;if(!isFinite(v)||v<=0){mile.textContent='請�
 function showAnomaly(){anomalyGuide.textContent=anomaly.value?`「${anomaly.value}」：請開啟YouBike官方App會員管理依官方步驟通報，或聯絡官方客服；本頁不代通報、不收集車號。`:''}
 mile.textContent=`累積約${(+localStorage.ubikeKm||0).toFixed(1)}公里（本機紀錄）`;
 // 品管修正：定位拒絕或逾時不自動代入示範位置
-load();setTimeout(()=>{if(!pos)status.textContent='定位逾時，請自選站或手動選地點'},8500);navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];posLabel='目前位置';load()},()=>{status.textContent='定位未授權，請手動選擇查詢地點或輸入座標';load()},{timeout:8000});
+function locate(){if(!navigator.geolocation){status.textContent='此瀏覽器不支援定位，請自選站';return}status.textContent='定位中，請允許定位權限…';navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];posLabel='目前位置（精度約'+Math.round(p.coords.accuracy)+'公尺）';if(data.length)render();else load()},e=>{status.textContent='定位失敗：'+({1:'權限被拒，請到瀏覽器網站設定允許位置後再按取得我的位置',2:'目前無法取得位置，請開GPS或自選站',3:'定位逾時，請到戶外再按一次或自選站'}[e.code]||e.message)}, {enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+load();
 </script>
