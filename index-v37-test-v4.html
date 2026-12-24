@@ -1,0 +1,44 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Ubike友愛接力 v3.7 測試版（品管修正版）</title>
+<style>body{font-family:system-ui;margin:16px;line-height:1.5;background:#fff8f0;color:#263238}h1{color:#bf360c}.card{background:#fff;box-shadow:0 2px 8px #0002}button{padding:8px 14px;margin:4px}button[aria-pressed=true]{font-weight:700;border:2px solid #333}.card{border:1px solid #ccc;border-radius:12px;padding:12px;margin:10px 0}.red{color:#b71c1c}.orange{color:#e65100}</style>
+<h1>Ubike友愛接力 v3.7 測試版</h1>
+<p>紅站借、橘站還，各得5元騎乘券（官方機制，06:00–24:00）。僅供網路資訊參考，依現場與官方App為準；新北市站點未涵蓋。</p>
+<!-- 品管修正：範圍按鍵標示目前選擇 -->
+<button id=r500 aria-pressed=true onclick="setRange(500)">500m</button><button id=r1000 aria-pressed=false onclick="setRange(1000)">1km</button>
+<button onclick="load()">更新即時站點</button><div id=status>定位中…（8秒未回應請自選站）</div><div class=card>開啟定位：請允許瀏覽器定位權限（網址列鎖頭→位置→允許），或自選50處／捷運站：<select id=stationSel onchange="pickStation()"><option value="">請選擇</option><option value="25.033,121.565">台北101／世貿站</option><option value="25.0478,121.517">台北車站</option><option value="25.0421,121.5083">西門站</option><option value="25.052,121.544">南京復興站</option><option value="25.041,121.535">忠孝復興站</option></select>（50處全名單整合時補齊）</div>
+<!-- 品管修正：定位拒絕不假造位置，改由使用者手動選地點或輸入座標 -->
+<div class=card>定位未授權或無法定位時，可手動選擇查詢地點：
+<button onclick="setPos(25.033,121.565,'台北101附近')">台北101附近</button><button onclick="setPos(25.0478,121.517,'台北車站附近')">台北車站附近</button><button onclick="setPos(25.0421,121.5083,'西門町附近')">西門町附近</button><br>
+緯度<input id=lat type=number step=any> 經度<input id=lng type=number step=any><button onclick="setManual()">以輸入座標查詢</button></div>
+<div class=card><h2 class=red>附近紅站（滿站，借車空位）</h2><div id=red></div></div>
+<div class=card><h2 class=orange>附近橘站（空站，還車補位）</h2><div id=orange></div></div>
+<div class=card><h2>里程累積（本機）</h2><input id=km type=number step=0.1 min=0 placeholder="本次公里"><button onclick="addKm()">加入累積</button><div id=mile></div><p>里程累積依官網計算方式及特定站別進行估算，僅供參考，實際以官方紀錄為準。</p></div>
+<!-- 品管修正：清籃提醒標待核可；異常加類型選擇與安全提示，只導引不代通報 -->
+<div class=card>借還車時順手帶走車籃垃圾。（文案待核可）<br>
+異常類型：<select id=anomaly onchange="showAnomaly()"><option value="">請選擇</option><option>無車可借</option><option>無位可還</option><option>車輛損壞</option><option>車籃垃圾</option></select><div id=anomalyGuide></div>
+緊急狀況請先確保人身安全。異常請用YouBike官方App會員管理或客服通報，本頁只導引不代通報、不收集車號。</div>
+<script>
+let range=500,pos=null,data=[],posLabel='';
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setRange(r){range=r;r500.setAttribute('aria-pressed',r===500);r1000.setAttribute('aria-pressed',r===1000);render()}
+function setPos(a,b,label){pos=[a,b];posLabel=label;if(data.length)render();else load()}
+function setManual(){const a=+lat.value,b=+lng.value;if(!isFinite(a)||!isFinite(b)||a<-90||a>90||b<-180||b>180){status.textContent='座標格式不正確，請重新輸入';return}setPos(a,b,'輸入座標')}
+function dist(a,b,c,d){const R=6371000,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;const h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+// 品管修正：檢查 HTTP 狀態與資料時間，過期（逾15分鐘）或讀取失敗時清空清單不顯示舊資料
+async function load(){status.textContent='讀取臺北市即時資料…';try{const r=await fetch('https://tcgbusfs.blob.core.windows.net/dotapp/youbike/v2/youbike_immediate.json',{cache:'no-store'});if(!r.ok)throw new Error(r.status);const d=await r.json();if(!Array.isArray(d)||!d.length)throw new Error('empty');
+const times=d.map(x=>Date.parse(String(x.infoTime||'').replace(' ','T')+'+08:00')).filter(isFinite);/* infoTime 為臺北時間，明確標時區避免裝置時區誤判過期 */const newest=times.length?Math.max(...times):NaN;
+if(!isFinite(newest)||Date.now()-newest>15*60*1000){data=[];red.innerHTML='';orange.innerHTML='';status.textContent='資料已過期，暫不顯示，請稍後再試或看官方App';return}
+data=d;fillStations();render()}catch(e){data=[];red.innerHTML='';orange.innerHTML='';status.textContent='資料讀取失敗，請稍後再試或看官方App'}}
+function list(el,rows){el.innerHTML=rows.length?rows.map(x=>`<p>${esc(x.sna.replace('YouBike2.0_',''))}｜可借${+x.available_rent_bikes}｜可還${+x.available_return_bikes}｜約${Math.round(x.d)}公尺 <a target=_blank rel=noopener href="https://www.google.com/maps/dir/?api=1&destination=${+x.latitude},${+x.longitude}">導航</a></p>`).join(''):'此範圍內目前沒有'}
+function fillStations(){}function pickStation(){const v=stationSel.value.split(',');if(v.length===2)setPos(+v[0],+v[1],stationSel.options[stationSel.selectedIndex].text)}function render(){if(!pos){status.textContent='尚未取得位置，請允許定位或手動選擇查詢地點';return}if(!data.length)return;
+const rows=data.filter(x=>String(x.act)==='1'&&!(+x.available_rent_bikes===0&&+x.available_return_bikes===0)).map(x=>({...x,d:dist(pos[0],pos[1],+x.latitude,+x.longitude)})).filter(x=>x.d<=range).sort((a,b)=>a.d-b.d);
+list(red,rows.filter(x=>+x.available_return_bikes===0).slice(0,5));list(orange,rows.filter(x=>+x.available_rent_bikes===0).slice(0,5));
+const t=data.map(x=>x.infoTime).filter(Boolean).sort().pop()||'';
+status.textContent=`${posLabel?posLabel+'｜':''}範圍${range}m｜資料時間${t}｜附近站${rows.length}站`}
+// 品管修正：里程只接受正數
+function addKm(){const v=+km.value;if(!isFinite(v)||v<=0){mile.textContent='請輸入大於0的本次公里數';return}const t=+(localStorage.ubikeKm||0)+v;localStorage.ubikeKm=t;km.value='';mile.textContent=`累積約${t.toFixed(1)}公里（本機紀錄；依官網計算方式及特定站別估算，僅供參考）`}
+function showAnomaly(){anomalyGuide.textContent=anomaly.value?`「${anomaly.value}」：請開啟YouBike官方App會員管理依官方步驟通報，或聯絡官方客服；本頁不代通報、不收集車號。`:''}
+mile.textContent=`累積約${(+localStorage.ubikeKm||0).toFixed(1)}公里（本機紀錄）`;
+// 品管修正：定位拒絕或逾時不自動代入示範位置
+load();setTimeout(()=>{if(!pos)status.textContent='定位逾時，請自選站或手動選地點'},8500);navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];posLabel='目前位置';load()},()=>{status.textContent='定位未授權，請手動選擇查詢地點或輸入座標';load()},{timeout:8000});
+</script>
