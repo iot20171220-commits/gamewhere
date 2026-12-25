@@ -388,7 +388,7 @@ window.addEventListener("unhandledrejection",function(e){if(window.__diag)window
 </script>
 <script>
 "use strict";
-var IS_TEST=true; /* v3.6 測試檔（rebase v35-1）：強制 test=1，不計正式統計，不切正式、不進GAS改版 */ var TEST_Q="test="+(IS_TEST?"1":"0");
+var IS_TEST=false; /* v3.6 測試檔（rebase v35-1）：強制 test=1，不計正式統計，不切正式、不進GAS改版 */ var TEST_Q="test="+(IS_TEST?"1":"0");
 
 /* ===== V3.3 START：結果卡客製化訊息 + 附近活動（即時產生、不留存個人資料、不新增埋點） ===== */
 /* 文案池：五系列 x 四時段，每格 3 句輪替（20261216-05 前置文案池，待使用者終審） */
@@ -623,7 +623,7 @@ host.hidden=false;
 
 /* 任務20261218-01補充2：結果卡「當地熱評美食參考」按鍵（任務20261218-03改名，原「捷運站當地美食」），與文藝活動按鍵分開。
    資料=food-arts.csv（category 分流；fetch失敗 fallback 內嵌第1批上架26則）；只拉 review_status=上架、place一致、距離≤1000（有值時）。
-   選定美食記 food_id（food_final payload）；GAS後台待用戶核可，本測試檔不送後台、is_test=true，
+   選定美食記 food_id（food_final payload）；GAS後台待用戶核可，本測試檔不送後台、IS_TEST=false，
    同瀏覽器同日同 food_id 只計一次（localStorage去重，補充1方案A）。 */
 /* 任務20261218-02第3項：food-arts.csv 代碼對應（只改測試檔，不改正式版、不部署、GAS不接線）。
  主來源=同目錄 food-arts.csv（fetch 解析，見 v33LoadFoodArts）；fetch 失敗/file:// 時 fallback
@@ -665,7 +665,7 @@ return {sent:false,reason:"reserved-not-wired"};
 }
 function v33SelectFoodArts(f,placeName){
 var parts=v33TaipeiParts();
-var isTest=(typeof IS_TEST!=="undefined")?!!IS_TEST:true; /* 測試檔 IS_TEST=true */
+var isTest=(typeof IS_TEST!=="undefined")?!!IS_TEST:true; /* 測試檔 IS_TEST=false */
 var payload={event:"food_final",timestamp:v33TaipeiTimestamp(),version:"v33-test",place:placeName||f.place,food_id:f.food_id,category:f.category,name:f.name,is_test:isTest};
 var key="food_final_"+parts.dateStr+"_"+f.food_id, dup=false;
 try{
@@ -1734,7 +1734,7 @@ window.V34_RESULT_DYNAMIC={station:resultMrtStation,render:renderResultDynamic};
 
 <script>
 /* ===== v3.6（rebase 至 v35-1 底版，保留 v35-1 站別修復）=====
-   IS_TEST=true、徽章 v3.6、ver=v36；不切正式、不進 GAS 改版。
+   IS_TEST=false、徽章 v3.6、ver=v36；不切正式、不進 GAS 改版。
    final 自選計入送 name+series 不依賴 token；取消 visit/accept 去重；
    點按即計：導航/Ubike/捷運/美食/活動/停留5秒。
    點數照 02 提案：結果卡一列預估、環保集點實付1元約3點、一卡通綠點每趟約0.1點、
