@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Ubike友愛接力 v3.7 測試版（定位修正版 v7-loc20261226）</title>
+<link rel="icon" href="data:,">
+<style>
+body{font-family:system-ui;margin:16px;line-height:1.5;background:#fff8f0;color:#263238}
+h1{color:#bf360c}
+.card{background:#fff;box-shadow:0 2px 8px #0002;border:1px solid #ccc;border-radius:12px;padding:12px;margin:10px 0}
+button,select,input{font-size:16px;min-height:44px}
+button{padding:8px 14px;margin:4px}
+select{max-width:100%}
+button[aria-pressed=true]{font-weight:700;border:2px solid #333}
+.red{color:#b71c1c}
+.orange{color:#e65100}
+.notice{background:#e3f2fd;border:1px solid #64b5f6;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:16px;color:#102a43}
+.diag{background:#f5f7fa;border:1px solid #90a4ae;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:16px;color:#263238}
+.diag.ok{background:#eef7ee;border-color:#2e7d32}
+.diag.err{background:#fdf2f2;border-color:#c62828}
+.diag.warn{background:#fff8e1;border-color:#ef6c00}
+.diag-title{font-weight:700;margin-bottom:4px}
+.diag-row{margin:2px 0}
+#status{font-weight:600;margin:6px 0}
+</style>
+</head>
+<body>
+<h1>Ubike友愛接力 v3.7 測試版</h1>
+<p>紅站借、橘站還，各得5元騎乘券（官方機制，06:00–24:00）。僅供網路資訊參考，依現場與官方App為準；新北市站點未涵蓋。</p>
+<!-- T004 定位用途預告：按下「取得我的位置」才啟動，僅於本機查詢附近站點、不上傳位置 -->
+<div id=locNotice class=notice>定位用途說明：本頁僅於您的裝置本機查詢附近 500m／1km 站點，<strong>不會上傳您的位置</strong>。按下「取得我的位置」後才會啟動定位。</div>
+<!-- 品管修正：範圍按鍵標示目前選擇 -->
+<button id=r500 aria-pressed=true onclick="setRange(500)">500m</button><button id=r1000 aria-pressed=false onclick="setRange(1000)">1km</button>
+<button id=btnLocate onclick="locate()">取得我的位置</button><button id=btnLoad onclick="load()">更新即時站點</button>
+<div id=status>請按「取得我的位置」或自選50處／捷運站</div>
+<!-- T004 獨立診斷區：只由定位與權限診斷模組更新，不被資料載入、切換範圍或自選站點覆寫 -->
+<div id=diag class=diag role=status aria-live=polite>
+<div id=diagPhase class=diag-title>診斷：尚未啟動定位（按下「取得我的位置」才會啟動）</div>
+<div id=diagSupport class=diag-row>瀏覽器支援：檢查中…</div>
+<div id=diagSecure class=diag-row>安全連線：檢查中…</div>
+<div id=diagPerm class=diag-row>權限狀態：檢查中…</div>
+<div id=diagCode class=diag-row>錯誤代碼：無</div>
+<div id=diagReason class=diag-row>說明：可直接按「取得我的位置」，或改用下方自選50處／捷運站。</div>
+<div id=diagHint class=diag-row></div>
+</div>
+<div class=card>開啟定位：請允許瀏覽器定位權限（網址列鎖頭→位置→允許），或自選50處／捷運站：<select id=stationSel onchange="pickStation()"><option value="">請選擇50處／捷運站</option><optgroup label="新手郊山"><option value="25.03222,121.56974">象山（象山站2號出口）</option><option value="25.08388,121.52535">劍潭山（劍潭站2號出口）</option><option value="25.04437,121.58133">虎山（廣慈/奉天宮站1號出口）</option><option value="25.084751813542,121.555090270105">劍南山（劍南路站1號出口）</option><option value="25.11451,121.51567">軍艦岩（石牌站1號出口）</option><option value="24.99366,121.54124">仙跡岩（景美站1號出口）</option><option value="25.10364,121.52219">芝山岩（芝山站1號出口）</option><option value="25.0181,121.55929">福州山（麟光站1號出口）</option><option value="25.13149,121.47365">忠義山（忠義站）</option><option disabled>小獅山（新北站點未涵蓋）</option><option disabled>和美山（新北站點未涵蓋）</option><option value="25.00467,121.55684">辛亥環線（辛亥站）</option></optgroup><optgroup label="迎風小騎"><option value="25.05915,121.51033">淡水河環騎（大稻埕碼頭(北門站3號出口)）</option><option value="25.04987,121.57785">基隆河線（松山站）</option><option value="25.08388,121.52535">社子島環騎（劍潭站）</option><option value="25.04991,121.5104">大稻埕・社子島（北門站3號出口）</option><option value="24.99366,121.54124">新店景美線（景美站）</option><option disabled>淡水沙崙線（新北站點未涵蓋）</option><option value="25.07923,121.5473">大直・南港（大直站）</option><option value="25.01491,121.53438">公館・中永和（公館站2號出口）</option><option value="25.12397,121.46712">關渡・台北橋（關渡站1號出口）</option><option value="25.04987,121.57785">松山・五堵（松山站）</option></optgroup><optgroup label="城市漫游散策"><option value="25.04821,121.51903">Y區台北地下街（台北車站M區/Y區）</option><option value="25.05296,121.51938">R區中山地下街（中山站）</option><option value="25.04821,121.51903">Z區站前地下街（台北車站Z區）</option><option value="25.04821,121.51903">K區東森廣場（台北車站K區）</option><option value="25.04035,121.5436">東區地下街（忠孝復興站）</option><option value="25.04084,121.56789">信義天廊（市政府站）</option><option value="25.05469,121.61669">南港CITYLINK（南港站）</option><option disabled>板橋新站（新北站點未涵蓋）</option></optgroup><optgroup label="捷運草坪"><option value="25.03332,121.53435">大安森林公園（大安森林公園站）</option><option value="25.03275,121.56337">四四南村（台北101/世貿站2號出口）</option><option value="25.07133,121.52024">圓山花博公園（圓山站1號出口）</option><option value="25.04091,121.53295">華山1914（忠孝新生站1號出口）</option><option value="25.04122,121.55745">松山文創園區（國父紀念館站5號出口）</option><option value="25.13149,121.47365">關渡稻海（忠義站）</option><option value="25.09343,121.52642">雙溪河濱公園（士林站）</option><option value="25.08395,121.60185">大湖公園（大湖公園站）</option><option disabled>新北大都會公園（新北站點未涵蓋）</option><option value="25.03239,121.51866">中正紀念堂（中正紀念堂站5號出口）</option></optgroup><optgroup label="捷運夜市"><option value="25.08388,121.52535">士林（劍潭站1號出口）</option><option value="25.04987,121.57785">饒河（松山站5號出口）</option><option value="25.05826,121.52063">寧夏（雙連站1號出口）</option><option value="25.03304,121.55171">臨江（信義安和站）</option><option value="25.03535,121.49938">華西（龍山寺站）</option><option value="25.01491,121.53438">公館（公館站）</option><option value="24.99366,121.54124">景美（景美站）</option><option value="25.06314,121.51308">延三（大橋頭站）</option><option disabled>樂華（新北站點未涵蓋）</option><option disabled>三和（新北站點未涵蓋）</option></optgroup></select></div>
+<!-- 品管修正：定位拒絕不假造位置，改由使用者手動選地點或輸入座標 -->
+<div class=card>定位未授權或無法定位時，可手動選擇查詢地點：
+<button onclick="setPos(25.033,121.565,'台北101附近')">台北101附近</button><button onclick="setPos(25.0478,121.517,'台北車站附近')">台北車站附近</button><button onclick="setPos(25.0421,121.5083,'西門町附近')">西門町附近</button><br>
+緯度<input id=lat type=number step=any> 經度<input id=lng type=number step=any><button onclick="setManual()">以輸入座標查詢</button></div>
+<div class=card><h2 class=red>附近紅站（滿站，借車空位）</h2><div id=red></div></div>
+<div class=card><h2 class=orange>附近橘站（空站，還車補位）</h2><div id=orange></div></div>
+<div class=card><h2>里程累積（本機）</h2><input id=km type=number step=0.1 min=0 placeholder="本次公里"><button onclick="addKm()">加入累積</button><div id=mile></div><p>里程累積依官網計算方式及特定站別進行估算，僅供參考，實際以官方紀錄為準。</p></div>
+<!-- 品管修正：清籃提醒標待核可；異常加類型選擇與安全提示，只導引不代通報 -->
+<div class=card>借還車時順手帶走車籃垃圾。（文案待核可）<br>
+異常類型：<select id=anomaly onchange="showAnomaly()"><option value="">請選擇</option><option>無車可借</option><option>無位可還</option><option>車輛損壞</option><option>車籃垃圾</option></select><div id=anomalyGuide></div>
+緊急狀況請先確保人身安全。異常請用YouBike官方App會員管理或客服通報，本頁只導引不代通報、不收集車號。</div>
+<script>
+let range=500,pos=null,data=[],posLabel='',locReqId=0,permSeq=0;
+const store={get(){try{return +localStorage.ubikeKm||0}catch(e){return 0}},set(v){try{localStorage.ubikeKm=v}catch(e){}}};
+// T004 獨立診斷狀態：permission 更新僅刷新 permText，不覆寫 user action 留下的錯誤代碼與白話原因
+const diagState={
+  tone:'',
+  phase:'尚未啟動定位（按下「取得我的位置」才會啟動）',
+  support:false,
+  secure:false,
+  perm:'checking',
+  permDetail:'',
+  code:'無',
+  reason:'可直接按「取得我的位置」（僅查附近站、不上傳位置），或改用下方自選50處／捷運站。',
+  hint:'',
+  hasResult:false
+};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function isSecureForGeo(){
+  if(typeof window!=='undefined'&&window.isSecureContext===false)return false;
+  if(typeof window!=='undefined'&&window.isSecureContext===true)return true;
+  if(typeof location!=='undefined'){
+    const p=location.protocol||'',h=location.hostname||'';
+    if(p==='https:')return true;
+    if(p==='http:'&&/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h))return true;
+    if(p==='http:'||p==='file:')return false;
+  }
+  return true;
+}
+function fmtPerm(state,detail){
+  const map={
+    granted:'已允許（granted）',
+    prompt:'尚未決定／詢問時授權（prompt）',
+    denied:'已拒絕（denied）',
+    unsupported:'瀏覽器不支援權限查詢',
+    error:'無法查詢權限狀態',
+    checking:'查詢中…'
+  };
+  return (map[state]||state||'未知')+(detail?'（'+detail+'）':'');
+}
+function renderDiag(){
+  const d=document.getElementById('diag');
+  if(!d)return;
+  d.className='diag'+(diagState.tone?' '+diagState.tone:'');
+  const set=(id,txt)=>{const el=document.getElementById(id);if(el)el.textContent=txt};
+  set('diagPhase','診斷：'+diagState.phase);
+  set('diagSupport','瀏覽器支援：'+(diagState.support?'支援（navigator.geolocation 可用）':'不支援（缺少 navigator.geolocation）'));
+  set('diagSecure','安全連線：'+(diagState.secure?'是（HTTPS 或本機 localhost）':'否（非 HTTPS，瀏覽器會封鎖定位）'));
+  set('diagPerm','權限狀態：'+fmtPerm(diagState.perm,diagState.permDetail));
+  set('diagCode','錯誤代碼：'+diagState.code);
+  set('diagReason','白話原因／結果：'+diagState.reason);
+  set('diagHint',diagState.hint?'開啟／處理方法：'+diagState.hint:'');
+}
+function refreshEnvDiag(allowToneUpdate){
+  diagState.support=!!(typeof navigator!=='undefined'&&navigator.geolocation);
+  diagState.secure=isSecureForGeo();
+  if(allowToneUpdate&&!diagState.hasResult){
+    if(!diagState.secure){
+      diagState.tone='warn';
+      diagState.phase='目前非 HTTPS，定位功能會被瀏覽器封鎖';
+      diagState.code='NO_HTTPS';
+      diagState.reason='目前頁面並非安全連線（非 HTTPS 或 localhost），按下定位時瀏覽器不會允許取得位置。';
+      diagState.hint='請改以 https:// 網址開啟此測試頁，或暫時使用下方自選50處／捷運站。';
+    }else if(!diagState.support){
+      diagState.tone='err';
+      diagState.phase='此瀏覽器不支援定位';
+      diagState.code='UNSUPPORTED';
+      diagState.reason='此瀏覽器未提供定位功能（navigator.geolocation）。';
+      diagState.hint='請改用新版 Chrome／Safari／Edge／Firefox，或直接使用下方自選50處／捷運站。';
+    }
+  }
+  renderDiag();
+}
+function queryPermState(opts){
+  const o=opts||{};
+  const mySeq=++permSeq;
+  if(typeof navigator==='undefined'||!navigator.permissions||!navigator.permissions.query){
+    diagState.perm='unsupported';
+    diagState.permDetail='';
+    renderDiag();
+    return Promise.resolve('unsupported');
+  }
+  return navigator.permissions.query({name:'geolocation'}).then(p=>{
+    if(mySeq===permSeq){
+      diagState.perm=p.state||'error';
+      diagState.permDetail='';
+      renderDiag();
+    }
+    if(o.bindChange&&!queryPermState._bound){
+      queryPermState._bound=true;
+      p.onchange=()=>{
+        // 只更新權限狀態欄位，絕不覆寫已顯示的定位結果、錯誤代碼與白話原因
+        permSeq++;
+        diagState.perm=p.state||'error';
+        diagState.permDetail='權限已變更';
+        renderDiag();
+      };
+    }
+    return diagState.perm;
+  }).catch(e=>{
+    if(mySeq===permSeq){
+      diagState.perm='error';
+      diagState.permDetail=e&&e.name?e.name:'';
+      renderDiag();
+    }
+    return 'error';
+  });
+}
+function byId(id){return document.getElementById(id)}
+function setStatus(txt){const el=byId('status');if(el)el.textContent=txt}
+function keepNote(){
+  return pos?' 已保留目前「'+(posLabel||'已選位置')+'」的查詢結果。':' 可改用下方自選50處／捷運站。';
+}
+function setRange(r){range=r;byId('r500').setAttribute('aria-pressed',r===500);byId('r1000').setAttribute('aria-pressed',r===1000);render()}
+function setPos(a,b,label){pos=[a,b];posLabel=label;if(data.length)render();else load()}
+function setManual(){const a=+byId('lat').value,b=+byId('lng').value;if(!isFinite(a)||!isFinite(b)||a<-90||a>90||b<-180||b>180){setStatus('座標格式不正確，請重新輸入');return}setPos(a,b,'輸入座標')}
+function dist(a,b,c,d){const R=6371000,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;const h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+// 品管修正：檢查 HTTP 狀態與資料時間，過期（逾15分鐘）或讀取失敗時清空清單不顯示舊資料
+async function load(){setStatus('讀取臺北市即時資料…');try{const r=await fetch('https://tcgbusfs.blob.core.windows.net/dotapp/youbike/v2/youbike_immediate.json',{cache:'no-store'});if(!r.ok)throw new Error(r.status);const d=await r.json();if(!Array.isArray(d)||!d.length)throw new Error('empty');
+const times=d.map(x=>Date.parse(String(x.infoTime||'').replace(' ','T')+'+08:00')).filter(isFinite);/* infoTime 為臺北時間，明確標時區避免裝置時區誤判過期 */const newest=times.length?Math.max(...times):NaN;
+if(!isFinite(newest)||Date.now()-newest>15*60*1000){data=[];byId('red').innerHTML='';byId('orange').innerHTML='';setStatus('資料已過期，暫不顯示，請稍後再試或看官方App');return}
+data=d;fillStations();render()}catch(e){data=[];byId('red').innerHTML='';byId('orange').innerHTML='';setStatus('資料讀取失敗，請稍後再試或看官方App')}}
+function list(el,rows){el.innerHTML=rows.length?rows.map(x=>`<p>${esc(x.sna.replace('YouBike2.0_',''))}｜可借${+x.available_rent_bikes}｜可還${+x.available_return_bikes}｜約${Math.round(x.d)}公尺 <a target=_blank rel=noopener href="https://www.google.com/maps/dir/?api=1&destination=${+x.latitude},${+x.longitude}">導航</a></p>`).join(''):'此範圍內目前沒有'}
+function fillStations(){}
+function pickStation(){const sel=byId('stationSel');const v=sel.value.split(',');if(v.length===2)setPos(+v[0],+v[1],sel.options[sel.selectedIndex].text)}
+function render(){if(!pos){setStatus('請按「取得我的位置」或自選50處／捷運站');return}if(!data.length)return;
+const near=data.filter(x=>String(x.act)==='1').map(x=>({...x,d:dist(pos[0],pos[1],+x.latitude,+x.longitude)})).filter(x=>x.d<=range).sort((a,b)=>a.d-b.d);const rows=near.filter(x=>!(+x.available_rent_bikes===0&&+x.available_return_bikes===0));
+list(byId('red'),rows.filter(x=>+x.available_return_bikes===0).slice(0,5));list(byId('orange'),rows.filter(x=>+x.available_rent_bikes===0).slice(0,5));
+const t=data.map(x=>x.infoTime).filter(Boolean).sort().pop()||'';
+setStatus(`${posLabel?posLabel+'｜':''}範圍${range}m｜資料時間${t}｜附近站${near.length}站`)}
+// 品管修正：里程只接受正數
+function addKm(){const kmEl=byId('km'),mileEl=byId('mile');const v=+kmEl.value;if(!isFinite(v)||v<=0){mileEl.textContent='請輸入大於0的本次公里數';return}const t=store.get()+v;store.set(t);kmEl.value='';mileEl.textContent=`累積約${t.toFixed(1)}公里（本機紀錄；依官網計算方式及特定站別估算，僅供參考）`}
+function showAnomaly(){const a=byId('anomaly'),g=byId('anomalyGuide');g.textContent=a.value?`「${a.value}」：請開啟YouBike官方App會員管理依官方步驟通報，或聯絡官方客服；本頁不代通報、不收集車號。`:''}
+byId('mile').textContent=`累積約${store.get().toFixed(1)}公里（本機紀錄）`;
+// T004 定位與完整診斷：不自動啟動、成功顯示精度並查站、失敗顯示錯誤碼/白話原因/開啟方法且保留自選50處結果
+function locate(){
+  const reqId=++locReqId;
+  diagState.hasResult=true;
+  diagState.support=!!(typeof navigator!=='undefined'&&navigator.geolocation);
+  diagState.secure=isSecureForGeo();
+  if(!diagState.secure){
+    diagState.tone='err';
+    diagState.phase='無法定位（非安全連線 HTTPS）';
+    diagState.code='NO_HTTPS';
+    diagState.reason='目前頁面非 HTTPS（且非 localhost），瀏覽器基於安全限制不允許啟動定位。'+keepNote();
+    diagState.hint='請改用 https:// 網址開啟此測試頁，或暫時改用下方自選50處／捷運站。';
+    renderDiag();
+    queryPermState();
+    return;
+  }
+  if(!diagState.support){
+    diagState.tone='err';
+    diagState.phase='無法定位（瀏覽器不支援）';
+    diagState.code='UNSUPPORTED';
+    diagState.reason='此瀏覽器不支援定位功能（navigator.geolocation 不存在）。'+keepNote();
+    diagState.hint='請改用新版 Chrome／Safari／Edge／Firefox，或直接改用下方自選50處／捷運站。';
+    renderDiag();
+    return;
+  }
+  diagState.tone='warn';
+  diagState.phase='定位請求中…';
+  diagState.code='無';
+  diagState.reason='已送出定位請求（僅於本機查詢附近站點，不上傳位置）。若瀏覽器出現詢問視窗，請點選「允許」。';
+  diagState.hint='若未跳出詢問視窗，請檢查網址列左側圖示→位置權限是否設為「允許」。';
+  renderDiag();
+  queryPermState();
+  try{
+    navigator.geolocation.getCurrentPosition(p=>{
+      if(reqId!==locReqId)return;
+      const latVal=p&&p.coords?+p.coords.latitude:NaN;
+      const lngVal=p&&p.coords?+p.coords.longitude:NaN;
+      const accRaw=p&&p.coords?+p.coords.accuracy:NaN;
+      if(!isFinite(latVal)||!isFinite(lngVal)||latVal<-90||latVal>90||lngVal<-180||lngVal>180){
+        diagState.tone='err';
+        diagState.phase='定位失敗（座標異常）';
+        diagState.code='INVALID_COORDS';
+        diagState.reason='瀏覽器回傳的座標數值異常，未套用本次位置。'+keepNote();
+        diagState.hint='請再按一次「取得我的位置」，或改用下方自選50處／捷運站。';
+        renderDiag();
+        return;
+      }
+      const acc=isFinite(accRaw)?Math.round(accRaw):null;
+      pos=[latVal,lngVal];
+      posLabel=acc!==null?'目前位置（精度約'+acc+'公尺）':'目前位置';
+      diagState.tone='ok';
+      diagState.phase='定位成功';
+      permSeq++;
+      diagState.perm='granted';
+      diagState.permDetail='';
+      diagState.code='無';
+      diagState.reason='已取得目前位置'+(acc!==null?'（精度約 '+acc+' 公尺）':'')+'，座標僅留於本機查詢附近 500m／1km 紅橘站，不上傳。';
+      diagState.hint='可按上方 500m／1km 切換搜尋範圍；若要改查其他地點也可直接自選50處／捷運站。';
+      renderDiag();
+      if(data.length)render();else load();
+    },e=>{
+      if(reqId!==locReqId)return;
+      const code=e&&typeof e.code==='number'?e.code:'UNKNOWN';
+      const detail={
+        1:{
+          phase:'定位失敗（權限被拒）',
+          codeText:'1（PERMISSION_DENIED）',
+          reason:'定位權限被拒絕，瀏覽器未提供位置。',
+          hint:'電腦 Chrome/Edge：點網址列左側圖示→位置→允許；Android Chrome：設定→網站設定→位置資訊→允許；iOS Safari：設定→隱私權與安全性→定位服務→Safari 網站→允許。設定完成後再按「取得我的位置」。'
+        },
+        2:{
+          phase:'定位失敗（無法取得位置）',
+          codeText:'2（POSITION_UNAVAILABLE）',
+          reason:'裝置目前無法取得位置訊號（可能未開 GPS／定位服務或訊號不足）。',
+          hint:'請確認已開啟裝置定位服務與 Wi-Fi，或移至窗邊／戶外後再按「取得我的位置」。'
+        },
+        3:{
+          phase:'定位失敗（定位逾時）',
+          codeText:'3（TIMEOUT）',
+          reason:'定位超過 15 秒仍未取得結果。',
+          hint:'建議移至訊號較佳處或開啟 Wi-Fi/GPS 後再按「取得我的位置」。'
+        }
+      }[code];
+      diagState.tone='err';
+      if(detail){
+        diagState.phase=detail.phase;
+        diagState.code=detail.codeText;
+        diagState.reason=detail.reason+keepNote();
+        diagState.hint=detail.hint;
+      }else{
+        diagState.phase='定位失敗（未預期錯誤）';
+        diagState.code=String(code);
+        diagState.reason='發生未預期錯誤（'+(e&&e.message?e.message:'無詳細訊息')+'）。'+keepNote();
+        diagState.hint='請再按一次「取得我的位置」，或檢查瀏覽器定位權限設定。';
+      }
+      renderDiag();
+      queryPermState();
+    },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  }catch(err){
+    if(reqId!==locReqId)return;
+    diagState.tone='err';
+    diagState.phase='定位失敗（呼叫例外）';
+    diagState.code=err&&err.name?err.name:'EXCEPTION';
+    diagState.reason='啟動定位時發生例外（'+(err&&err.message?err.message:String(err))+'）。'+keepNote();
+    diagState.hint='請確認目前為 HTTPS 且瀏覽器允許定位，或改用下方自選50處／捷運站。';
+    renderDiag();
+  }
+}
+// 初始化：僅檢查環境支援、安全連線與權限狀態，不會自動啟動定位
+refreshEnvDiag(true);
+queryPermState({bindChange:true});
+load();
+</script>
+</body>
+</html>
