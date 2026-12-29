@@ -14,6 +14,17 @@
 @media(min-width:700px){main{padding:30px 24px 56px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.entrygrid{grid-template-columns:repeat(3,minmax(0,1fr))}.hospital-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:359px){.entrygrid,.calc-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+body{background:linear-gradient(180deg,#e8f4ee 0,#f6f3ec 42%,#eef2f8 100%)}
+header{border-radius:20px;padding:22px;background:linear-gradient(120deg,#0b6e57,#1a7f8c 55%,#2f6fb2);color:#fff}
+header .eyebrow,header p{color:#dff3ec}header h1{color:#fff}
+.card{border-top:4px solid var(--brand)}
+.grid .card:nth-child(3n+2){border-top-color:#2f6fb2}
+.grid .card:nth-child(3n){border-top-color:#c47b12}
+.entry:nth-child(4n+1){background:#eaf5ef}.entry:nth-child(4n+2){background:#eaf0fa}
+.entry:nth-child(4n+3){background:#fdf3e2}.entry:nth-child(4n){background:#f7ecf5}
+nav a{border-radius:999px}
+@media(prefers-color-scheme:dark){body{background:linear-gradient(180deg,#12211b,#171d26)}header{background:linear-gradient(120deg,#0d4d3d,#14505a,#1d4470)}.entry:nth-child(n){background:var(--paper)}}
 </style>
 </head>
 <body>
