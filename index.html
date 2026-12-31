@@ -226,12 +226,12 @@ button{pointer-events:auto!important;cursor:pointer}button,a{touch-action:manipu
 <noscript><p style="text-align:center;font-weight:900;padding:16px">此頁需要啟用 JavaScript 才能轉輪盤；請用瀏覽器開啟本檔。</p></noscript>
   <header class="hero">
     <span class="kicker">出門走走・隨機決定版<br>全部捷運可達</span>
-    <h1>今天想去哪？<br>轉一下就知道</h1><span class="ver-badge">v3.6</span>
-    <p>六大系列、70 個地點。沒想法幫你選，想好了自己挑。</p>
+    <h1>今天想去哪？<br>轉一下就知道</h1><span class="ver-badge">v3.7</span>
+    <p>七大系列、80 個地點。沒想法幫你選，想好了自己挑。</p>
     <p class="note">頁面資訊僅供參考</p>
     <div class="hero-stats">
-      <span class="hstat"><b>70</b> 個地點</span>
-      <span class="hstat"><b>6</b> 大系列</span>
+      <span class="hstat"><b>80</b> 個地點</span>
+      <span class="hstat"><b>7</b> 大系列</span>
     </div>
   </header>
 
@@ -249,15 +249,15 @@ button{pointer-events:auto!important;cursor:pointer}button,a{touch-action:manipu
   </nav>
 
   <div class="filters" id="filterBar" role="group" aria-label="系列篩選">
-    <button type="button" data-f="all" aria-pressed="true">全部 <span class="cnt">70</span></button>
+    <button type="button" data-f="all" aria-pressed="true">全部 <span class="cnt">80</span></button>
     <button type="button" data-f="s1" aria-pressed="false">新手郊山 <span class="cnt">12</span></button>
     <button type="button" data-f="s2" aria-pressed="false">迎風小騎 <span class="cnt">10</span></button>
     <button type="button" data-f="s3" aria-pressed="false">城市漫游散策 <span class="cnt">8</span></button>
     <button type="button" data-f="s4" aria-pressed="false">捷運草坪 <span class="cnt">10</span></button>
     <button type="button" data-f="s5" aria-pressed="false">捷運夜市 <span class="cnt">10</span></button>
-    <button type="button" data-f="s6" aria-pressed="false">運動閱讀 <span class="cnt">20</span></button>
+    <button type="button" data-f="s6" aria-pressed="false">運動閱讀 <span class="cnt">20</span></button><button data-f="s7">🏮 懷舊時光 10</button>
   </div>
-  <p class="pool-line" id="poolLine">目前籤池：全部 70 個地點（68 支籤，運動閱讀 18 支計 20 地點）</p>
+  <p class="pool-line" id="poolLine">目前籤池：全部 80 個地點（78 支籤，運動閱讀 18 支計 20 地點）</p>
 <main id="tab-home" class="stage">
     <!-- WHEEL -->
     <section class="panel" id="panelWheel" aria-label="輪盤">
@@ -352,8 +352,8 @@ button{pointer-events:auto!important;cursor:pointer}button,a{touch-action:manipu
         <button type="button" class="clear-btn" id="btnClear" hidden>清除紀錄</button>
       </section>
 
-      <section class="box" aria-label="六大系列總覽">
-        <h3>六大系列總覽</h3>
+      <section class="box" aria-label="七大系列總覽">
+        <h3>七大系列總覽</h3>
         <p class="sub">每個系列的完整路線，都在 Threads 總覽裡</p>
         <div id="seriesList"></div>
       </section>
@@ -363,7 +363,7 @@ button{pointer-events:auto!important;cursor:pointer}button,a{touch-action:manipu
   
 <section class="v35-theme" id="v35ThemePanel" aria-label="主題活動訊息總覽">
     <h2>主題活動訊息總覽</h2>
-    <p class="sub">一鍵看全部主題活動（約3公里內共41則，2026-12-25更新），開頁即展開；過期活動不顯示。</p>
+    <p class="sub">一鍵看全部主題活動（約3公里內共39則，2026-12-25更新），開頁即展開；過期活動不顯示。</p>
     <button type="button" class="v35-toggle" id="v35ThemeToggle" aria-expanded="true" aria-controls="v35ThemeBody">主題活動訊息總覽（已展開，點按收合）</button>
     <div id="v35ThemeBody">
       <div class="v35-chips" id="v35ThemeChips" role="group" aria-label="主題分類"></div>
@@ -373,7 +373,7 @@ button{pointer-events:auto!important;cursor:pointer}button,a{touch-action:manipu
 
 
   <footer>
-    <p>地點來自六大系列：新手郊山 12 ・ 迎風小騎 10 ・ 城市漫游散策 8 ・ 捷運草坪 10 ・ 捷運夜市 10 ・ 運動閱讀 20（18支）</p>
+    <p>地點來自七大系列：新手郊山 12 ・ 迎風小騎 10 ・ 城市漫游散策 8 ・ 捷運草坪 10 ・ 捷運夜市 10 ・ 運動閱讀 20 （18支） ・ 懷舊時光 10</p>
     <p>@wownillaya 按追蹤，後續更新不錯過</p>
   <form class="feedback-form" id="feedbackForm"><label for="feedbackText"><b>建議想法回饋</b></label><textarea id="feedbackText" placeholder="寫下你的建議想法"></textarea><button type="submit">送出回饋</button><p class="feedback-note" id="feedbackStatus"></p></form>
   </footer>
@@ -388,7 +388,7 @@ window.addEventListener("unhandledrejection",function(e){if(window.__diag)window
 </script>
 <script>
 "use strict";
-var IS_TEST=false; /* v3.6 測試檔（rebase v35-1）：強制 test=1，不計正式統計，不切正式、不進GAS改版 */ var TEST_Q="test="+(IS_TEST?"1":"0");
+var IS_TEST=false; /* v3.7 測試檔（rebase v35-1）：強制 test=1，不計正式統計，不切正式、不進GAS改版 */ var TEST_Q="test="+(IS_TEST?"1":"0");
 
 /* ===== V3.3 START：結果卡客製化訊息 + 附近活動（即時產生、不留存個人資料、不新增埋點） ===== */
 /* 文案池：五系列 x 四時段，每格 3 句輪替（20261216-05 前置文案池，待使用者終審） */
@@ -623,7 +623,7 @@ host.hidden=false;
 
 /* 任務20261218-01補充2：結果卡「當地熱評美食參考」按鍵（任務20261218-03改名，原「捷運站當地美食」），與文藝活動按鍵分開。
    資料=food-arts.csv（category 分流；fetch失敗 fallback 內嵌第1批上架26則）；只拉 review_status=上架、place一致、距離≤1000（有值時）。
-   選定美食記 food_id（food_final payload）；GAS後台待用戶核可，本測試檔不送後台、IS_TEST=false，
+   選定美食記 food_id（food_final payload）；GAS後台待用戶核可，本測試檔不送後台、IS_TEST=true，
    同瀏覽器同日同 food_id 只計一次（localStorage去重，補充1方案A）。 */
 /* 任務20261218-02第3項：food-arts.csv 代碼對應（只改測試檔，不改正式版、不部署、GAS不接線）。
  主來源=同目錄 food-arts.csv（fetch 解析，見 v33LoadFoodArts）；fetch 失敗/file:// 時 fallback
@@ -665,7 +665,7 @@ return {sent:false,reason:"reserved-not-wired"};
 }
 function v33SelectFoodArts(f,placeName){
 var parts=v33TaipeiParts();
-var isTest=(typeof IS_TEST!=="undefined")?!!IS_TEST:true; /* 測試檔 IS_TEST=false */
+var isTest=(typeof IS_TEST!=="undefined")?!!IS_TEST:true; /* 測試檔 IS_TEST=true */
 var payload={event:"food_final",timestamp:v33TaipeiTimestamp(),version:"v33-test",place:placeName||f.place,food_id:f.food_id,category:f.category,name:f.name,is_test:isTest};
 var key="food_final_"+parts.dateStr+"_"+f.food_id, dup=false;
 try{
@@ -858,8 +858,8 @@ var SERIES = {
   s6:{name:"運動閱讀", short:"運動閱讀", icon:"🏃", color:"#c0392b", count:20,
       url:"https://www.threads.com/@wownillaya/post/DhUlghJjp_G",
       sub:"運動中心＋圖書館複合據點，18支計20地點（EP01/02複合）。"}
-};
-var TOTAL = 70;
+,s7:{name:"懷舊時光",short:"懷舊",icon:"🏮",color:"#92400e",count:10,url:"https://iot20171220-commits.github.io/gamewhere/",sub:"老街、古蹟與懷舊時光。"}};
+var TOTAL = 80;
 var SERIES_EXTRA = {
   s1:{time:"建議時間：上午出發、天黑前下山。入夜或下雨時，建議先不登山。", food:"下山後順路找附近小吃或夜市補一餐，捷運站周邊通常有得吃。"},
   s2:{time:"建議時間：傍晚騎，避開正午日曬，追晚風最舒服。", food:"騎完沿途找附近夜市或小吃收尾，別空腹回家。"},
@@ -883,7 +883,7 @@ function countyFor(item){
 }
 function fetchWeather(county){
   if(!WEATHER_CACHE[county]){
-    WEATHER_CACHE[county]=Promise.race([fetch(BACKEND_URL+"?action=gameWeather&"+TEST_Q+"&ver=v36&county="+encodeURIComponent(county)),
+    WEATHER_CACHE[county]=Promise.race([fetch(BACKEND_URL+"?action=gameWeather&"+TEST_Q+"&ver=v37&county="+encodeURIComponent(county)),
       new Promise(function(_,rej){ setTimeout(function(){ rej(new Error("weather timeout")); },6000); })])
       .then(function(r){return r.json();})
       .then(function(j){ if(!j||!j.ok||!j.periods||!j.periods.length) throw new Error("weather unavailable"); j._fetchedAt=new Date(); return j; })
@@ -944,21 +944,22 @@ var PLACES = {
   s3:["Y區台北地下街","R區中山地下街","Z區站前地下街","K區東森廣場","東區地下街","信義天廊","南港CITYLINK","板橋新站"],
   s4:["大安森林公園","四四南村","圓山花博公園","華山1914","松山文創園區","關渡稻海","雙溪河濱公園","大湖公園","新北大都會公園","中正紀念堂"],
   s5:["士林","饒河","寧夏","臨江","華西","公館","景美","延三","樂華","三和"],
-  s6:["港墘", "台北小巨蛋", "雙連", "信義", "南港", "文山", "東湖", "大同", "吉利", "大直", "西中", "景新", "城中", "北投", "景美", "長安", "王貫英", "廣慈"]
+  s6:["港墘", "台北小巨蛋", "雙連", "信義", "南港", "文山", "東湖", "大同", "吉利", "大直", "西中", "景新", "城中", "北投", "景美", "長安", "王貫英", "廣慈"],
+s7:["北投中心新村","士林官邸","煥民新村","寶藏巖","榕錦時光","臺灣文學基地","紀州庵","新富町與剝皮寮","保安宮與孔廟","空軍三重一村"]
 };
 
 /* ---------- BACKEND DRAW ---------- */
 var BACKEND_URL = "https://script.google.com/macros/s/AKfycbxbgGdah2cKKh6f8L8ZUKZFm6Eh9vd1WyJWoC5JUk76SKosTpLYo1F88xT6ZSA-snngBg/exec";
 /* 進入計數延後送出，避免與使用者立刻按抽籤的後台請求互相排隊 */
-/* v3.6（rebase v35-1）：取消 visit 去重，每次進頁計一次（test=1 不計正式） */
+/* v3.7（rebase v35-1）：取消 visit 去重，每次進頁計一次（test=1 不計正式） */
 setTimeout(function(){ v36SendCount("gameVisit",{page:"v36",source:"visit"}); }, 4000);
-document.addEventListener("submit",function(e){if(e.target.id!=="feedbackForm")return;e.preventDefault();var t=document.getElementById("feedbackText").value.trim();var st=document.getElementById("feedbackStatus");if(!t){st.textContent="請先填寫建議";return;}st.textContent="送出中…";fetch(BACKEND_URL+"?action=gameFeedback&"+TEST_Q+"&ver=v36&feedback="+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(j){st.textContent=j&&j.ok?"已送出，謝謝回饋":"送出失敗，請稍後再試";if(j&&j.ok)document.getElementById("feedbackText").value="";}).catch(function(){st.textContent="送出失敗，請稍後再試";});});
+document.addEventListener("submit",function(e){if(e.target.id!=="feedbackForm")return;e.preventDefault();var t=document.getElementById("feedbackText").value.trim();var st=document.getElementById("feedbackStatus");if(!t){st.textContent="請先填寫建議";return;}st.textContent="送出中…";fetch(BACKEND_URL+"?action=gameFeedback&"+TEST_Q+"&ver=v37&feedback="+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(j){st.textContent=j&&j.ok?"已送出，謝謝回饋":"送出失敗，請稍後再試";if(j&&j.ok)document.getElementById("feedbackText").value="";}).catch(function(){st.textContent="送出失敗，請稍後再試";});});
 /* 20261218-06：links.json 內嵌 fallback（正式站 links.json 50 處 YouTube 入口導航，2026-12-18 取得）；
    同夾 links.json fetch 成功時覆蓋/補齊，fetch 失敗或單檔開啟（file://）直接用內嵌版，入口導航照常可開。 */
-var LINKS_FALLBACK={"象山": "https://youtube.com/shorts/J2IRiItMEEo", "劍潭山": "https://youtube.com/shorts/1fi07EfBL6s", "虎山": "https://youtube.com/shorts/7uyyyI4gCf4", "劍南山": "https://youtube.com/shorts/Ymy_9pyYoKQ", "軍艦岩": "https://youtube.com/shorts/FuJAnXG9hs8", "仙跡岩": "https://youtube.com/shorts/GUXX7SdDFKA", "芝山岩": "https://youtube.com/shorts/UHlT97ziN30", "福州山": "https://youtube.com/shorts/eRknJ7KJaGg", "忠義山": "https://youtube.com/shorts/mkNMqBrIY2U", "小獅山": "https://youtube.com/shorts/EOh2wbR-qoY", "和美山": "https://youtube.com/shorts/TwuNjMk-8ts", "辛亥環線": "https://youtube.com/shorts/GrwfxsZOP_E", "士林": "https://youtube.com/shorts/vWLR2pjbk-w", "士林夜市": "https://youtube.com/shorts/vWLR2pjbk-w", "饒河": "https://youtube.com/shorts/1c0V1D4gp3g", "饒河夜市": "https://youtube.com/shorts/1c0V1D4gp3g", "寧夏": "https://youtube.com/shorts/x0MOTbZsrfo", "寧夏夜市": "https://youtube.com/shorts/x0MOTbZsrfo", "臨江": "https://youtube.com/shorts/5huVMRQUm7I", "臨江夜市": "https://youtube.com/shorts/5huVMRQUm7I", "華西": "https://youtube.com/shorts/cYBNs-qSeFw", "華西夜市": "https://youtube.com/shorts/cYBNs-qSeFw", "公館": "https://youtube.com/shorts/T8bVNN0nUXE", "公館夜市": "https://youtube.com/shorts/T8bVNN0nUXE", "景美": "https://youtube.com/shorts/VcGnmHO56HQ", "景美夜市": "https://youtube.com/shorts/VcGnmHO56HQ", "延三": "https://youtube.com/shorts/2cvmh0HlOwo", "延三夜市": "https://youtube.com/shorts/2cvmh0HlOwo", "樂華": "https://youtube.com/shorts/ncRFGSb65E4", "樂華夜市": "https://youtube.com/shorts/ncRFGSb65E4", "三和": "https://youtube.com/shorts/VFxRwNBpKpw", "三和夜市": "https://youtube.com/shorts/VFxRwNBpKpw", "Y區台北地下街": "https://youtube.com/shorts/vCcRoTsDta8", "R區中山地下街": "https://youtube.com/shorts/XbTZsOty_Hk", "Z區站前地下街": "https://youtube.com/shorts/DcsYgYSP4cU", "K區東森廣場": "https://youtube.com/shorts/nLrNeP14Crg", "東區地下街": "https://youtube.com/shorts/Mpgi0LY75Tw", "信義天廊": "https://youtube.com/shorts/7EnfUK9Dm8M", "南港CITYLINK": "https://youtube.com/shorts/4uQICpJ4BkE", "板橋新站": "https://youtube.com/shorts/GYYiXUfEcAA", "華西街": "https://youtube.com/shorts/cYBNs-qSeFw", "華西街夜市": "https://youtube.com/shorts/cYBNs-qSeFw", "大湖公園": "https://youtube.com/shorts/xwZ4SvJYZRw", "淡水河環騎": "https://youtube.com/shorts/37UXBhCB8Ow", "基隆河線": "https://youtube.com/shorts/918AtZUyu0A", "社子島環騎": "https://youtube.com/shorts/bcDfwAGw8Dc", "大稻埕・社子島": "https://youtube.com/shorts/MZSvkVA8A0c", "新店景美線": "https://youtube.com/shorts/n1PLDdPU6AQ", "淡水沙崙線": "https://youtube.com/shorts/MyVsLRUjkE8", "大直・南港": "https://youtube.com/shorts/fru0eCZaEJ0", "公館・中永和": "https://youtube.com/shorts/vOyuCPufPMM", "關渡・台北橋": "https://youtube.com/shorts/5X6LtbkGksY", "松山・五堵": "https://youtube.com/shorts/sF_AnGtZmlU", "大安森林公園": "https://youtube.com/shorts/K-XaKVRm0JI", "四四南村": "https://youtube.com/shorts/tKtAZQOS2sw", "圓山花博公園": "https://youtube.com/shorts/c_qsqfiiyKs", "華山1914": "https://youtube.com/shorts/migAXtjPVvE", "松山文創園區": "https://youtube.com/shorts/x93-vXnKiwM", "關渡稻海": "https://youtube.com/shorts/opUiKmyvrX0", "雙溪河濱公園": "https://youtube.com/shorts/NdF447l6bis", "新北大都會公園": "https://youtube.com/shorts/4Dv4U_busvU", "中正紀念堂": "https://youtube.com/shorts/W7LvOTr9yvs", "饒河街": "https://youtube.com/shorts/1c0V1D4gp3g", "饒河街夜市": "https://youtube.com/shorts/1c0V1D4gp3g", "臨江街": "https://youtube.com/shorts/5huVMRQUm7I", "臨江街夜市": "https://youtube.com/shorts/5huVMRQUm7I", "Y區 台北地下街": "https://youtube.com/shorts/vCcRoTsDta8", "R區 中山地下街": "https://youtube.com/shorts/XbTZsOty_Hk", "Z區 站前地下街": "https://youtube.com/shorts/DcsYgYSP4cU", "K區 東森廣場": "https://youtube.com/shorts/nLrNeP14Crg", "南港 CITYLINK": "https://youtube.com/shorts/4uQICpJ4BkE"};
+var LINKS_FALLBACK={"象山": "https://youtube.com/shorts/J2IRiItMEEo", "劍潭山": "https://youtube.com/shorts/1fi07EfBL6s", "虎山": "https://youtube.com/shorts/7uyyyI4gCf4", "劍南山": "https://youtube.com/shorts/Ymy_9pyYoKQ", "軍艦岩": "https://youtube.com/shorts/FuJAnXG9hs8", "仙跡岩": "https://youtube.com/shorts/GUXX7SdDFKA", "芝山岩": "https://youtube.com/shorts/UHlT97ziN30", "福州山": "https://youtube.com/shorts/eRknJ7KJaGg", "忠義山": "https://youtube.com/shorts/mkNMqBrIY2U", "小獅山": "https://youtube.com/shorts/EOh2wbR-qoY", "和美山": "https://youtube.com/shorts/TwuNjMk-8ts", "辛亥環線": "https://youtube.com/shorts/GrwfxsZOP_E", "士林": "https://youtube.com/shorts/vWLR2pjbk-w", "士林夜市": "https://youtube.com/shorts/vWLR2pjbk-w", "饒河": "https://youtube.com/shorts/1c0V1D4gp3g", "饒河夜市": "https://youtube.com/shorts/1c0V1D4gp3g", "寧夏": "https://youtube.com/shorts/x0MOTbZsrfo", "寧夏夜市": "https://youtube.com/shorts/x0MOTbZsrfo", "臨江": "https://youtube.com/shorts/5huVMRQUm7I", "臨江夜市": "https://youtube.com/shorts/5huVMRQUm7I", "華西": "https://youtube.com/shorts/cYBNs-qSeFw", "華西夜市": "https://youtube.com/shorts/cYBNs-qSeFw", "公館": "https://youtube.com/shorts/T8bVNN0nUXE", "公館夜市": "https://youtube.com/shorts/T8bVNN0nUXE", "景美": "https://youtube.com/shorts/VcGnmHO56HQ", "景美夜市": "https://youtube.com/shorts/VcGnmHO56HQ", "延三": "https://youtube.com/shorts/2cvmh0HlOwo", "延三夜市": "https://youtube.com/shorts/2cvmh0HlOwo", "樂華": "https://youtube.com/shorts/ncRFGSb65E4", "樂華夜市": "https://youtube.com/shorts/ncRFGSb65E4", "三和": "https://youtube.com/shorts/VFxRwNBpKpw", "三和夜市": "https://youtube.com/shorts/VFxRwNBpKpw", "Y區台北地下街": "https://youtube.com/shorts/vCcRoTsDta8", "R區中山地下街": "https://youtube.com/shorts/XbTZsOty_Hk", "Z區站前地下街": "https://youtube.com/shorts/DcsYgYSP4cU", "K區東森廣場": "https://youtube.com/shorts/nLrNeP14Crg", "東區地下街": "https://youtube.com/shorts/Mpgi0LY75Tw", "信義天廊": "https://youtube.com/shorts/7EnfUK9Dm8M", "南港CITYLINK": "https://youtube.com/shorts/4uQICpJ4BkE", "板橋新站": "https://youtube.com/shorts/GYYiXUfEcAA", "華西街": "https://youtube.com/shorts/cYBNs-qSeFw", "華西街夜市": "https://youtube.com/shorts/cYBNs-qSeFw", "大湖公園": "https://youtube.com/shorts/xwZ4SvJYZRw", "淡水河環騎": "https://youtube.com/shorts/37UXBhCB8Ow", "基隆河線": "https://youtube.com/shorts/918AtZUyu0A", "社子島環騎": "https://youtube.com/shorts/bcDfwAGw8Dc", "大稻埕・社子島": "https://youtube.com/shorts/MZSvkVA8A0c", "新店景美線": "https://youtube.com/shorts/n1PLDdPU6AQ", "淡水沙崙線": "https://youtube.com/shorts/MyVsLRUjkE8", "大直・南港": "https://youtube.com/shorts/fru0eCZaEJ0", "公館・中永和": "https://youtube.com/shorts/vOyuCPufPMM", "關渡・台北橋": "https://youtube.com/shorts/5X6LtbkGksY", "松山・五堵": "https://youtube.com/shorts/sF_AnGtZmlU", "大安森林公園": "https://youtube.com/shorts/K-XaKVRm0JI", "四四南村": "https://youtube.com/shorts/tKtAZQOS2sw", "圓山花博公園": "https://youtube.com/shorts/c_qsqfiiyKs", "華山1914": "https://youtube.com/shorts/migAXtjPVvE", "松山文創園區": "https://youtube.com/shorts/x93-vXnKiwM", "關渡稻海": "https://youtube.com/shorts/opUiKmyvrX0", "雙溪河濱公園": "https://youtube.com/shorts/NdF447l6bis", "新北大都會公園": "https://youtube.com/shorts/4Dv4U_busvU", "中正紀念堂": "https://youtube.com/shorts/W7LvOTr9yvs", "饒河街": "https://youtube.com/shorts/1c0V1D4gp3g", "饒河街夜市": "https://youtube.com/shorts/1c0V1D4gp3g", "臨江街": "https://youtube.com/shorts/5huVMRQUm7I", "臨江街夜市": "https://youtube.com/shorts/5huVMRQUm7I", "Y區 台北地下街": "https://youtube.com/shorts/vCcRoTsDta8", "R區 中山地下街": "https://youtube.com/shorts/XbTZsOty_Hk", "Z區 站前地下街": "https://youtube.com/shorts/DcsYgYSP4cU", "K區 東森廣場": "https://youtube.com/shorts/nLrNeP14Crg", "南港 CITYLINK": "https://youtube.com/shorts/4uQICpJ4BkE","北投中心新村":"https://www.youtube.com/shorts/I_ZmivQRK9o","士林官邸":"https://www.youtube.com/shorts/zxD8WEst4BE","煥民新村":"https://www.youtube.com/shorts/qyKz_A-FfiE","寶藏巖":"https://www.youtube.com/shorts/di6CeLganYo","榕錦時光":"https://www.youtube.com/shorts/yhaDYjU1_F8","臺灣文學基地":"https://www.youtube.com/shorts/pYi_DnMwstY","紀州庵":"https://www.youtube.com/shorts/UGD3AgfoWEw","新富町與剝皮寮":"https://www.youtube.com/shorts/cBro5S-sBts","保安宮與孔廟":"https://www.youtube.com/shorts/dbunQ75T3xo","空軍三重一村":"https://www.youtube.com/shorts/XQtKn-rFW7o"};
 /* 20261218-06 補充：Threads 五大系列總覽連結內嵌 fallback，不靠 fetch，單檔可開。 */
 var THREADS_FALLBACK={"s1": "https://www.threads.com/@wownillaya/post/DfWyCE7CXeW", "s2": "https://www.threads.com/@wownillaya/post/DftM41YDvgZ", "s3": "https://www.threads.com/@wownillaya/post/DgKjquaAtAG", "s4": "https://www.threads.com/@wownillaya/post/DgkL05BghxJ", "s5": "https://www.threads.com/@wownillaya/post/DgziaCajFb2", "s6": "https://www.threads.com/@wownillaya/post/DhUlghJjp_G"};
-var LINKS=Object.assign({},LINKS_FALLBACK),UBIKE={"象山": {"mrt": "象山站2號出口", "ubike": "捷運象山站(2號出口)", "hint": "出站往象山步道方向", "verified": true, "lat": 25.03222, "lng": 121.56974, "address": "信義路五段128號東側", "updated": "2026-12-25"}, "劍潭山": {"mrt": "劍潭站2號出口", "ubike": "捷運劍潭站(2號出口)", "hint": "出站往圓山風景區登山口", "verified": true, "lat": 25.08388, "lng": 121.52535, "address": "基河路18號(對面)", "updated": "2026-12-25"}, "虎山": {"mrt": "廣慈/奉天宮站1號出口", "ubike": "捷運廣慈/奉天宮站(1號出口)", "hint": "福德街86號，往奉天宮登山口", "verified": true, "lat": 25.0375, "lng": 121.58198, "address": "福德街86號", "updated": "2026-12-25"}, "劍南山": {"mrt": "劍南路站1號出口", "ubike": "捷運劍南路站(2號出口)", "hint": "往劍南山步道", "verified": true, "lat": 25.084751813542, "lng": 121.555090270105, "address": "捷運劍南路站(2號出口)旁", "updated": "2026-12-25"}, "軍艦岩": {"mrt": "石牌站1號出口", "ubike": "捷運石牌站(2號出口)", "hint": "往陽明大學方向", "verified": true, "lat": 25.11451, "lng": 121.51567, "address": "東華街一段526號(對面)", "updated": "2026-12-25"}, "仙跡岩": {"mrt": "景美站1號出口", "ubike": "捷運景美站(2號出口)", "hint": "往仙跡岩登山口", "verified": true, "lat": 24.99366, "lng": 121.54124, "address": "景文街1號(對面)", "updated": "2026-12-25"}, "芝山岩": {"mrt": "芝山站1號出口", "ubike": "捷運芝山站(2號出口)", "hint": "往芝山岩步道", "verified": true, "lat": 25.10364, "lng": 121.52219, "address": "福華路151號(對面)", "updated": "2026-12-25"}, "福州山": {"mrt": "麟光站1號出口", "ubike": "捷運麟光站(2號出口)", "hint": "往福州山公園", "verified": true, "lat": 25.0181, "lng": 121.55929, "address": "和平東路三段420號東北側", "updated": "2026-12-25"}, "忠義山": {"mrt": "忠義站", "ubike": "捷運忠義站(1號出口)", "hint": "出站往忠義山步道", "verified": true, "lat": 25.13149, "lng": 121.47365, "address": "中央北路四段262號(對面)", "updated": "2026-12-25"}, "小獅山": {"mrt": "新店站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false, "updated": "2026-12-25待核"}, "和美山": {"mrt": "新店站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false, "updated": "2026-12-25待核"}, "辛亥環線": {"mrt": "辛亥站", "ubike": "捷運辛亥站", "hint": "往辛亥生態公園", "verified": true, "lat": 25.00467, "lng": 121.55684, "address": "辛亥路四段114號(旁人行道)", "updated": "2026-12-25"}, "淡水河環騎": {"mrt": "大稻埕碼頭(北門站3號出口)", "ubike": "大稻埕公園", "hint": "碼頭租借站", "verified": true, "lat": 25.05915, "lng": 121.51033, "address": "安西街1巷7號(對側)", "updated": "2026-12-25"}, "基隆河線": {"mrt": "松山站", "ubike": "捷運松山站(4號出口)", "hint": "往基隆河河濱", "verified": true, "lat": 25.04987, "lng": 121.57785, "address": "八德路四段742號", "updated": "2026-12-25"}, "社子島環騎": {"mrt": "劍潭站", "ubike": "捷運劍潭站(2號出口)", "hint": "往社子島方向", "verified": true, "lat": 25.08388, "lng": 121.52535, "address": "基河路18號(對面)", "updated": "2026-12-25"}, "大稻埕・社子島": {"mrt": "北門站3號出口", "ubike": "捷運北門站(3號出口)", "hint": "碼頭租借站", "verified": true, "lat": 25.04991, "lng": 121.5104, "address": "塔城街與鄭州路口西南側", "updated": "2026-12-25"}, "新店景美線": {"mrt": "景美站", "ubike": "捷運景美站(2號出口)", "hint": "往景美河濱", "verified": true, "lat": 24.99366, "lng": 121.54124, "address": "景文街1號(對面)", "updated": "2026-12-25"}, "淡水沙崙線": {"mrt": "淡水站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false, "updated": "2026-12-25待核"}, "大直・南港": {"mrt": "大直站", "ubike": "捷運大直站(3號出口)", "hint": "往基隆河河濱", "verified": true, "lat": 25.07923, "lng": 121.5473, "address": "北安路536號(旁)", "updated": "2026-12-25"}, "公館・中永和": {"mrt": "公館站2號出口", "ubike": "捷運公館站(2號出口)", "hint": "往公館水岸", "verified": true, "lat": 25.01491, "lng": 121.53438, "address": "捷運公館站(2號出口)外側", "updated": "2026-12-25"}, "關渡・台北橋": {"mrt": "關渡站1號出口", "ubike": "捷運關渡站(1號出口)", "hint": "往關渡河濱", "verified": true, "lat": 25.12397, "lng": 121.46712, "address": "大度路三段270巷/立功街55巷(西南側)", "updated": "2026-12-25"}, "松山・五堵": {"mrt": "松山站", "ubike": "捷運松山站(4號出口)", "hint": "往基隆河河濱", "verified": true, "lat": 25.04987, "lng": 121.57785, "address": "八德路四段742號", "updated": "2026-12-25"}, "Y區台北地下街": {"mrt": "台北車站M區/Y區", "ubike": "捷運臺北車站(M2出口)", "hint": "地下街Y區", "verified": true, "lat": 25.04821, "lng": 121.51903, "address": "市民大道一段168號旁", "updated": "2026-12-25"}, "R區中山地下街": {"mrt": "中山站", "ubike": "捷運中山站(5號出口)", "hint": "地下街R區", "verified": true, "lat": 25.05296, "lng": 121.51938, "address": "南京西路57號前", "updated": "2026-12-25"}, "Z區站前地下街": {"mrt": "台北車站Z區", "ubike": "捷運臺北車站(M2出口)", "hint": "站前地下街", "verified": true, "lat": 25.04821, "lng": 121.51903, "address": "市民大道一段168號旁", "updated": "2026-12-25"}, "K區東森廣場": {"mrt": "台北車站K區", "ubike": "捷運臺北車站(M2出口)", "hint": "K區東森廣場", "verified": true, "lat": 25.04821, "lng": 121.51903, "address": "市民大道一段168號旁", "updated": "2026-12-25"}, "東區地下街": {"mrt": "忠孝復興站", "ubike": "捷運忠孝復興站(2號出口)", "hint": "東區地下街", "verified": true, "lat": 25.04035, "lng": 121.5436, "address": "復興南路一段/仁愛路三段123巷13弄(西北側)", "updated": "2026-12-25"}, "信義天廊": {"mrt": "市政府站", "ubike": "捷運市政府站(3號出口)", "hint": "信義天廊空橋", "verified": true, "lat": 25.04084, "lng": 121.56789, "address": "忠孝東路/松仁路(東南側)", "updated": "2026-12-25"}, "南港CITYLINK": {"mrt": "南港站", "ubike": "捷運南港站(2號出口)", "hint": "南港車站旁CITYLINK", "verified": true, "lat": 25.05201, "lng": 121.60741, "address": "忠孝東路七段380號(2號出口)", "updated": "2026-12-25"}, "板橋新站": {"mrt": "板橋站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false, "updated": "2026-12-25待核"}, "大安森林公園": {"mrt": "大安森林公園站", "ubike": "捷運大安森林公園站(2號出口)", "hint": "公園周邊", "verified": true, "lat": 25.03332, "lng": 121.53435, "address": "捷運大安森林公園站(2號出口)西側", "updated": "2026-12-25"}, "四四南村": {"mrt": "台北101/世貿站2號出口", "ubike": "捷運台北101/世貿站(3號出口)", "hint": "往四四南村", "verified": true, "lat": 25.03275, "lng": 121.56337, "address": "信義路五段16號前", "updated": "2026-12-25"}, "圓山花博公園": {"mrt": "圓山站1號出口", "ubike": "捷運圓山站(1號出口)", "hint": "花博公園", "verified": true, "lat": 25.07133, "lng": 121.52024, "address": "捷運圓山站(1號出口)東側", "updated": "2026-12-25"}, "華山1914": {"mrt": "忠孝新生站1號出口", "ubike": "捷運忠孝新生站(6號出口)", "hint": "往華山文創園區", "verified": true, "lat": 25.04091, "lng": 121.53295, "address": "新生南路一段101號", "updated": "2026-12-25"}, "松山文創園區": {"mrt": "國父紀念館站5號出口", "ubike": "捷運國父紀念館站(2號出口)", "hint": "往松山文創園區", "verified": true, "lat": 25.04122, "lng": 121.55745, "address": "忠孝東路四段/光復南路口(西南側)", "updated": "2026-12-25"}, "關渡稻海": {"mrt": "忠義站", "ubike": "捷運忠義站(1號出口)", "hint": "往關渡平原", "verified": true, "lat": 25.13149, "lng": 121.47365, "address": "中央北路四段262號(對面)", "updated": "2026-12-25"}, "雙溪河濱公園": {"mrt": "士林站", "ubike": "捷運士林站(2號出口)", "hint": "往雙溪河濱", "verified": true, "lat": 25.09343, "lng": 121.52642, "address": "中山北路五段505巷44弄2號(對面)", "updated": "2026-12-25"}, "大湖公園": {"mrt": "大湖公園站", "ubike": "捷運大湖公園站(2號出口)", "hint": "公園旁", "verified": true, "lat": 25.08395, "lng": 121.60185, "address": "成功路五段5號東側", "updated": "2026-12-25"}, "新北大都會公園": {"mrt": "三重站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false, "updated": "2026-12-25待核"}, "中正紀念堂": {"mrt": "中正紀念堂站5號出口", "ubike": "捷運中正紀念堂站(3號出口)", "hint": "自由廣場旁", "verified": true, "lat": 25.03239, "lng": 121.51866, "address": "金華街17號前方", "updated": "2026-12-25"}, "士林": {"mrt": "劍潭站1號出口", "ubike": "捷運劍潭站(2號出口)", "hint": "士林夜市", "verified": true, "lat": 25.08388, "lng": 121.52535, "address": "基河路18號(對面)", "updated": "2026-12-25"}, "饒河": {"mrt": "松山站5號出口", "ubike": "捷運松山站(4號出口)", "hint": "饒河夜市", "verified": true, "lat": 25.04987, "lng": 121.57785, "address": "八德路四段742號", "updated": "2026-12-25"}, "寧夏": {"mrt": "雙連站1號出口", "ubike": "捷運雙連站(2號出口)", "hint": "寧夏夜市", "verified": true, "lat": 25.05826, "lng": 121.52063, "address": "萬全街22號對面", "updated": "2026-12-25"}, "臨江": {"mrt": "信義安和站", "ubike": "捷運信義安和站(2號出口)", "hint": "臨江夜市", "verified": true, "lat": 25.03304, "lng": 121.55171, "address": "信義路四段188號前", "updated": "2026-12-25"}, "華西": {"mrt": "龍山寺站", "ubike": "捷運龍山寺站(1號出口)", "hint": "華西街夜市", "verified": true, "lat": 25.03535, "lng": 121.49938, "address": "和平西路三段/西園路一段(東北側)", "updated": "2026-12-25"}, "公館": {"mrt": "公館站", "ubike": "捷運公館站(2號出口)", "hint": "公館夜市", "verified": true, "lat": 25.01491, "lng": 121.53438, "address": "捷運公館站(2號出口)外側", "updated": "2026-12-25"}, "景美": {"mrt": "景美站", "ubike": "捷運景美站(2號出口)", "hint": "景美夜市", "verified": true, "lat": 24.99366, "lng": 121.54124, "address": "景文街1號(對面)", "updated": "2026-12-25"}, "延三": {"mrt": "大橋頭站", "ubike": "捷運大橋頭站(2號出口)", "hint": "延三夜市", "verified": true, "lat": 25.06314, "lng": 121.51308, "address": "捷運大橋頭站(2號出口)西側", "updated": "2026-12-25"}, "樂華": {"mrt": "頂溪站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false, "updated": "2026-12-25待核"}, "三和": {"mrt": "三和國中站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false, "updated": "2026-12-25待核"}},BUS={}; /* 單檔內嵌 ubike.json fallback，台北站名不再待查；同夾 fetch 成功再覆蓋 */
+var LINKS=Object.assign({},LINKS_FALLBACK),UBIKE={"象山": {"mrt": "象山站2號出口", "ubike": "捷運象山站(2號出口)", "hint": "出站往象山步道方向", "verified": true, "lat": 25.03222, "lng": 121.56974, "address": "信義路五段128號東側", "updated": "2026-12-25"}, "劍潭山": {"mrt": "劍潭站2號出口", "ubike": "捷運劍潭站(2號出口)", "hint": "出站往圓山風景區登山口", "verified": true, "lat": 25.08388, "lng": 121.52535, "address": "基河路18號(對面)", "updated": "2026-12-25"}, "虎山": {"mrt": "廣慈/奉天宮站1號出口", "ubike": "捷運廣慈/奉天宮站(1號出口)", "hint": "福德街86號，往奉天宮登山口", "verified": true, "lat": 25.0375, "lng": 121.58198, "address": "福德街86號", "updated": "2026-12-25"}, "劍南山": {"mrt": "劍南路站1號出口", "ubike": "捷運劍南路站(2號出口)", "hint": "往劍南山步道", "verified": true, "lat": 25.084751813542, "lng": 121.555090270105, "address": "捷運劍南路站(2號出口)旁", "updated": "2026-12-25"}, "軍艦岩": {"mrt": "石牌站1號出口", "ubike": "捷運石牌站(2號出口)", "hint": "往陽明大學方向", "verified": true, "lat": 25.11451, "lng": 121.51567, "address": "東華街一段526號(對面)", "updated": "2026-12-25"}, "仙跡岩": {"mrt": "景美站1號出口", "ubike": "捷運景美站(2號出口)", "hint": "往仙跡岩登山口", "verified": true, "lat": 24.99366, "lng": 121.54124, "address": "景文街1號(對面)", "updated": "2026-12-25"}, "芝山岩": {"mrt": "芝山站1號出口", "ubike": "捷運芝山站(2號出口)", "hint": "往芝山岩步道", "verified": true, "lat": 25.10364, "lng": 121.52219, "address": "福華路151號(對面)", "updated": "2026-12-25"}, "福州山": {"mrt": "麟光站1號出口", "ubike": "捷運麟光站(2號出口)", "hint": "往福州山公園", "verified": true, "lat": 25.0181, "lng": 121.55929, "address": "和平東路三段420號東北側", "updated": "2026-12-25"}, "忠義山": {"mrt": "忠義站", "ubike": "捷運忠義站(1號出口)", "hint": "出站往忠義山步道", "verified": true, "lat": 25.13149, "lng": 121.47365, "address": "中央北路四段262號(對面)", "updated": "2026-12-25"}, "小獅山": {"mrt": "新店站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false, "updated": "2026-12-25待核"}, "和美山": {"mrt": "新店站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false, "updated": "2026-12-25待核"}, "辛亥環線": {"mrt": "辛亥站", "ubike": "捷運辛亥站", "hint": "往辛亥生態公園", "verified": true, "lat": 25.00467, "lng": 121.55684, "address": "辛亥路四段114號(旁人行道)", "updated": "2026-12-25"}, "淡水河環騎": {"mrt": "大稻埕碼頭(北門站3號出口)", "ubike": "大稻埕公園", "hint": "碼頭租借站", "verified": true, "lat": 25.05915, "lng": 121.51033, "address": "安西街1巷7號(對側)", "updated": "2026-12-25"}, "基隆河線": {"mrt": "松山站", "ubike": "捷運松山站(4號出口)", "hint": "往基隆河河濱", "verified": true, "lat": 25.04987, "lng": 121.57785, "address": "八德路四段742號", "updated": "2026-12-25"}, "社子島環騎": {"mrt": "劍潭站", "ubike": "捷運劍潭站(2號出口)", "hint": "往社子島方向", "verified": true, "lat": 25.08388, "lng": 121.52535, "address": "基河路18號(對面)", "updated": "2026-12-25"}, "大稻埕・社子島": {"mrt": "北門站3號出口", "ubike": "捷運北門站(3號出口)", "hint": "碼頭租借站", "verified": true, "lat": 25.04991, "lng": 121.5104, "address": "塔城街與鄭州路口西南側", "updated": "2026-12-25"}, "新店景美線": {"mrt": "景美站", "ubike": "捷運景美站(2號出口)", "hint": "往景美河濱", "verified": true, "lat": 24.99366, "lng": 121.54124, "address": "景文街1號(對面)", "updated": "2026-12-25"}, "淡水沙崙線": {"mrt": "淡水站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false, "updated": "2026-12-25待核"}, "大直・南港": {"mrt": "大直站", "ubike": "捷運大直站(3號出口)", "hint": "往基隆河河濱", "verified": true, "lat": 25.07923, "lng": 121.5473, "address": "北安路536號(旁)", "updated": "2026-12-25"}, "公館・中永和": {"mrt": "公館站2號出口", "ubike": "捷運公館站(2號出口)", "hint": "往公館水岸", "verified": true, "lat": 25.01491, "lng": 121.53438, "address": "捷運公館站(2號出口)外側", "updated": "2026-12-25"}, "關渡・台北橋": {"mrt": "關渡站1號出口", "ubike": "捷運關渡站(1號出口)", "hint": "往關渡河濱", "verified": true, "lat": 25.12397, "lng": 121.46712, "address": "大度路三段270巷/立功街55巷(西南側)", "updated": "2026-12-25"}, "松山・五堵": {"mrt": "松山站", "ubike": "捷運松山站(4號出口)", "hint": "往基隆河河濱", "verified": true, "lat": 25.04987, "lng": 121.57785, "address": "八德路四段742號", "updated": "2026-12-25"}, "Y區台北地下街": {"mrt": "台北車站M區/Y區", "ubike": "捷運臺北車站(M2出口)", "hint": "地下街Y區", "verified": true, "lat": 25.04821, "lng": 121.51903, "address": "市民大道一段168號旁", "updated": "2026-12-25"}, "R區中山地下街": {"mrt": "中山站", "ubike": "捷運中山站(5號出口)", "hint": "地下街R區", "verified": true, "lat": 25.05296, "lng": 121.51938, "address": "南京西路57號前", "updated": "2026-12-25"}, "Z區站前地下街": {"mrt": "台北車站Z區", "ubike": "捷運臺北車站(M2出口)", "hint": "站前地下街", "verified": true, "lat": 25.04821, "lng": 121.51903, "address": "市民大道一段168號旁", "updated": "2026-12-25"}, "K區東森廣場": {"mrt": "台北車站K區", "ubike": "捷運臺北車站(M2出口)", "hint": "K區東森廣場", "verified": true, "lat": 25.04821, "lng": 121.51903, "address": "市民大道一段168號旁", "updated": "2026-12-25"}, "東區地下街": {"mrt": "忠孝復興站", "ubike": "捷運忠孝復興站(2號出口)", "hint": "東區地下街", "verified": true, "lat": 25.04035, "lng": 121.5436, "address": "復興南路一段/仁愛路三段123巷13弄(西北側)", "updated": "2026-12-25"}, "信義天廊": {"mrt": "市政府站", "ubike": "捷運市政府站(3號出口)", "hint": "信義天廊空橋", "verified": true, "lat": 25.04084, "lng": 121.56789, "address": "忠孝東路/松仁路(東南側)", "updated": "2026-12-25"}, "南港CITYLINK": {"mrt": "南港站", "ubike": "捷運南港站(2號出口)", "hint": "南港車站旁CITYLINK", "verified": true, "lat": 25.05201, "lng": 121.60741, "address": "忠孝東路七段380號(2號出口)", "updated": "2026-12-25"}, "板橋新站": {"mrt": "板橋站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false, "updated": "2026-12-25待核"}, "大安森林公園": {"mrt": "大安森林公園站", "ubike": "捷運大安森林公園站(2號出口)", "hint": "公園周邊", "verified": true, "lat": 25.03332, "lng": 121.53435, "address": "捷運大安森林公園站(2號出口)西側", "updated": "2026-12-25"}, "四四南村": {"mrt": "台北101/世貿站2號出口", "ubike": "捷運台北101/世貿站(3號出口)", "hint": "往四四南村", "verified": true, "lat": 25.03275, "lng": 121.56337, "address": "信義路五段16號前", "updated": "2026-12-25"}, "圓山花博公園": {"mrt": "圓山站1號出口", "ubike": "捷運圓山站(1號出口)", "hint": "花博公園", "verified": true, "lat": 25.07133, "lng": 121.52024, "address": "捷運圓山站(1號出口)東側", "updated": "2026-12-25"}, "華山1914": {"mrt": "忠孝新生站1號出口", "ubike": "捷運忠孝新生站(6號出口)", "hint": "往華山文創園區", "verified": true, "lat": 25.04091, "lng": 121.53295, "address": "新生南路一段101號", "updated": "2026-12-25"}, "松山文創園區": {"mrt": "國父紀念館站5號出口", "ubike": "捷運國父紀念館站(2號出口)", "hint": "往松山文創園區", "verified": true, "lat": 25.04122, "lng": 121.55745, "address": "忠孝東路四段/光復南路口(西南側)", "updated": "2026-12-25"}, "關渡稻海": {"mrt": "忠義站", "ubike": "捷運忠義站(1號出口)", "hint": "往關渡平原", "verified": true, "lat": 25.13149, "lng": 121.47365, "address": "中央北路四段262號(對面)", "updated": "2026-12-25"}, "雙溪河濱公園": {"mrt": "士林站", "ubike": "捷運士林站(2號出口)", "hint": "往雙溪河濱", "verified": true, "lat": 25.09343, "lng": 121.52642, "address": "中山北路五段505巷44弄2號(對面)", "updated": "2026-12-25"}, "大湖公園": {"mrt": "大湖公園站", "ubike": "捷運大湖公園站(2號出口)", "hint": "公園旁", "verified": true, "lat": 25.08395, "lng": 121.60185, "address": "成功路五段5號東側", "updated": "2026-12-25"}, "新北大都會公園": {"mrt": "三重站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false, "updated": "2026-12-25待核"}, "中正紀念堂": {"mrt": "中正紀念堂站5號出口", "ubike": "捷運中正紀念堂站(3號出口)", "hint": "自由廣場旁", "verified": true, "lat": 25.03239, "lng": 121.51866, "address": "金華街17號前方", "updated": "2026-12-25"}, "士林": {"mrt": "劍潭站1號出口", "ubike": "捷運劍潭站(2號出口)", "hint": "士林夜市", "verified": true, "lat": 25.08388, "lng": 121.52535, "address": "基河路18號(對面)", "updated": "2026-12-25"}, "饒河": {"mrt": "松山站5號出口", "ubike": "捷運松山站(4號出口)", "hint": "饒河夜市", "verified": true, "lat": 25.04987, "lng": 121.57785, "address": "八德路四段742號", "updated": "2026-12-25"}, "寧夏": {"mrt": "雙連站1號出口", "ubike": "捷運雙連站(2號出口)", "hint": "寧夏夜市", "verified": true, "lat": 25.05826, "lng": 121.52063, "address": "萬全街22號對面", "updated": "2026-12-25"}, "臨江": {"mrt": "信義安和站", "ubike": "捷運信義安和站(2號出口)", "hint": "臨江夜市", "verified": true, "lat": 25.03304, "lng": 121.55171, "address": "信義路四段188號前", "updated": "2026-12-25"}, "華西": {"mrt": "龍山寺站", "ubike": "捷運龍山寺站(1號出口)", "hint": "華西街夜市", "verified": true, "lat": 25.03535, "lng": 121.49938, "address": "和平西路三段/西園路一段(東北側)", "updated": "2026-12-25"}, "公館": {"mrt": "公館站", "ubike": "捷運公館站(2號出口)", "hint": "公館夜市", "verified": true, "lat": 25.01491, "lng": 121.53438, "address": "捷運公館站(2號出口)外側", "updated": "2026-12-25"}, "景美": {"mrt": "景美站", "ubike": "捷運景美站(2號出口)", "hint": "景美夜市", "verified": true, "lat": 24.99366, "lng": 121.54124, "address": "景文街1號(對面)", "updated": "2026-12-25"}, "延三": {"mrt": "大橋頭站", "ubike": "捷運大橋頭站(2號出口)", "hint": "延三夜市", "verified": true, "lat": 25.06314, "lng": 121.51308, "address": "捷運大橋頭站(2號出口)西側", "updated": "2026-12-25"}, "樂華": {"mrt": "頂溪站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false, "updated": "2026-12-25待核"}, "三和": {"mrt": "三和國中站", "ubike": "", "hint": "新北地區，台北feed無此站", "verified": false, "updated": "2026-12-25待核"},"北投中心新村":{"mrt": "新北投站", "ubike": "捷運新北投站", "hint": "出站往北投中心新村方向", "verified": false, "lat": 25.136, "lng": 121.508, "address": "", "updated": "2026-12-31"},"士林官邸":{"mrt": "士林站", "ubike": "捷運士林站", "hint": "出站往士林官邸方向", "verified": false, "lat": 25.093, "lng": 121.531, "address": "", "updated": "2026-12-31"},"煥民新村":{"mrt": "公館站", "ubike": "捷運公館站", "hint": "出站往煥民新村方向", "verified": false, "lat": 25.009, "lng": 121.539, "address": "", "updated": "2026-12-31"},"寶藏巖":{"mrt": "公館站", "ubike": "捷運公館站(2號出口)", "hint": "出站往寶藏巖方向", "verified": false, "lat": 25.01, "lng": 121.531, "address": "", "updated": "2026-12-31"},"榕錦時光":{"mrt": "東門站", "ubike": "捷運東門站", "hint": "出站往榕錦時光方向", "verified": false, "lat": 25.027, "lng": 121.528, "address": "", "updated": "2026-12-31"},"臺灣文學基地":{"mrt": "忠孝新生站", "ubike": "捷運忠孝新生站", "hint": "出站往臺灣文學基地方向", "verified": false, "lat": 25.043, "lng": 121.527, "address": "", "updated": "2026-12-31"},"紀州庵":{"mrt": "古亭站", "ubike": "捷運古亭站", "hint": "出站往紀州庵方向", "verified": false, "lat": 25.03, "lng": 121.521, "address": "", "updated": "2026-12-31"},"新富町與剝皮寮":{"mrt": "龍山寺站", "ubike": "捷運龍山寺站", "hint": "出站往新富町與剝皮寮方向", "verified": false, "lat": 25.037, "lng": 121.5, "address": "", "updated": "2026-12-31"},"保安宮與孔廟":{"mrt": "圓山站", "ubike": "捷運圓山站", "hint": "出站往保安宮與孔廟方向", "verified": false, "lat": 25.073, "lng": 121.515, "address": "", "updated": "2026-12-31"},"空軍三重一村":{"mrt": "台北橋站", "ubike": "捷運台北橋站", "hint": "出站往空軍三重一村方向", "verified": false, "lat": 25.056, "lng": 121.478, "address": "", "updated": "2026-12-31"}},BUS={}; /* 單檔內嵌 ubike.json fallback，台北站名不再待查；同夾 fetch 成功再覆蓋 */
 var LINKS_READY=Promise.resolve();
 if(location.protocol.indexOf("http")===0){
   /* 20261225-07：不再 fetch ubike.json 覆蓋內嵌對照表（同夾舊檔會蓋掉更新）；數量即時抓官方 feed */
@@ -1027,9 +1028,9 @@ function dedupShouldCount(kind, name, dateStr){
 /* ---------- ANONYMOUS CLICK COUNT（只送地點名計數，不記名、不收集個人資料） ---------- */
 function sendClickCount(name, kind){
   if(!name) return false;
-  /* v3.6 點按即計：不去重，每次點按送一次，kind 區分導航/Ubike/捷運/美食/活動 */
+  /* v3.7 點按即計：不去重，每次點按送一次，kind 區分導航/Ubike/捷運/美食/活動 */
   if(typeof v36SendCount==="function") return v36SendCount("gameClick",{name:name,kind:kind||"click",source:kind||"click"});
-  var url = BACKEND_URL + "?action=gameClick&"+TEST_Q+"&ver=v36&name=" + encodeURIComponent(name) + "&kind=" + encodeURIComponent(kind||"click");
+  var url = BACKEND_URL + "?action=gameClick&"+TEST_Q+"&ver=v37&name=" + encodeURIComponent(name) + "&kind=" + encodeURIComponent(kind||"click");
   try{
     if(window.fetch){
       fetch(url, { method:"GET", mode:"no-cors", keepalive:true }).catch(function(){});
@@ -1041,7 +1042,7 @@ function sendClickCount(name, kind){
 }
 function fetchDraw(series){
   var excl = historyArr.map(function(h){ return h.item.name; }).join(",");
-  var url = BACKEND_URL + "?action=gameDraw2&"+TEST_Q+"&ver=v36&series=" + encodeURIComponent(series || "all") + (excl ? "&exclude=" + encodeURIComponent(excl) : "");
+  var url = BACKEND_URL + "?action=gameDraw2&"+TEST_Q+"&ver=v37&series=" + encodeURIComponent(series || "all") + (excl ? "&exclude=" + encodeURIComponent(excl) : "");
   var started = Date.now();
   var p;
   if(window.fetch){
@@ -1315,7 +1316,7 @@ function spinSlot(item, done){
 /* ---------- RESULT ---------- */
 var acceptTimer=null;
 function sendAccept(item, source){
-  /* v3.6 final（rebase v35-1）：自選/隨機皆計入，送 name+series 不依賴 token；取消 accept 去重，每次觸發送一次。
+  /* v3.7 final（rebase v35-1）：自選/隨機皆計入，送 name+series 不依賴 token；取消 accept 去重，每次觸發送一次。
      source: dwell5s（停留5秒）/nav（導航）/final。點數只在最後決定（dwell5s/final）或導航時累加。 */
   if(!item || !item.name || !item.series) return false;
   var src=source||"final";
@@ -1333,7 +1334,7 @@ function showResult(item){
   currentItem = item;
   renderCount(item);
   if(acceptTimer) clearTimeout(acceptTimer);
-  acceptTimer=setTimeout(function(){ sendAccept(item,"dwell5s"); }, 5000); /* v3.6 停留5秒即計 final */
+  acceptTimer=setTimeout(function(){ sendAccept(item,"dwell5s"); }, 5000); /* v3.7 停留5秒即計 final */
   var s=SERIES[item.series];
   document.getElementById("rName").textContent=item.name;
   var rs=document.getElementById("rSeries");
@@ -1385,7 +1386,7 @@ function showResult(item){
     cf.appendChild(p);
   }
   // history
-  historyArr.unshift({item:item, time:new Date()});
+  historyArr.unshift({item:item, name:(item&&(item.name||item.place||item.title))||String(item), time:new Date()});
   renderHistory();
   
 }
@@ -1468,7 +1469,7 @@ document.querySelectorAll(".filters button").forEach(function(btn){
     document.querySelectorAll(".filters button").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
     btn.setAttribute("aria-pressed","true");
     document.getElementById("poolLine").textContent =
-      filter==="all" ? "目前籤池：全部 "+TOTAL+" 個地點（68 支籤，運動閱讀 18 支計 20 地點）"
+      filter==="all" ? "目前籤池：全部 "+TOTAL+" 個地點（78 支籤，運動閱讀 18 支計 20 地點）"
       : filter==="s6" ? "目前籤池：運動閱讀・18 支籤計 20 個地點（EP01/02 複合）"
                      : "目前籤池："+SERIES[filter].name+"・"+SERIES[filter].count+" 個地點";
     document.getElementById("hubLabel").innerHTML="按下方<br>開始轉";
@@ -1733,8 +1734,8 @@ window.V34_RESULT_DYNAMIC={station:resultMrtStation,render:renderResultDynamic};
 </script>
 
 <script>
-/* ===== v3.6（rebase 至 v35-1 底版，保留 v35-1 站別修復）=====
-   IS_TEST=false、徽章 v3.6、ver=v36；不切正式、不進 GAS 改版。
+/* ===== v3.7（rebase 至 v35-1 底版，保留 v35-1 站別修復）=====
+   IS_TEST=true、徽章 v3.7、ver=v36；不切正式、不進 GAS 改版。
    final 自選計入送 name+series 不依賴 token；取消 visit/accept 去重；
    點按即計：導航/Ubike/捷運/美食/活動/停留5秒。
    點數照 02 提案：結果卡一列預估、環保集點實付1元約3點、一卡通綠點每趟約0.1點、
@@ -1744,10 +1745,10 @@ var V36_COUNT_LOG=[]; /* 測試證據：攔截時可讀 payload；正式統計�
 var V36_POINTS_KEY="v36PointsAccum.v1";
 function v36SendCount(action, params){
   params=params||{};
-  var qs=["action="+encodeURIComponent(action), TEST_Q, "ver=v36"];
+  var qs=["action="+encodeURIComponent(action), TEST_Q, "ver=v37"];
   Object.keys(params).forEach(function(k){ if(params[k]!==""&&params[k]!=null) qs.push(encodeURIComponent(k)+"="+encodeURIComponent(params[k])); });
   var url=BACKEND_URL+"?"+qs.join("&");
-  var rec={action:action,test:IS_TEST?1:0,ver:"v36",params:Object.assign({},params),url:url,at:new Date().toISOString()};
+  var rec={action:action,test:IS_TEST?1:0,ver:"v37",params:Object.assign({},params),url:url,at:new Date().toISOString()};
   V36_COUNT_LOG.push(rec);
   if(window.__V36_INTERCEPT_COUNTS){ return true; } /* 全測攔截：不打 GAS */
   try{
@@ -1801,9 +1802,10 @@ document.addEventListener("click",function(e){
   if(kind)sendClickCount(item.name,kind);
 },true);
 window.V36={sendCount:v36SendCount,estimatePoints:v36EstimatePoints,renderPoints:v36RenderPoints,
-  accumulatePoints:v36AccumulatePoints,accum:v36PointsAccum,log:V36_COUNT_LOG,isTest:IS_TEST,ver:"v36"};
+  accumulatePoints:v36AccumulatePoints,accum:v36PointsAccum,log:V36_COUNT_LOG,isTest:IS_TEST,ver:"v37"};
 </script>
 
 
-</body>
+<script>(function(){var since=0;setInterval(function(){var b=document.getElementById('btnSpin');if(!b)return;if(b.disabled){if(!since)since=Date.now();if(Date.now()-since>12000){try{spinning=false}catch(e){}b.disabled=false;since=0;console.log('[v37] final lock watchdog unlocked')}}else since=0},1000)})();</script><script src="fix20261231.js?v=1"></script><p style=text-align:center;padding:18px><a href=https://esp01dht11.web.app/food.html>美食清單分享（純屬試用）</a></p></body>
 </html>
+<script>document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#btnSpin')){try{let o=JSON.parse(localStorage.getItem('sanheyi_stats')||'{}');o.gameDraws=(o.gameDraws||0)+1;o.draws=o.gameDraws;localStorage.setItem('sanheyi_stats',JSON.stringify(o))}catch(_){}}})</script>
